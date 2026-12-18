@@ -1,0 +1,203 @@
+import {
+  ART_STYLES,
+  ACRYLIC_TYPES,
+  COMPANION_TYPES,
+  VOICE_OPTIONS,
+  getGoods,
+  getPackage,
+  priceOrder,
+} from "./catalog";
+import type {
+  ChildInfo,
+  CustomerInfo,
+  PackageChoice,
+  SurveyInfo,
+} from "./types";
+
+export interface NormalizedOrderInput {
+  child: ChildInfo;
+  survey: SurveyInfo;
+  pkg: PackageChoice;
+  customer: CustomerInfo;
+}
+
+export type ValidationResult =
+  | { ok: true; value: NormalizedOrderInput }
+  | { ok: false; errors: string[] };
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+function cleanString(value: unknown, maxLength = 200): string {
+  if (typeof value === "number") return String(value).slice(0, maxLength);
+  if (typeof value !== "string") return "";
+  return value.trim().slice(0, maxLength);
+}
+
+function cleanStringArray(
+  value: unknown,
+  maxItems = 10,
+  maxLength = 40
+): string[] {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of value) {
+    if (typeof item !== "string") continue;
+    const s = item.trim().slice(0, maxLength);
+    if (!s || seen.has(s)) continue;
+    seen.add(s);
+    out.push(s);
+    if (out.length >= maxItems) break;
+  }
+  return out;
+}
+
+export function normalizePhoneDigits(phone: string): string {
+  return phone.replace(/[^0-9]/g, "");
+}
+
+export function isValidKoreanMobile(phone: string): boolean {
+  return /^01[016789]\d{7,8}$/.test(normalizePhoneDigits(phone));
+}
+
+/**
+ * 클라이언트가 보낸 주문 payload 를 서버에서 다시 검증하고,
+ * 금액과 이름은 카탈로그 기준으로 재계산해 신뢰합니다.
+ */
+export function validateOrderPayload(
+  raw: unknown,
+  consent: unknown
+): ValidationResult {
+  const errors: string[] = [];
+  const data = asRecord(raw);
+  const childRaw = asRecord(data.child);
+  const surveyRaw = asRecord(data.survey);
+  const pkgRaw = asRecord(data.pkg);
+  const customerRaw = asRecord(data.customer);
+
+  // 1) 아이 정보
+  const childName = cleanString(childRaw.name, 24);
+  const childAge = cleanString(childRaw.age, 10);
+  const childGender = cleanString(childRaw.gender, 10) || "선택 안 함";
+  if (!childName) errors.push("아이 이름(애칭)을 입력해 주세요.");
+  if (!childAge) errors.push("아이 나이를 선택해 주세요.");
+
+  // 2) 설문
+  const personality = cleanStringArray(surveyRaw.personality, 3, 20);
+  const interests = cleanStringArray(surveyRaw.interests, 6, 20);
+  const interestCustom = cleanString(surveyRaw.interestCustom, 40);
+  const companionTypeRaw = cleanString(surveyRaw.companionType, 20);
+  const companionName = cleanString(surveyRaw.companionName, 20);
+  const habit = cleanString(surveyRaw.habit, 40);
+  const habitCustom = cleanString(surveyRaw.habitCustom, 60);
+  const dream = cleanString(surveyRaw.dream, 40);
+  const parentLetter = cleanString(surveyRaw.parentLetter, 400);
+  const artStyleRaw = cleanString(surveyRaw.artStyle, 20) || ART_STYLES[0].id;
+  const voice =
+    VOICE_OPTIONS.find((v) => v === cleanString(surveyRaw.voice, 40)) ??
+    VOICE_OPTIONS[0];
+
+  if (personality.length === 0) errors.push("아이 성격을 1개 이상 골라 주세요.");
+  if (interests.length === 0 && !interestCustom) {
+    errors.push("좋아하는 동물·소재를 1개 이상 골라 주세요.");
+  }
+
+  const companionType =
+    COMPANION_TYPES.find((c) => c.id === companionTypeRaw) ??
+    COMPANION_TYPES[0];
+  const artStyle = ART_STYLES.find((a) => a.id === artStyleRaw) ?? ART_STYLES[0];
+
+  // 3) 패키지 & 추가 굿즈
+  const packageId = cleanString(pkgRaw.packageId, 30);
+  const pkgDef = getPackage(packageId);
+  if (!pkgDef) errors.push("패키지를 선택해 주세요.");
+
+  const extraGoods: string[] = [];
+  for (const id of cleanStringArray(pkgRaw.extraGoods, 4, 30)) {
+    if (getGoods(id) && !extraGoods.includes(id)) extraGoods.push(id);
+  }
+  const acrylicRaw = cleanString(pkgRaw.acrylicType, 10);
+  const acrylicType: string = (ACRYLIC_TYPES as readonly string[]).includes(
+    acrylicRaw
+  )
+    ? acrylicRaw
+    : "블럭";
+  const testMode = pkgRaw.testMode === true;
+  const couponCode = cleanString(pkgRaw.couponCode, 30).toUpperCase();
+
+  // 4) 주문자 정보
+  const customerName = cleanString(customerRaw.name, 30);
+  const phone = cleanString(customerRaw.phone, 20);
+  const kakaoId = cleanString(customerRaw.kakaoId, 40);
+  const email = cleanString(customerRaw.email, 80);
+  const postcode = cleanString(customerRaw.postcode, 10);
+  const address = cleanString(customerRaw.address, 200);
+  const deliveryMemo = cleanString(customerRaw.deliveryMemo, 200);
+
+  if (!customerName) errors.push("주문자 성함을 입력해 주세요.");
+  if (!isValidKoreanMobile(phone)) {
+    errors.push("연락처를 정확히 입력해 주세요. (예: 010-1234-5678)");
+  }
+  if (!address) errors.push("배송지 주소를 입력해 주세요.");
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    errors.push("이메일 형식을 확인해 주세요.");
+  }
+  if (consent !== true) {
+    errors.push("개인정보 수집 및 이용에 동의해 주세요.");
+  }
+
+  if (errors.length > 0 || !pkgDef) {
+    return { ok: false, errors };
+  }
+
+  const amount = priceOrder(pkgDef.id, extraGoods) ?? pkgDef.price;
+
+  const child: ChildInfo = {
+    name: childName,
+    age: childAge,
+    gender: childGender,
+  };
+
+  const survey: SurveyInfo = {
+    personality,
+    interests,
+    interestCustom,
+    companionType: companionType.id,
+    companionTypeLabel: companionType.label,
+    companionName,
+    habit,
+    habitCustom,
+    dream,
+    parentLetter,
+    artStyle: artStyle.id,
+    artStyleLabel: artStyle.label,
+    voice,
+  };
+
+  const pkg: PackageChoice = {
+    packageId: pkgDef.id,
+    packageName: pkgDef.name,
+    extraGoods,
+    extraGoodsNames: extraGoods.map((id) => getGoods(id)?.name ?? id),
+    acrylicType,
+    testMode,
+    couponCode,
+    amount,
+  };
+
+  const customer: CustomerInfo = {
+    name: customerName,
+    phone,
+    kakaoId,
+    email,
+    postcode,
+    address,
+    deliveryMemo,
+  };
+
+  return { ok: true, value: { child, survey, pkg, customer } };
+}

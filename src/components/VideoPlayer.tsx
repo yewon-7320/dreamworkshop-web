@@ -1,0 +1,276 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+export interface SubtitleCue {
+  start: number;
+  end: number;
+  text: string;
+}
+
+interface VideoPlayerProps {
+  src: string;
+  poster: string;
+  subtitles: SubtitleCue[];
+  className?: string;
+}
+
+function formatTime(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+  const total = Math.floor(seconds);
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${m}:${s.toString().padStart(2, "0")}`;
+}
+
+export default function VideoPlayer({
+  src,
+  poster,
+  subtitles,
+  className = "",
+}: VideoPlayerProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  const [playing, setPlaying] = useState(false);
+  const [ended, setEnded] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [showSubtitles, setShowSubtitles] = useState(true);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const togglePlay = useCallback(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused || video.ended) {
+      if (video.ended) {
+        video.currentTime = 0;
+      }
+      const promise = video.play();
+      if (promise && typeof promise.catch === "function") {
+        promise.catch(() => {
+          setPlaying(false);
+        });
+      }
+    } else {
+      video.pause();
+    }
+  }, []);
+
+  const seekTo = useCallback((time: number) => {
+    const video = videoRef.current;
+    if (!video) return;
+    const next = Math.min(Math.max(time, 0), video.duration || time);
+    video.currentTime = next;
+    setCurrentTime(next);
+  }, []);
+
+  const toggleMute = useCallback(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const next = !video.muted;
+    video.muted = next;
+    setMuted(next);
+  }, []);
+
+  const toggleFullscreen = useCallback(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    if (document.fullscreenElement) {
+      void document.exitFullscreen();
+    } else if (typeof container.requestFullscreen === "function") {
+      void container.requestFullscreen();
+    }
+  }, []);
+
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", onFullscreenChange);
+    };
+  }, []);
+
+  const activeCue = useMemo(() => {
+    if (!showSubtitles) return null;
+    return (
+      subtitles.find(
+        (cue) => currentTime >= cue.start && currentTime <= cue.end
+      ) ?? null
+    );
+  }, [currentTime, showSubtitles, subtitles]);
+
+  const progressPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
+
+  return (
+    <div
+      ref={containerRef}
+      className={`group relative overflow-hidden rounded-3xl bg-night shadow-lift ring-1 ring-black/10 ${className}`}
+    >
+      <div className="relative aspect-video w-full">
+        <video
+          ref={videoRef}
+          src={src}
+          poster={poster}
+          preload="metadata"
+          playsInline
+          className="h-full w-full object-cover"
+          onClick={togglePlay}
+          onPlay={() => {
+            setPlaying(true);
+            setEnded(false);
+          }}
+          onPause={() => setPlaying(false)}
+          onEnded={() => {
+            setPlaying(false);
+            setEnded(true);
+          }}
+          onTimeUpdate={(event) => {
+            setCurrentTime(event.currentTarget.currentTime);
+          }}
+          onLoadedMetadata={(event) => {
+            setDuration(event.currentTarget.duration || 0);
+          }}
+        />
+
+        {/* top badge */}
+        <div className="pointer-events-none absolute left-4 top-4 flex items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur">
+            <span className="h-1.5 w-1.5 rounded-full bg-coral" />
+            샘플 동화 영화
+          </span>
+        </div>
+
+        {/* subtitles */}
+        {activeCue && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-20 flex justify-center px-6 sm:bottom-24">
+            <p className="max-w-xl rounded-2xl bg-black/55 px-4 py-2 text-center text-[13px] font-medium leading-relaxed text-white backdrop-blur-sm sm:text-[15px]">
+              {activeCue.text}
+            </p>
+          </div>
+        )}
+
+        {/* big play button */}
+        {!playing && (
+          <button
+            type="button"
+            onClick={togglePlay}
+            aria-label={ended ? "다시 재생" : "샘플 영화 재생"}
+            className="absolute inset-0 flex items-center justify-center bg-gradient-to-t from-black/45 via-black/10 to-transparent transition hover:from-black/55"
+          >
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/95 text-ink shadow-lift transition group-hover:scale-105 sm:h-20 sm:w-20">
+              {ended ? (
+                <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4 12a8 8 0 1 1 2.3 5.6" />
+                  <path d="M4 19v-5h5" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" className="ml-1 h-7 w-7" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
+                </svg>
+              )}
+            </span>
+          </button>
+        )}
+
+        {/* bottom controls */}
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-4 pb-3 pt-10 sm:px-5 sm:pb-4">
+          <div className="mb-2 flex items-center gap-3">
+            <input
+              type="range"
+              min={0}
+              max={duration > 0 ? duration : 0}
+              step={0.05}
+              value={Math.min(currentTime, duration || 0)}
+              onChange={(event) => seekTo(Number(event.target.value))}
+              aria-label="재생 위치"
+              className="vp-range w-full"
+              style={{
+                background: `linear-gradient(to right, #E05A47 ${progressPct}%, rgba(255,255,255,0.3) ${progressPct}%)`,
+              }}
+            />
+          </div>
+
+          <div className="flex items-center justify-between gap-2 text-white">
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={togglePlay}
+                aria-label={playing ? "일시정지" : "재생"}
+                className="flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-white/15"
+              >
+                {playing ? (
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
+                    <rect x="6.5" y="5" width="3.6" height="14" rx="1.2" />
+                    <rect x="13.9" y="5" width="3.6" height="14" rx="1.2" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" className="ml-0.5 h-5 w-5" fill="currentColor" aria-hidden="true">
+                    <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
+                  </svg>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleMute}
+                aria-label={muted ? "소리 켜기" : "소리 끄기"}
+                className="flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-white/15"
+              >
+                {muted ? (
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M11 5.5L6.5 9H3.5v6h3L11 18.5z" />
+                    <path d="M15.5 9.5l5 5M20.5 9.5l-5 5" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M11 5.5L6.5 9H3.5v6h3L11 18.5z" />
+                    <path d="M15 9.2a4 4 0 0 1 0 5.6M17.8 6.6a8 8 0 0 1 0 10.8" />
+                  </svg>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowSubtitles((prev) => !prev)}
+                aria-label={showSubtitles ? "자막 끄기" : "자막 켜기"}
+                aria-pressed={showSubtitles}
+                className={`flex h-9 items-center justify-center rounded-full px-2.5 text-[11px] font-bold tracking-wide transition hover:bg-white/15 ${
+                  showSubtitles ? "bg-white/20 text-white" : "text-white/60"
+                }`}
+              >
+                CC
+              </button>
+
+              <span className="ml-1 text-[12px] font-medium tabular-nums text-white/85">
+                {formatTime(currentTime)} / {formatTime(duration)}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              aria-label={isFullscreen ? "전체 화면 끄기" : "전체 화면"}
+              className="flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-white/15"
+            >
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                {isFullscreen ? (
+                  <>
+                    <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+                  </>
+                ) : (
+                  <>
+                    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+                  </>
+                )}
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

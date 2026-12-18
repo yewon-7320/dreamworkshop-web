@@ -1,0 +1,27 @@
+{
+  "name": "dreamworkshop-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "꿈결공방 — 우리 아이가 진짜 주인공인 5분 맞춤형 AI 동화 영화 & 고부가가치 굿즈 주문 웹",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.47.10",
+    "next": "^15.1.6",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.0.2",
+    "@types/react-dom": "^19.0.2",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.2"
+  }
+}

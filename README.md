@@ -1,0 +1,189 @@
+# 꿈결공방 · dreamworkshop-web
+
+> **우리 아이가 진짜 주인공인 5분 맞춤형 AI 동화 영화 + 고부가가치 동화 굿즈** 주문 웹서비스
+
+지인 테스트용 링크 하나로 **실제 주문 접수 → 아이 사진·설문 저장 → 제작 상태 관리 → 입금·배송 안내**까지 한 바퀴 돌릴 수 있게 만든 상용 웹 애플리케이션입니다.
+
+- **랜딩** `/` — 실제 샘플 영상 플레이어(자막·재생/일시정지), 원본 사진 ↔ 동화 주인공 Before/After 슬라이더, 장면별 캐릭터 일관성 쇼케이스, 실제 스튜디오 사진 굿즈 4종, 3종 패키지 + 지인 테스트 체험 토글, FAQ
+- **주문·설문** `/order` — 4단계 상용 주문 퍼널 (아이 정보·얼굴 사진 드래그 업로드 → 성격·취향·단짝 캐릭터·꿈·부모 편지 → 패키지·추가 굿즈·지인 테스트 → 주문자 연락처·카카오ID·배송지 → 주문번호 발급 완료 화면)
+- **관리자** `/admin` — PIN 잠금 대시보드 (주문 목록·검색·상태 필터, 아이 사진 미리보기/다운로드, 설문 전체 답변 확인, 제작 상태 5단계 변경, 관리자 메모)
+- **API** `/api/orders` — `POST` 주문 접수(사진 업로드 + 주문 저장), `GET` 관리자 주문 목록, `PATCH` 제작 상태/메모 수정
+
+---
+
+## 기술 스택
+
+- **Next.js 15.1** (App Router) + **React 19** + **TypeScript 5.7**
+- **Tailwind CSS 3.4** (Pretendard + Noto Serif KR 에디토리얼 타이포그래피)
+- **Supabase** (`@supabase/supabase-js` v2) — `orders` 테이블 + 비공개 `order-photos` 버킷
+- 미디어: `public/assets/` 에 실제 생성된 샘플 영상(mp4, 성우 내레이션·BGM·타이틀 포함)과 상품/일러스트 이미지
+
+---
+
+## 빠른 시작
+
+```bash
+cd dreamworkshop-web
+npm install
+cp .env.example .env.local   # 값 입력 (아래 환경변수 참고)
+npm run dev                  # http://localhost:3000
+```
+
+> Supabase 환경변수를 비워 두면 **로컬 임시 저장소** 모드로 동작합니다.
+> 주문 JSON과 사진이 `os.tmpdir()/dreamworkshop-data` 에 저장되어 개발·시연은 바로 되지만,
+> 운영(특히 Vercel)에서는 반드시 Supabase를 연결하세요.
+
+---
+
+## 환경변수
+
+| 변수명 | 필수 | 설명 |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | 운영 필수 | Supabase 프로젝트 URL (`Project Settings → API → Project URL`) |
+| `SUPABASE_SERVICE_ROLE_KEY` | 운영 필수 | Supabase **service_role** 시크릿 키. 서버에서만 사용하며 절대 `NEXT_PUBLIC_` 접두사를 붙이지 마세요. |
+| `ADMIN_PIN` | 권장 | `/admin` 관리자 PIN. 미설정 시 테스트 기본값 **`7320`**. 운영 전에 반드시 바꾸세요. |
+| `NEXT_PUBLIC_SITE_URL` | 선택 | 카카오톡/OG 링크 미리보기에 쓰는 배포 URL. 예: `https://dreamworkshop-web.vercel.app` |
+
+`.env.example` 파일을 복사해 값만 채우면 됩니다.
+
+---
+
+## Supabase 10초 세팅
+
+1. [supabase.com](https://supabase.com) 에서 새 프로젝트를 만듭니다.
+2. 좌측 **SQL Editor** → 새 쿼리에 [`supabase/schema.sql`](./supabase/schema.sql) 내용을 전체 붙여넣고 **RUN**.
+   - `public.orders` 테이블 생성 (RLS 켜짐, 서버 서비스 롤만 접근)
+   - 비공개 버킷 `order-photos` 생성 (최대 15MB, 이미지 MIME 제한)
+3. **Project Settings → API** 에서
+   - `Project URL` → Vercel의 `NEXT_PUBLIC_SUPABASE_URL`
+   - `service_role` secret → Vercel의 `SUPABASE_SERVICE_ROLE_KEY`
+   를 각각 복사해 넣습니다.
+4. 끝! 주문 접수 시 사진은 `order-photos/{주문번호}/{uuid}.jpg` 로 업로드되고, 관리자 화면에서는 1시간짜리 서명 URL로만 열람됩니다.
+
+### 저장되는 데이터 구조 (`orders` 행)
+
+| 컬럼 | 내용 |
+| --- | --- |
+| `id` / `order_no` / `created_at` | UUID / 주문번호(`DG-YYYYMMDD-XXXX`) / 접수 시각 |
+| `status` | `주문접수` → `캐릭터시트` → `영상제작` → `굿즈발주` → `배송완료` |
+| `child` (jsonb) | 이름·나이·성별 |
+| `survey` (jsonb) | 성격, 좋아하는 소재, 단짝 캐릭터 유형·이름, 응원 습관, 꿈, 부모 편지, 화풍, 내레이션 목소리 |
+| `pkg` (jsonb) | 패키지 id·이름, 추가 굿즈, 아크릴 유형(블럭/포스터), 지인 테스트 여부·코드, **서버 재계산 금액** |
+| `customer` (jsonb) | 주문자 성함·연락처·카카오톡 ID·이메일·주소·배송 메모 |
+| `photo_path` | 비공개 버킷 내부 경로 |
+| `admin_note` | 관리자 메모 |
+
+---
+
+## Vercel 배포
+
+1. [vercel.com](https://vercel.com) → **Add New → Project** → GitHub 저장소 `yewon-7320/dreamworkshop-web` Import.
+2. Framework Preset: **Next.js** (자동 감지), Build Command `next build` 그대로.
+3. **Environment Variables** 에 위 표의 값들(`NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_PIN`, `NEXT_PUBLIC_SITE_URL`)을 추가.
+4. **Deploy** → 배포 완료 후 나온 URL을 `NEXT_PUBLIC_SITE_URL` 에 넣고 Redeploy하면 카카오톡 OG 썸네일까지 정확히 연결됩니다.
+5. 카카오톡으로 링크를 공유할 때 미리보기가 예전 이미지로 보이면 [Kakao Developers → 도구 → 공유 디버거](https://developers.kakao.com/tool/debugger/sharing)에서 URL을 한 번 조회하면 갱신됩니다.
+
+---
+
+## 관리자 페이지 (`/admin`)
+
+- PIN은 `ADMIN_PIN` 환경변수 (미설정 시 `7320`). 로그인 후 PIN은 해당 브라우저 탭 세션에만 보관됩니다.
+- 주문 카드를 누르면 상세 패널에서
+  - 아이 사진 미리보기 + 새 창 열기 / 다운로드
+  - 설문 전체 답변 (성격·취향·단짝 캐릭터·꿈·부모 편지·화풍·목소리)
+  - 패키지·추가 굿즈·지인 테스트 여부·금액
+  - 주문자 연락처(전화 걸기 링크)·카카오톡 ID·배송지
+  - 제작 상태 5단계 원클릭 변경 및 관리자 메모 저장
+  을 할 수 있습니다.
+
+---
+
+## 폴더 구조
+
+```
+dreamworkshop-web/
+├─ public/assets/            실제 생성 미디어 (아래 목록)
+├─ supabase/schema.sql       Supabase 1회 세팅 SQL
+├─ src/
+│  ├─ app/
+│  │  ├─ layout.tsx          메타데이터 · OpenGraph(카카오톡 미리보기) · 폰트
+│  │  ├─ globals.css         Tailwind + 공용 컴포넌트 스타일
+│  │  ├─ icon.svg            파비콘
+│  │  ├─ page.tsx            랜딩 페이지
+│  │  ├─ order/page.tsx      주문 · 설문 페이지
+│  │  ├─ admin/page.tsx      관리자 페이지
+│  │  └─ api/orders/route.ts 주문 API (POST/GET/PATCH)
+│  ├─ components/
+│  │  ├─ Header.tsx          스티키 헤더 + 모바일 메뉴
+│  │  ├─ VideoPlayer.tsx     커스텀 샘플 영상 플레이어 (재생/일시정지·음소거·CC 자막·전체화면)
+│  │  ├─ BeforeAfter.tsx     원본 ↔ 동화 주인공 비교 슬라이더
+│  │  ├─ Pricing.tsx         3종 패키지 + 지인 테스트 체험 토글
+│  │  ├─ Footer.tsx
+│  │  ├─ OrderForm.tsx       4단계 주문 퍼널 (드래그 업로드·이미지 압축 포함)
+│  │  └─ AdminDashboard.tsx  PIN 잠금 관리자 대시보드
+│  └─ lib/
+│     ├─ catalog.ts          패키지·굿즈·가격·설문 선택지 (공용)
+│     ├─ types.ts            주문/설문 타입
+│     ├─ validate.ts         서버측 검증 + 금액 재계산
+│     ├─ supabase.ts         Supabase 관리자 클라이언트
+│     └─ store.ts            저장소 (Supabase ↔ 로컬 임시 fallback)
+├─ .env.example
+└─ package.json
+```
+
+---
+
+## 생성된 미디어 자산 (`public/assets/`)
+
+| 파일 | 용도 |
+| --- | --- |
+| `sample-tale.mp4` | 14.6초 실제 샘플 동화 트레일러 (1280×720, AI 영상 2컷 + 성우 내레이션 + 오리지널 자장가 BGM + 타이틀) |
+| `sample-tale.vtt` | 샘플 영상 한국어 자막(WebVTT) |
+| `hero-poster.jpg` | 히어로 대표 일러스트 16:9 |
+| `og-cover.jpg` | 카카오톡·SNS 링크 미리보기용 OG 커버 16:9 |
+| `before-sample.jpg` | Before/After 비교용 원본 사진 (샘플 가상 인물) |
+| `after-character.jpg` | 같은 사진을 수채화 동화 주인공으로 변환한 컷 |
+| `tale-pajama.jpg` / `tale-forest.jpg` / `tale-rain.jpg` / `tale-cape.jpg` | 장면별 캐릭터 일관성 쇼케이스 4컷 |
+| `goods-nfc-keyring.jpg` | NFC 동화 영화 키링 제품 사진 |
+| `goods-led-lamp.jpg` | 아치형 LED 동화 무드등 제품 사진 |
+| `goods-daycare-set.jpg` | 어린이집 등원 실용 세트 제품 사진 |
+| `goods-acrylic-block.jpg` | 8T 입체 아크릴 블럭 제품 사진 |
+
+---
+
+## 가격표 (카탈로그 기준 · `src/lib/catalog.ts`)
+
+| 패키지 | 가격 | 구성 |
+| --- | --- | --- |
+| 동화 영화 단품 | **19,000원** | 5분 맞춤 AI 동화 영상 + 캐릭터 시트 + 내레이션·자막·BGM + 공유 링크 |
+| 잠자리 무드등 선물 세트 **(추천)** | **55,000원** (정가 74,000원, 26% 할인 · 19,000원 절약) | 5분 영상 + 아치형 LED 무드등(39,000원) + NFC 키링(16,000원) + 선물 상자·리본 포장 |
+| 등원 + 소장품 올인원 팩 | **59,000원** (정가 78,800원, 25% 할인 · 19,800원 절약) | 5분 영상 + 등원 실용 세트(26,900원) + 8T 아크릴 블럭/포스터(16,900원) + NFC 키링(16,000원 보너스) + 선물 상자·리본 포장 |
+
+선택 추가 굿즈: NFC 키링 +16,000 · LED 무드등 +39,000 · 등원 세트 +26,900 · 아크릴 블럭/포스터 +16,900.
+금액은 서버(`src/lib/validate.ts`)에서 카탈로그 기준으로 다시 계산해 저장합니다.
+
+---
+
+## 지인 테스트 체험 운영 팁
+
+1. 랜딩 패키지 영역의 **지인 테스트 체험 신청** 토글을 켜고 패키지 버튼을 누르거나, 주문서 3단계에서 토글을 켜면 주문에 `지인 테스트` 표시가 붙습니다.
+2. 주문서에 지인 코드/쿠폰을 적으면 관리자 상세 화면에서 함께 보여요.
+3. 관리자 화면에서 주문 확인 → 카카오톡(또는 연락처)으로 **체험가·무통장 입금 계좌·제작 일정** 안내 → 입금 확인 후 상태를 `캐릭터시트 → 영상제작 → 굿즈발주 → 배송완료` 순서로 바꿔 주세요.
+4. 영상 완성 후 가족 공유 링크(예: Google Drive·Vimeo 비공개 링크)를 먼저 전달하고, 굿즈 배송 후 `배송완료`로 마무리합니다.
+
+---
+
+## 보안·개인정보 체크리스트
+
+- `SUPABASE_SERVICE_ROLE_KEY` 는 서버 라우트에서만 읽습니다. 클라이언트 번들에 노출되지 않게 `NEXT_PUBLIC_` 접두사를 붙이지 마세요.
+- `orders` 테이블은 RLS가 켜져 있고 anon 정책이 없습니다. `order-photos` 버킷은 비공개이며 서명 URL(1시간)로만 열람합니다.
+- 원본 사진 업로드는 클라이언트에서 최대 1280px JPEG로 자동 압축 후 전송됩니다.
+- 운영 전 `ADMIN_PIN`을 6자리 이상 임의 숫자로 바꾸고, `/admin` 링크는 지인에게 공유하지 마세요.
+- 현재 결제는 무통장 입금(수동 확인)입니다. 사업자등록·PG 연동 전까지는 실제 카드결제가 일어나지 않습니다.
+
+---
+
+## 참고 사항
+
+- 이 저장소를 생성한 컨테이너에는 `node`가 설치되어 있지 않아 `npm install` / `next build` 를 여기서 실행하지 못했습니다. 설정·타입·의존성은 Next.js 15 / React 19 기준으로 수동 검토했으며, Vercel의 첫 빌드에서 `next build` 가 실행됩니다.
+- 로컬 임시 저장소 모드의 데이터는 Vercel 서버리스 인스턴스가 바뀌면 사라질 수 있으니, 실제 주문을 받기 전 Supabase 환경변수를 꼭 연결하세요.

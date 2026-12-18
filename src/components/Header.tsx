@@ -1,0 +1,118 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+
+const NAV_ITEMS = [
+  { href: "/#sample", label: "샘플 영화" },
+  { href: "/#transformation", label: "주인공 변신" },
+  { href: "/#scenes", label: "장면 미리보기" },
+  { href: "/#goods", label: "동화 굿즈" },
+  { href: "/#pricing", label: "패키지" },
+  { href: "/#faq", label: "자주 묻는 질문" },
+];
+
+export default function Header() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-ink/[0.06] bg-ivory/85 backdrop-blur-xl">
+      {/* announcement */}
+      <div className="bg-ink text-ivory">
+        <div className="container-page flex h-9 items-center justify-center gap-2 text-[11px] font-medium tracking-wide sm:text-xs">
+          <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-amber-soft" />
+          <span>지인 테스트 체험 주문 오픈</span>
+          <span className="text-white/40">·</span>
+          <Link href="/order?test=1" className="underline underline-offset-4 hover:text-amber-soft">
+            체험 신청하기
+          </Link>
+        </div>
+      </div>
+
+      <div className="container-page flex h-16 items-center justify-between gap-4">
+        <Link href="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
+          <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-ink">
+            <svg viewBox="0 0 64 64" className="h-6 w-6" aria-hidden="true">
+              <path
+                d="M41.2 43.6a17.5 17.5 0 0 1-20.4-23 17.5 17.5 0 1 0 24.3 23.3c.7-.4.4-1.5-.4-1.3-1.2.4-2.3.7-3.5 1z"
+                fill="#F5C56B"
+              />
+              <circle cx="44" cy="19" r="2.8" fill="#E05A47" />
+              <circle cx="51" cy="28" r="1.6" fill="#FAF8F4" />
+            </svg>
+          </span>
+          <span className="flex flex-col leading-none">
+            <span className="font-serif text-lg font-bold tracking-tight text-ink">꿈결공방</span>
+            <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.28em] text-ink-muted">
+              Dream Workshop
+            </span>
+          </span>
+        </Link>
+
+        <nav className="hidden items-center gap-7 lg:flex" aria-label="주요 메뉴">
+          {NAV_ITEMS.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="text-sm font-medium text-ink-soft transition hover:text-ink"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <Link href="/order" className="btn-dark hidden !px-5 !py-2.5 !text-[13px] sm:inline-flex">
+            내 아이 동화 주문
+          </Link>
+          <button
+            type="button"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-ink/15 bg-white/70 text-ink lg:hidden"
+            aria-label={open ? "메뉴 닫기" : "메뉴 열기"}
+            aria-expanded={open}
+            onClick={() => setOpen((prev) => !prev)}
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              {open ? (
+                <>
+                  <path d="M6 6l12 12" />
+                  <path d="M18 6L6 18" />
+                </>
+              ) : (
+                <>
+                  <path d="M4 7h16" />
+                  <path d="M4 12h16" />
+                  <path d="M4 17h16" />
+                </>
+              )}
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      {open && (
+        <div className="border-t border-ink/[0.06] bg-ivory/95 backdrop-blur-xl lg:hidden">
+          <nav className="container-page flex flex-col py-3" aria-label="모바일 메뉴">
+            {NAV_ITEMS.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setOpen(false)}
+                className="border-b border-ink/[0.05] py-3 text-[15px] font-medium text-ink-soft last:border-b-0"
+              >
+                {item.label}
+              </a>
+            ))}
+            <Link
+              href="/order"
+              onClick={() => setOpen(false)}
+              className="btn-dark mt-3 w-full"
+            >
+              내 아이 5분 동화 주문하기
+            </Link>
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+}

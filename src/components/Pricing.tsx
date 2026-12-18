@@ -1,0 +1,162 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { PACKAGES, formatWon } from "@/lib/catalog";
+
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="mt-0.5 h-4 w-4 shrink-0 text-coral" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12.5l4.2 4.2L19 7" />
+    </svg>
+  );
+}
+
+export default function Pricing() {
+  const [testMode, setTestMode] = useState(false);
+
+  return (
+    <div>
+      {/* 지인 테스트 체험 toggle */}
+      <div className="mx-auto mb-10 max-w-2xl rounded-3xl border border-coral/25 bg-coral/[0.06] p-5 sm:p-6">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="flex items-center gap-2 text-sm font-bold text-ink">
+              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-coral text-[11px] font-bold text-white">
+                ✓
+              </span>
+              지인 테스트 체험 신청
+            </p>
+            <p className="mt-1.5 text-[13px] leading-relaxed text-ink-soft">
+              지인 테스트 기간에는 <strong className="font-semibold text-ink">무통장 입금</strong>으로 진행해요.
+              신청 후 담당자가 <strong className="font-semibold text-ink">카카오톡으로 체험가·입금 계좌</strong>를 안내드리고,
+              실제 영상 제작부터 굿즈 발주·배송까지 끝까지 진행해요.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={testMode}
+            aria-label="지인 테스트 체험 신청 켜기"
+            onClick={() => setTestMode((prev) => !prev)}
+            className={`relative mt-0.5 inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 ${
+              testMode ? "bg-coral" : "bg-ink/15"
+            }`}
+          >
+            <span
+              className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+                testMode ? "translate-x-6" : "translate-x-1"
+              }`}
+            />
+          </button>
+        </div>
+        {testMode && (
+          <p className="mt-4 rounded-2xl bg-white/80 px-4 py-3 text-[13px] font-medium text-coral-dark">
+            아래 패키지 버튼을 누르면 <strong className="font-bold">지인 테스트 체험</strong>으로 주문서가 이어져요.
+            주문서 3단계에서 체험 신청 여부와 지인 코드를 확인할 수 있어요.
+          </p>
+        )}
+      </div>
+
+      {/* 3 tier cards */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        {PACKAGES.map((pkg) => {
+          const highlighted = Boolean(pkg.recommended);
+          const orderHref = `/order?package=${pkg.id}${testMode ? "&test=1" : ""}`;
+
+          return (
+            <div
+              key={pkg.id}
+              className={`relative flex flex-col rounded-3xl p-6 sm:p-7 ${
+                highlighted
+                  ? "bg-ink text-ivory shadow-lift ring-1 ring-ink"
+                  : "card-surface"
+              }`}
+            >
+              {highlighted && (
+                <span className="absolute -top-3 left-6 rounded-full bg-coral px-3 py-1 text-[11px] font-bold text-white shadow-soft">
+                  가장 많이 찾는 추천 구성
+                </span>
+              )}
+
+              <div className="mb-5">
+                <p
+                  className={`text-[11px] font-semibold uppercase tracking-[0.18em] ${
+                    highlighted ? "text-amber-soft" : "text-coral"
+                  }`}
+                >
+                  {pkg.tagline}
+                </p>
+                <h3 className="mt-2 font-serif text-2xl font-bold tracking-tight">
+                  {pkg.name}
+                </h3>
+
+                <div className="mt-4 flex flex-wrap items-end gap-x-2 gap-y-1">
+                  {pkg.originalPrice && (
+                    <span
+                      className={`text-sm line-through ${
+                        highlighted ? "text-white/45" : "text-ink-muted"
+                      }`}
+                    >
+                      {formatWon(pkg.originalPrice)}
+                    </span>
+                  )}
+                  <span className="font-serif text-4xl font-bold tracking-tight">
+                    {formatWon(pkg.price)}
+                  </span>
+                </div>
+
+                {pkg.discountLabel && (
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-[12px]">
+                    <span
+                      className={`rounded-full px-2.5 py-1 font-semibold ${
+                        highlighted
+                          ? "bg-white/10 text-amber-soft"
+                          : "bg-coral/10 text-coral-dark"
+                      }`}
+                    >
+                      {pkg.discountLabel}
+                    </span>
+                    {pkg.savingLabel && (
+                      <span className={highlighted ? "text-white/65" : "text-ink-muted"}>
+                        {pkg.savingLabel}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <ul className="mb-7 flex-1 space-y-3">
+                {pkg.includes.map((item) => (
+                  <li key={item} className="flex items-start gap-2.5 text-[14px] leading-relaxed">
+                    <CheckIcon />
+                    <span className={highlighted ? "text-white/90" : "text-ink-soft"}>
+                      {item}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+
+              <Link
+                href={orderHref}
+                className={
+                  highlighted
+                    ? "inline-flex w-full items-center justify-center rounded-full bg-ivory px-6 py-3.5 text-sm font-bold text-ink transition hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-soft"
+                    : "btn-dark w-full"
+                }
+              >
+                {testMode ? "지인 테스트로 이 패키지 신청" : "이 패키지로 주문하기"}
+              </Link>
+            </div>
+          );
+        })}
+      </div>
+
+      <p className="mt-8 text-center text-[13px] leading-relaxed text-ink-muted">
+        모든 구성은 <strong className="font-semibold text-ink-soft">무료 5분 영상 미리보기(3장면)</strong>를 확인한 뒤 선택해요.
+        <br className="hidden sm:block" />
+        결제는 주문 확인 후 카카오톡으로 안내되는 무통장 입금으로 진행되며, 추가 굿즈는 주문서 3단계에서 자유롭게 더할 수 있어요.
+      </p>
+    </div>
+  );
+}

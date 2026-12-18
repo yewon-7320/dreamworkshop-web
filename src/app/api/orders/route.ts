@@ -1,0 +1,179 @@
+import { NextResponse } from "next/server";
+import { isOrderStatus } from "@/lib/catalog";
+import { createOrder, listAdminOrders, updateOrder } from "@/lib/store";
+import type { OrderStatus } from "@/lib/catalog";
+import { validateOrderPayload } from "@/lib/validate";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const MAX_PHOTO_BYTES = 12 * 1024 * 1024;
+const ALLOWED_PHOTO_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/heic",
+  "image/heif",
+];
+
+function isAuthorized(request: Request): boolean {
+  const provided = request.headers.get("x-admin-pin") ?? "";
+  const expected = process.env.ADMIN_PIN || "7320";
+  return provided.length > 0 && provided === expected;
+}
+
+function jsonError(error: string, status: number, errors?: string[]) {
+  return NextResponse.json(
+    { ok: false, error, ...(errors && errors.length > 0 ? { errors } : {}) },
+    { status }
+  );
+}
+
+// 관리자: 주문 목록 조회 (PIN 필요)
+export async function GET(request: Request) {
+  if (!isAuthorized(request)) {
+    return jsonError("관리자 PIN이 올바르지 않아요.", 401);
+  }
+  try {
+    const result = await listAdminOrders();
+    return NextResponse.json({
+      ok: true,
+      orders: result.orders,
+      storage: result.storage,
+    });
+  } catch (error) {
+    console.error("[POST /api/orders GET]", error);
+    return jsonError(
+      error instanceof Error
+        ? error.message
+        : "주문 목록을 불러오지 못했어요.",
+      500
+    );
+  }
+}
+
+// 주문 접수: multipart/form-data (payload JSON + photo 파일)
+export async function POST(request: Request) {
+  try {
+    const form = await request.formData();
+
+    const payloadRaw = form.get("payload");
+    if (typeof payloadRaw !== "string") {
+      return jsonError("주문 데이터가 누락되었어요. 다시 시도해 주세요.", 400);
+    }
+
+    let payload: unknown;
+    try {
+      payload = JSON.parse(payloadRaw);
+    } catch {
+      return jsonError("주문 데이터 형식이 올바르지 않아요.", 400);
+    }
+
+    const consent =
+      payload && typeof payload === "object"
+        ? (payload as Record<string, unknown>).consent
+        : undefined;
+    const validated = validateOrderPayload(payload, consent);
+    if (!validated.ok) {
+      return jsonError(validated.errors[0] ?? "입력값을 확인해 주세요.", 400, validated.errors);
+    }
+
+    const photoEntry = form.get("photo");
+    if (!photoEntry || typeof photoEntry === "string") {
+      return jsonError("아이 얼굴 사진을 1장 올려 주세요.", 400);
+    }
+
+    const photo = photoEntry as File;
+    if (photo.size === 0) {
+      return jsonError("아이 얼굴 사진을 1장 올려 주세요.", 400);
+    }
+    if (photo.size > MAX_PHOTO_BYTES) {
+      return jsonError("사진 용량이 너무 커요. 12MB 이하 사진으로 올려 주세요.", 400);
+    }
+
+    const photoType = photo.type || "image/jpeg";
+    if (photo.type && !ALLOWED_PHOTO_TYPES.includes(photo.type)) {
+      return jsonError("JPG, PNG, WEBP, HEIC 이미지 파일만 올릴 수 있어요.", 400);
+    }
+
+    const lowerName = (photo.name || "").toLowerCase();
+    let photoExt = "jpg";
+    if (photoType === "image/png" || lowerName.endsWith(".png")) photoExt = "png";
+    else if (photoType === "image/webp" || lowerName.endsWith(".webp")) photoExt = "webp";
+    else if (photoType.includes("hei")) photoExt = "heic";
+
+    const photoBuffer = Buffer.from(await photo.arrayBuffer());
+
+    const record = await createOrder(validated.value, photoBuffer, photoType, photoExt);
+
+    return NextResponse.json(
+      {
+        ok: true,
+        id: record.id,
+        orderNo: record.orderNo,
+        amount: record.pkg.amount,
+        status: record.status,
+      },
+      { status: 201 }
+    );
+  } catch (error) {
+    console.error("[POST /api/orders POST]", error);
+    return jsonError(
+      error instanceof Error
+        ? error.message
+        : "주문 접수 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.",
+      500
+    );
+  }
+}
+
+// 관리자: 제작 상태 / 메모 수정 (PIN 필요)
+export async function PATCH(request: Request) {
+  if (!isAuthorized(request)) {
+    return jsonError("관리자 PIN이 올바르지 않아요.", 401);
+  }
+  try {
+    const body = (await request.json()) as {
+      id?: unknown;
+      status?: unknown;
+      adminNote?: unknown;
+    };
+
+    const id = typeof body.id === "string" ? body.id : "";
+    if (!id) {
+      return jsonError("주문 id가 필요해요.", 400);
+    }
+
+    const patch: { status?: OrderStatus; adminNote?: string } = {};
+
+    if (body.status !== undefined) {
+      if (!isOrderStatus(body.status)) {
+        return jsonError("알 수 없는 제작 상태예요.", 400);
+      }
+      patch.status = body.status;
+    }
+
+    if (typeof body.adminNote === "string") {
+      patch.adminNote = body.adminNote.trim().slice(0, 500);
+    }
+
+    if (!patch.status && patch.adminNote === undefined) {
+      return jsonError("수정할 내용이 없어요.", 400);
+    }
+
+    const updated = await updateOrder(id, patch);
+    if (!updated) {
+      return jsonError("해당 주문을 찾을 수 없어요.", 404);
+    }
+
+    return NextResponse.json({ ok: true, order: updated });
+  } catch (error) {
+    console.error("[POST /api/orders PATCH]", error);
+    return jsonError(
+      error instanceof Error
+        ? error.message
+        : "주문을 수정하지 못했어요. 잠시 후 다시 시도해 주세요.",
+      500
+    );
+  }
+}
