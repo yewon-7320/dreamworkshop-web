@@ -29,6 +29,32 @@ export interface GoodsItem {
   tags: string[];
 }
 
+// ---------- 수정 보장 · 단체주문 배지 ----------
+export const FACE_REDRAW_GUARANTEE = 10;
+export const GUARANTEE_SUMMARY =
+  "주인공 얼굴·표정 10회 수정 보장 · 대사/자막 무제한 수정";
+export const GUARANTEE_PILLS = [
+  { id: "face", label: "주인공 얼굴·표정 10회 수정 보장" },
+  { id: "script", label: "대사/자막 무제한 수정" },
+] as const;
+export const GROUP_ORDER_NOTE =
+  "어린이집·유치원 20편 이상 단체 제작 지원";
+
+// ---------- 조연(최대 3명) ----------
+export const SUPPORT_CAST_MAX = 3;
+export interface SupportCastOption {
+  id: string;
+  role: string;
+  emoji: string;
+}
+export const SUPPORT_CAST_PRESETS: SupportCastOption[] = [
+  { id: "mom", role: "엄마", emoji: "👩" },
+  { id: "dad", role: "아빠", emoji: "👨" },
+  { id: "sibling", role: "동생/형·누나", emoji: "🧒" },
+  { id: "pet", role: "반려동물", emoji: "🐶" },
+  { id: "friend", role: "단짝 친구", emoji: "🧑‍🤝‍🧑" },
+];
+
 export const GOODS: GoodsItem[] = [
   {
     id: "nfc-keyring",
@@ -98,6 +124,7 @@ export const PACKAGES: PackageItem[] = [
     price: 19000,
     includes: [
       "5분 맞춤 AI 동화 영상 (고화질 MP4)",
+      GUARANTEE_SUMMARY,
       "AI 주인공 캐릭터 시트",
       "장면별 표정·옷차림·행동 변화",
       "내레이션·자막·배경음악",
@@ -116,6 +143,7 @@ export const PACKAGES: PackageItem[] = [
     recommended: true,
     includes: [
       "5분 맞춤 AI 동화 영상",
+      GUARANTEE_SUMMARY,
       "아치형 LED 동화 무드등 1개 (정가 39,000원)",
       "NFC 동화 영화 키링 1개 (정가 16,000원)",
       "선물 상자 + 리본 포장",
@@ -132,6 +160,7 @@ export const PACKAGES: PackageItem[] = [
     savingLabel: "19,800원 절약",
     includes: [
       "5분 맞춤 AI 동화 영상",
+      GUARANTEE_SUMMARY,
       "어린이집 등원 실용 세트 (가죽·자수 네임태그 + 방수 압인 스티커 + 각인 스테인리스 컵)",
       "8T 입체 아크릴 블럭 또는 패브릭 포스터 1개",
       "NFC 동화 영화 키링 1개 (보너스)",

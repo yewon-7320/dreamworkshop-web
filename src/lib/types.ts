@@ -6,6 +6,12 @@ export interface ChildInfo {
   gender: string;
 }
 
+export interface SupportCastMember {
+  role: string;
+  name: string;
+  emoji: string;
+}
+
 export interface SurveyInfo {
   personality: string[];
   interests: string[];
@@ -13,6 +19,7 @@ export interface SurveyInfo {
   companionType: string;
   companionTypeLabel: string;
   companionName: string;
+  supportCast: SupportCastMember[];
   habit: string;
   habitCustom: string;
   dream: string;

@@ -2,6 +2,7 @@ import {
   ART_STYLES,
   ACRYLIC_TYPES,
   COMPANION_TYPES,
+  SUPPORT_CAST_MAX,
   VOICE_OPTIONS,
   getGoods,
   getPackage,
@@ -11,6 +12,7 @@ import type {
   ChildInfo,
   CustomerInfo,
   PackageChoice,
+  SupportCastMember,
   SurveyInfo,
 } from "./types";
 
@@ -92,6 +94,18 @@ export function validateOrderPayload(
   const interestCustom = cleanString(surveyRaw.interestCustom, 40);
   const companionTypeRaw = cleanString(surveyRaw.companionType, 20);
   const companionName = cleanString(surveyRaw.companionName, 20);
+  const supportCast: SupportCastMember[] = [];
+  if (Array.isArray(surveyRaw.supportCast)) {
+    for (const item of surveyRaw.supportCast) {
+      if (supportCast.length >= SUPPORT_CAST_MAX) break;
+      const rec = asRecord(item);
+      const role = cleanString(rec.role, 20);
+      const name = cleanString(rec.name, 20);
+      const emoji = cleanString(rec.emoji, 8) || "✨";
+      if (!role && !name) continue;
+      supportCast.push({ role: role || "조연", name, emoji });
+    }
+  }
   const habit = cleanString(surveyRaw.habit, 40);
   const habitCustom = cleanString(surveyRaw.habitCustom, 60);
   const dream = cleanString(surveyRaw.dream, 40);
@@ -169,6 +183,7 @@ export function validateOrderPayload(
     companionType: companionType.id,
     companionTypeLabel: companionType.label,
     companionName,
+    supportCast,
     habit,
     habitCustom,
     dream,

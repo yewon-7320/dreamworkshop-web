@@ -44,6 +44,7 @@ function emptySurvey(): SurveyInfo {
     companionType: "animal",
     companionTypeLabel: "좋아하는 동물",
     companionName: "",
+    supportCast: [],
     habit: "",
     habitCustom: "",
     dream: "",
@@ -86,7 +87,16 @@ function rowToRecord(row: OrderRow): OrderRecord {
     createdAt: row.created_at,
     status: isOrderStatus(row.status) ? row.status : "주문접수",
     child: row.child ?? { name: "", age: "", gender: "" },
-    survey: row.survey ? { ...emptySurvey(), ...row.survey } : emptySurvey(),
+    survey: row.survey
+      ? {
+          ...emptySurvey(),
+          ...row.survey,
+          // 기존 주문에는 없던 조연 필드도 안전하게 기본값으로 채웁니다.
+          supportCast: Array.isArray(row.survey.supportCast)
+            ? row.survey.supportCast
+            : [],
+        }
+      : emptySurvey(),
     pkg: row.pkg ? { ...emptyPkg(), ...row.pkg } : emptyPkg(),
     customer: row.customer
       ? { ...emptyCustomer(), ...row.customer }

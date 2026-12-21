@@ -16,17 +16,23 @@ import {
   DREAM_OPTIONS,
   GENDER_OPTIONS,
   GOODS,
+  GROUP_ORDER_NOTE,
+  GUARANTEE_PILLS,
   HABIT_OPTIONS,
   INTEREST_OPTIONS,
   ORDER_STATUSES,
   PACKAGES,
   PERSONALITY_OPTIONS,
+  SUPPORT_CAST_MAX,
+  SUPPORT_CAST_PRESETS,
   VOICE_OPTIONS,
   formatWon,
   getPackage,
   needsAcrylicChoice,
   priceOrder,
+  type SupportCastOption,
 } from "@/lib/catalog";
+import type { SupportCastMember } from "@/lib/types";
 
 interface FormValues {
   childName: string;
@@ -37,6 +43,7 @@ interface FormValues {
   interestCustom: string;
   companionType: string;
   companionName: string;
+  supportCast: SupportCastMember[];
   habit: string;
   habitCustom: string;
   dream: string;
@@ -67,6 +74,7 @@ const INITIAL_VALUES: FormValues = {
   interestCustom: "",
   companionType: COMPANION_TYPES[0].id,
   companionName: "",
+  supportCast: [],
   habit: "",
   habitCustom: "",
   dream: "",
@@ -170,6 +178,10 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)}MB`;
 }
 
+function supportCastLabel(item: SupportCastMember): string {
+  return item.name ? `${item.role} ${item.name}` : item.role;
+}
+
 export default function OrderForm() {
   const [step, setStep] = useState(1);
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
@@ -181,6 +193,9 @@ export default function OrderForm() {
   const [submitError, setSubmitError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<OrderResult | null>(null);
+  const [castRole, setCastRole] = useState("");
+  const [castName, setCastName] = useState("");
+  const [castNotice, setCastNotice] = useState("");
 
   // URL 쿼리 (?package=...&test=1) 반영
   useEffect(() => {
@@ -236,6 +251,61 @@ export default function OrderForm() {
   );
   const selectedCompanion =
     COMPANION_TYPES.find((c) => c.id === values.companionType) ?? COMPANION_TYPES[0];
+
+  const toggleCastPreset = (preset: SupportCastOption) => {
+    const existing = values.supportCast.findIndex(
+      (item) => item.role === preset.role && !item.name
+    );
+    if (existing !== -1) {
+      update(
+        "supportCast",
+        values.supportCast.filter((_, index) => index !== existing)
+      );
+      setCastNotice("");
+      return;
+    }
+    if (values.supportCast.length >= SUPPORT_CAST_MAX) {
+      setCastNotice(
+        `조연은 최대 ${SUPPORT_CAST_MAX}명까지 추가할 수 있어요. 하나를 빼고 다시 추가해 주세요.`
+      );
+      return;
+    }
+    update("supportCast", [
+      ...values.supportCast,
+      { role: preset.role, name: "", emoji: preset.emoji },
+    ]);
+    setCastNotice("");
+  };
+
+  const addCustomCast = () => {
+    const role = castRole.trim().slice(0, 10);
+    const name = castName.trim().slice(0, 12);
+    if (!role && !name) {
+      setCastNotice("관계나 이름을 한 가지 이상 적어 주세요. 예: 할머니 / 순이");
+      return;
+    }
+    if (values.supportCast.length >= SUPPORT_CAST_MAX) {
+      setCastNotice(
+        `조연은 최대 ${SUPPORT_CAST_MAX}명까지 추가할 수 있어요. 하나를 빼고 다시 추가해 주세요.`
+      );
+      return;
+    }
+    update("supportCast", [
+      ...values.supportCast,
+      { role: role || "조연", name, emoji: "✨" },
+    ]);
+    setCastRole("");
+    setCastName("");
+    setCastNotice("");
+  };
+
+  const removeCastAt = (index: number) => {
+    update(
+      "supportCast",
+      values.supportCast.filter((_, i) => i !== index)
+    );
+    setCastNotice("");
+  };
 
   function handlePhotoFile(file: File | null | undefined) {
     if (!file) return;
@@ -345,6 +415,7 @@ export default function OrderForm() {
           interestCustom: values.interestCustom.trim(),
           companionType: values.companionType,
           companionName: values.companionName.trim(),
+          supportCast: values.supportCast,
           habit: values.habit,
           habitCustom: values.habitCustom.trim(),
           dream: values.dream.trim(),
@@ -427,6 +498,9 @@ export default function OrderForm() {
     setStep(1);
     setStepError("");
     setSubmitError("");
+    setCastRole("");
+    setCastName("");
+    setCastNotice("");
   }
 
   // ======================= 완료 화면 =======================
@@ -543,6 +617,21 @@ export default function OrderForm() {
               4단계면 끝나요. 설문 후 <strong className="font-semibold text-ink">무료 3장면 미리보기</strong>를 먼저 확인하고,
               마음에 드실 때 입금·제작을 진행해요.
             </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {GUARANTEE_PILLS.map((pill) => (
+                <span
+                  key={pill.id}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 text-[11.5px] font-bold text-ivory"
+                >
+                  <span aria-hidden="true">{pill.id === "face" ? "🎨" : "✏️"}</span>
+                  {pill.label}
+                </span>
+              ))}
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-stone px-3 py-1.5 text-[11.5px] font-semibold text-ink-soft">
+                <span aria-hidden="true">🏫</span>
+                {GROUP_ORDER_NOTE}
+              </span>
+            </div>
           </div>
 
           {/* step indicator */}
@@ -882,6 +971,119 @@ export default function OrderForm() {
                   </div>
                 </div>
 
+                {/* supporting cast (최대 3명) */}
+                <div>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <FieldLabel>
+                      함께 등장할 조연 추가 <span className="text-coral">최대 3명</span>
+                    </FieldLabel>
+                    <span
+                      className="mb-2 text-[12px] font-semibold tabular-nums text-ink-muted"
+                      aria-live="polite"
+                    >
+                      {values.supportCast.length} / {SUPPORT_CAST_MAX}명
+                    </span>
+                  </div>
+                  <p className="mb-3 text-[12.5px] leading-relaxed text-ink-muted">
+                    가족·형제·반려동물·친구도 5분 영상에 함께 등장해요. 빠른 선택을 누르거나 관계와 이름을 직접 적어 주세요.
+                  </p>
+                  <div className="flex flex-wrap gap-2" role="group" aria-label="조연 빠른 선택">
+                    {SUPPORT_CAST_PRESETS.map((preset) => {
+                      const active = values.supportCast.some(
+                        (item) => item.role === preset.role && !item.name
+                      );
+                      return (
+                        <Chip
+                          key={preset.id}
+                          active={active}
+                          onClick={() => toggleCastPreset(preset)}
+                        >
+                          <span aria-hidden="true" className="mr-1">
+                            {preset.emoji}
+                          </span>
+                          {preset.role}
+                        </Chip>
+                      );
+                    })}
+                  </div>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+                    <input
+                      id="castRoleCustom"
+                      type="text"
+                      maxLength={10}
+                      value={castRole}
+                      onChange={(event) => setCastRole(event.target.value)}
+                      placeholder="관계 (예: 할머니)"
+                      aria-label="조연 관계"
+                      className="input-field"
+                    />
+                    <input
+                      id="castNameCustom"
+                      type="text"
+                      maxLength={12}
+                      value={castName}
+                      onChange={(event) => setCastName(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") {
+                          event.preventDefault();
+                          addCustomCast();
+                        }
+                      }}
+                      placeholder="이름 (예: 순이)"
+                      aria-label="조연 이름"
+                      className="input-field"
+                    />
+                    <button
+                      type="button"
+                      onClick={addCustomCast}
+                      className="btn-ghost justify-center !py-3"
+                    >
+                      조연 추가
+                    </button>
+                  </div>
+
+                  {values.supportCast.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {values.supportCast.map((item, index) => (
+                        <span
+                          key={`${item.role}-${item.name}-${index}`}
+                          className="inline-flex items-center gap-1 rounded-full bg-ink py-1 pl-3.5 pr-1 text-[12.5px] font-semibold text-ivory"
+                        >
+                          <span>
+                            {item.emoji} {supportCastLabel(item)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => removeCastAt(index)}
+                            aria-label={`${supportCastLabel(item)} 조연 빼기`}
+                            className="flex h-7 w-7 items-center justify-center rounded-full text-ivory/80 transition hover:bg-white/15 hover:text-white"
+                          >
+                            ✕
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {castNotice && (
+                    <p
+                      role="status"
+                      className="mt-2 text-[12px] font-semibold text-coral-dark"
+                    >
+                      {castNotice}
+                    </p>
+                  )}
+                  <p className="field-hint">
+                    {values.supportCast.length > 0
+                      ? `${values.supportCast
+                          .map((item) => `${item.emoji} ${supportCastLabel(item)}`)
+                          .join(", ")} — ${
+                          values.childName.trim() || "아이"
+                        }의 5분 동화에 함께 등장해요.`
+                      : "조연을 추가하면 미리보기 출연진과 주문 요약에 함께 표시돼요."}
+                  </p>
+                </div>
+
                 {/* habit */}
                 <div>
                   <FieldLabel optional>
@@ -1216,6 +1418,16 @@ export default function OrderForm() {
                           </div>
                         );
                       })}
+                    {values.supportCast.length > 0 && (
+                      <div className="flex justify-between gap-3">
+                        <dt className="shrink-0 text-ink-soft">함께 등장하는 조연</dt>
+                        <dd className="text-right font-semibold text-ink">
+                          {values.supportCast
+                            .map((item) => `${item.emoji} ${supportCastLabel(item)}`)
+                            .join(", ")}
+                        </dd>
+                      </div>
+                    )}
                     <div className="flex items-end justify-between gap-3 border-t border-ink/10 pt-2.5">
                       <dt className="text-sm font-bold text-ink">합계</dt>
                       <dd className="font-serif text-2xl font-bold text-ink">{formatWon(total)}</dd>
@@ -1361,6 +1573,16 @@ export default function OrderForm() {
                       <dd className="font-semibold text-ink">
                         {selectedCompanion.label}
                         {values.companionName ? ` · ${values.companionName}` : ""}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-3 sm:block">
+                      <dt className="text-ink-muted">함께 등장하는 조연</dt>
+                      <dd className="font-semibold text-ink">
+                        {values.supportCast.length > 0
+                          ? values.supportCast
+                              .map((item) => `${item.emoji} ${supportCastLabel(item)}`)
+                              .join(", ")
+                          : "없음"}
                       </dd>
                     </div>
                     <div className="flex justify-between gap-3 sm:block">

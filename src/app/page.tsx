@@ -4,7 +4,15 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import Pricing from "@/components/Pricing";
 import VideoPlayer, { type SubtitleCue } from "@/components/VideoPlayer";
-import { ART_STYLES, COMPANION_TYPES, GOODS, PACKAGES, formatWon } from "@/lib/catalog";
+import {
+  ART_STYLES,
+  COMPANION_TYPES,
+  GOODS,
+  GROUP_ORDER_NOTE,
+  GUARANTEE_PILLS,
+  PACKAGES,
+  formatWon,
+} from "@/lib/catalog";
 
 const SAMPLE_SUBTITLES: SubtitleCue[] = [
   {
@@ -99,7 +107,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "단짝 캐릭터는 어떻게 고르나요?",
-    a: "좋아하는 동물, 공주·왕자 친구, 애착 사물 의인화 중에서 골라요. 이름을 직접 지어 주면 5분 내내 아이 곁에 함께해요.",
+    a: "좋아하는 동물, 공주·왕자 친구, 애착 사물 의인화 중에서 골라요. 이름을 직접 지어 주면 5분 내내 아이 곁에 함께해요. 가족·형제·반려동물·친구 같은 조연도 최대 3명까지 함께 등장해요.",
   },
   {
     q: "지인 테스트 체험은 어떻게 진행되나요?",
@@ -107,7 +115,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "중간에 수정할 수 있나요?",
-    a: "설문 후 무료 미리보기(3장면)를 먼저 확인하시고, 마음에 드실 때 패키지를 확정해요. 캐릭터 시트 단계에서 한 번 무료 수정을 도와드려요.",
+    a: "설문 후 무료 미리보기(3장면)를 먼저 확인하시고, 마음에 드실 때 패키지를 확정해요. 주인공 얼굴·표정은 10회까지 수정 보장, 대사·자막은 횟수 제한 없이 수정해 드려요.",
   },
   {
     q: "결제 방법은 무엇인가요?",
@@ -171,6 +179,7 @@ export default function HomePage() {
                 장면마다 <strong className="font-semibold text-ink">표정과 옷차림, 행동이 바뀌는</strong> 5분 동화
                 영상을 완성해요. 좋아하는 동물, 공주·왕자, 애착 사물을{" "}
                 <strong className="font-semibold text-ink">단짝 캐릭터</strong>로 곁들이고,
+                가족·형제·반려동물·친구 <strong className="font-semibold text-ink">조연은 최대 3명</strong>까지 함께해요.
                 NFC 키링·무드등·등원 세트·아크릴 블럭으로 매일 꺼내 보게 돼요.
               </p>
 
@@ -199,7 +208,29 @@ export default function HomePage() {
                 <li className="flex items-center gap-1.5">
                   <span className="text-coral">✓</span> 설문 후 무료 3장면 미리보기
                 </li>
+                <li className="flex items-center gap-1.5">
+                  <span className="text-coral">✓</span> 얼굴·표정 10회 수정 보장
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <span className="text-coral">✓</span> 대사·자막 무제한 수정
+                </li>
               </ul>
+
+              <div className="mt-5 flex flex-wrap items-center gap-2">
+                {GUARANTEE_PILLS.map((pill) => (
+                  <span
+                    key={pill.id}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-ink px-3.5 py-1.5 text-[12px] font-bold text-ivory"
+                  >
+                    <span aria-hidden="true">{pill.id === "face" ? "🎨" : "✏️"}</span>
+                    {pill.label}
+                  </span>
+                ))}
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-stone px-3.5 py-1.5 text-[12px] font-semibold text-ink-soft">
+                  <span aria-hidden="true">🏫</span>
+                  {GROUP_ORDER_NOTE}
+                </span>
+              </div>
             </div>
 
             <div className="relative animate-fade-up">
@@ -264,7 +295,9 @@ export default function HomePage() {
               <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">
                 실제 성우 내레이션과 배경음악이 들어간 14초 샘플이에요.{" "}
                 <strong className="font-semibold text-ink">CC 버튼</strong>으로 자막을 켜고 끌 수 있고,
-                진행 바를 눌러 원하는 장면부터 볼 수 있어요.
+                진행 바를 눌러 원하는 장면부터 볼 수 있어요. 플레이어 오른쪽 위에서{" "}
+                <strong className="font-semibold text-ink">☀️ 낮 놀이 모드</strong>와{" "}
+                <strong className="font-semibold text-ink">🌙 자장가 모드</strong>를 바로 바꿔 볼 수 있어요.
               </p>
             </div>
 
@@ -277,6 +310,7 @@ export default function HomePage() {
 
               <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
                 <span className="badge-soft">성우 내레이션 · 자막 · BGM</span>
+                <span className="badge-soft">☀️ 낮 놀이 / 🌙 자장가 모드</span>
                 <span className="badge-soft">5분 완성 영상의 14초 샘플</span>
                 <span className="badge-soft">표정 · 옷차림 · 행동 변화</span>
                 <span className="badge-soft">원본 사진은 제작 후 자동 삭제</span>
@@ -399,6 +433,9 @@ export default function HomePage() {
                     </li>
                   ))}
                 </ul>
+                <p className="mt-4 text-[12.5px] leading-relaxed text-white/70">
+                  👨‍👩‍👧 가족·형제·반려동물·친구 같은 <strong className="font-bold text-white">조연</strong>도 최대 3명까지 함께 등장할 수 있어요.
+                </p>
               </div>
               <div className="border-t border-white/10 pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
                 <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-soft">Art Style</p>

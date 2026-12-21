@@ -2,7 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { PACKAGES, formatWon } from "@/lib/catalog";
+import {
+  GROUP_ORDER_NOTE,
+  GUARANTEE_PILLS,
+  PACKAGES,
+  formatWon,
+} from "@/lib/catalog";
 
 function CheckIcon() {
   return (
@@ -56,6 +61,23 @@ export default function Pricing() {
             주문서 3단계에서 체험 신청 여부와 지인 코드를 확인할 수 있어요.
           </p>
         )}
+      </div>
+
+      {/* 수정 보장 · 단체주문 배지 */}
+      <div className="mb-8 flex flex-wrap items-center justify-center gap-2">
+        {GUARANTEE_PILLS.map((pill) => (
+          <span
+            key={pill.id}
+            className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-[12.5px] font-bold text-ivory shadow-soft"
+          >
+            <span aria-hidden="true">{pill.id === "face" ? "🎨" : "✏️"}</span>
+            {pill.label}
+          </span>
+        ))}
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-stone px-4 py-2 text-[12.5px] font-semibold text-ink-soft ring-1 ring-black/5">
+          <span aria-hidden="true">🏫</span>
+          {GROUP_ORDER_NOTE}
+        </span>
       </div>
 
       {/* 3 tier cards */}
@@ -156,6 +178,8 @@ export default function Pricing() {
         모든 구성은 <strong className="font-semibold text-ink-soft">무료 5분 영상 미리보기(3장면)</strong>를 확인한 뒤 선택해요.
         <br className="hidden sm:block" />
         결제는 주문 확인 후 카카오톡으로 안내되는 무통장 입금으로 진행되며, 추가 굿즈는 주문서 3단계에서 자유롭게 더할 수 있어요.
+        <br className="hidden sm:block" />
+        🏫 {GROUP_ORDER_NOTE} · 단체 주문은 상담 후 일정과 구성을 맞춰 드려요.
       </p>
     </div>
   );

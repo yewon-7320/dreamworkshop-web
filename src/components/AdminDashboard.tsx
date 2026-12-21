@@ -628,6 +628,15 @@ export default function AdminDashboard() {
                         {selected.survey.companionTypeLabel || selected.survey.companionType}
                       </InfoRow>
                       <InfoRow label="단짝 이름">{selected.survey.companionName || "-"}</InfoRow>
+                      <InfoRow label="함께 등장하는 조연">
+                        {(selected.survey.supportCast ?? []).length > 0
+                          ? (selected.survey.supportCast ?? [])
+                              .map((item) =>
+                                `${item.emoji} ${item.name ? `${item.role} ${item.name}` : item.role}`
+                              )
+                              .join(", ")
+                          : "-"}
+                      </InfoRow>
                     </div>
                   </div>
                 </div>

@@ -15,6 +15,8 @@ interface VideoPlayerProps {
   className?: string;
 }
 
+type CinemaMode = "play" | "lullaby";
+
 function formatTime(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
   const total = Math.floor(seconds);
@@ -39,6 +41,21 @@ export default function VideoPlayer({
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [mode, setMode] = useState<CinemaMode>("play");
+
+  // 영상 모드(낮 놀이 / 자장가)에 따라 재생 속도·음량·화면 분위기를 바꿉니다.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    try {
+      video.playbackRate = mode === "lullaby" ? 0.88 : 1;
+    } catch {
+      /* 재생 속도를 바꿀 수 없는 환경은 기본 속도 유지 */
+    }
+    if (!muted) {
+      video.volume = mode === "lullaby" ? 0.65 : 1;
+    }
+  }, [mode, muted]);
 
   const togglePlay = useCallback(() => {
     const video = videoRef.current;
@@ -71,8 +88,11 @@ export default function VideoPlayer({
     if (!video) return;
     const next = !video.muted;
     video.muted = next;
+    if (!next) {
+      video.volume = mode === "lullaby" ? 0.65 : 1;
+    }
     setMuted(next);
-  }, []);
+  }, [mode]);
 
   const toggleFullscreen = useCallback(() => {
     const container = containerRef.current;
@@ -117,7 +137,7 @@ export default function VideoPlayer({
           poster={poster}
           preload="metadata"
           playsInline
-          className="h-full w-full object-cover"
+          className={`cinema-video h-full w-full object-cover ${mode === "lullaby" ? "is-lullaby" : ""}`}
           onClick={togglePlay}
           onPlay={() => {
             setPlaying(true);
@@ -136,12 +156,46 @@ export default function VideoPlayer({
           }}
         />
 
-        {/* top badge */}
-        <div className="pointer-events-none absolute left-4 top-4 flex items-center gap-2">
+        {/* lullaby mode: gentle dimmed cinema backdrop */}
+        {mode === "lullaby" && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 cinema-lullaby-overlay"
+          />
+        )}
+
+        {/* top badge + cinema mode toggle */}
+        <div className="pointer-events-none absolute inset-x-4 top-4 z-20 flex flex-wrap items-start justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur">
             <span className="h-1.5 w-1.5 rounded-full bg-coral" />
             샘플 동화 영화
           </span>
+          <div
+            role="group"
+            aria-label="영상 분위기 모드"
+            className="pointer-events-auto flex items-center gap-1 rounded-full bg-black/45 p-1 backdrop-blur"
+          >
+            <button
+              type="button"
+              aria-pressed={mode === "play"}
+              onClick={() => setMode("play")}
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-2 text-[12px] font-bold transition ${
+                mode === "play" ? "bg-white text-ink" : "text-white/80 hover:bg-white/15"
+              }`}
+            >
+              ☀️ 낮 놀이 모드
+            </button>
+            <button
+              type="button"
+              aria-pressed={mode === "lullaby"}
+              onClick={() => setMode("lullaby")}
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-2 text-[12px] font-bold transition ${
+                mode === "lullaby" ? "bg-white text-ink" : "text-white/80 hover:bg-white/15"
+              }`}
+            >
+              🌙 자장가 모드
+            </button>
+          </div>
         </div>
 
         {/* subtitles */}
@@ -270,6 +324,18 @@ export default function VideoPlayer({
             </button>
           </div>
         </div>
+      </div>
+
+      {/* cinema mode note */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-night px-4 py-3 sm:px-5">
+        <p className="text-[12px] font-semibold leading-relaxed text-white/85" aria-live="polite">
+          {mode === "lullaby"
+            ? "🌙 자장가 모드 · 낮고 조용한 목소리의 내레이션과 포근한 자장가 톤 · 은은하게 어두워진 영화관 화면"
+            : "☀️ 낮 놀이 모드 · 밝고 신나는 내레이션과 경쾌한 배경음악"}
+        </p>
+        <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/70">
+          {mode === "lullaby" ? "재생 속도 0.88× · 음량 65%" : "기본 재생 속도 1×"}
+        </span>
       </div>
     </div>
   );
