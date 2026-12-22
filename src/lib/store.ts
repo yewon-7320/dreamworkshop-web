@@ -2,7 +2,7 @@ import { randomUUID } from "crypto";
 import { promises as fs } from "fs";
 import os from "os";
 import path from "path";
-import { isOrderStatus } from "./catalog";
+import { FREE_PREVIEW_PACKAGE_ID, isOrderStatus } from "./catalog";
 import { getSupabaseAdmin, PHOTO_BUCKET } from "./supabase";
 import type {
   AdminOrder,
@@ -49,16 +49,16 @@ function emptySurvey(): SurveyInfo {
     habitCustom: "",
     dream: "",
     parentLetter: "",
-    artStyle: "watercolor",
-    artStyleLabel: "따뜻한 수채화",
+    artStyle: "pastel",
+    artStyleLabel: "포근한 파스텔",
     voice: "다정한 엄마 목소리",
   };
 }
 
 function emptyPkg(): PackageChoice {
   return {
-    packageId: "movie",
-    packageName: "동화 영화 단품",
+    packageId: "",
+    packageName: "패키지 정보 없음",
     extraGoods: [],
     extraGoodsNames: [],
     acrylicType: "블럭",
@@ -297,6 +297,38 @@ export async function listAdminOrders(): Promise<{
   }
 
   return { orders, storage: "local" };
+}
+
+/**
+ * 무료 캐릭터 체험(free_preview)은 연락처 1개당 1회만 신청할 수 있어요.
+ * 같은 번호로 이미 접수된 무료 체험이 있는지 확인합니다.
+ */
+export async function hasFreePreviewByPhone(phone: string): Promise<boolean> {
+  const target = phone.replace(/[^0-9]/g, "");
+  if (!target) return false;
+
+  const matches = (pkg: PackageChoice | null | undefined, customer: CustomerInfo | null | undefined) =>
+    pkg?.packageId === FREE_PREVIEW_PACKAGE_ID &&
+    (customer?.phone ?? "").replace(/[^0-9]/g, "") === target;
+
+  const supabase = getSupabaseAdmin();
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("orders")
+      .select("pkg,customer");
+    if (error) {
+      throw new Error(`체험 이력을 확인하지 못했어요: ${error.message}`);
+    }
+    return (data ?? []).some((row) =>
+      matches(
+        (row as { pkg?: PackageChoice | null }).pkg,
+        (row as { customer?: CustomerInfo | null }).customer
+      )
+    );
+  }
+
+  const orders = await readLocalOrders();
+  return orders.some((order) => matches(order.pkg, order.customer));
 }
 
 export async function updateOrder(

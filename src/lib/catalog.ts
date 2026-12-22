@@ -40,6 +40,19 @@ export const GUARANTEE_PILLS = [
 export const GROUP_ORDER_NOTE =
   "어린이집·유치원 20편 이상 단체 제작 지원";
 
+// ---------- 공통 품질 기준 (모든 유료 상품 동일) ----------
+export const QUALITY_STANDARD = [
+  "정지화면 0 · 올모션",
+  "전진 트래킹 카메라",
+  "아이 얼굴 100% 반영",
+  "매번 새로운 오프닝",
+] as const;
+export const QUALITY_STANDARD_SUMMARY =
+  "정지화면 0 · 전진 트래킹 · 아이 얼굴 100% 반영 · 매번 새로운 오프닝";
+
+// ---------- 무료 캐릭터 체험 (0원 · 1인 1회) ----------
+export const FREE_PREVIEW_PACKAGE_ID = "free_preview";
+
 // ---------- 조연(최대 3명) ----------
 export const SUPPORT_CAST_MAX = 3;
 export interface SupportCastOption {
@@ -64,12 +77,12 @@ export const GOODS: GoodsItem[] = [
     image: "/assets/goods-nfc-keyring.jpg",
     alt: "아이의 동화 장면이 담긴 NFC 동화 영화 키링",
     description:
-      "휴대폰만 대면 우리 아이 5분 동화가 바로 재생돼요. 가방에 달고 다니는 작은 영화관, 할머니·할아버지 선물로 한 번에 통하는 인기 굿즈예요.",
+      "휴대폰만 대면 우리 아이 동화 영화가 바로 재생돼요. 가방에 달고 다니는 작은 영화관, 할머니·할아버지 선물로 한 번에 통하는 인기 굿즈예요.",
     tags: ["휴대폰 태그 즉시 재생", "얼굴·이름 담은 아크릴"],
   },
   {
     id: "led-lamp",
-    name: "아치형 LED 동화 무드등",
+    name: "아크릴 LED 동화 무드등",
     price: 39000,
     priceNote: "39,000원~",
     image: "/assets/goods-led-lamp.jpg",
@@ -111,70 +124,87 @@ export interface PackageItem {
   discountLabel?: string;
   savingLabel?: string;
   recommended?: boolean;
+  badgeLabel?: string;
   includes: string[];
   includesGoods: string[];
   includesAcrylicChoice?: boolean;
 }
 
+// 무료 캐릭터 체험은 가격표 카드가 아니라 별도 퍼널(/preview)로 안내합니다.
+// 주문 저장·검증에서는 다른 패키지와 같은 규격(PackageItem)으로 다뤄요.
+export const FREE_PREVIEW_PACKAGE: PackageItem = {
+  id: FREE_PREVIEW_PACKAGE_ID,
+  name: "무료 캐릭터 체험 (0원)",
+  tagline: "사진 한 장으로 우리 아이 캐릭터 포스터 1장 미리보기",
+  price: 0,
+  includes: [
+    "워터마크 포함 캐릭터 포스터 1장 미리보기",
+    "연락처당 1회 무료 체험",
+    "아이 이름 · 화풍 · 꿈/좋아하는 소재 반영",
+  ],
+  includesGoods: [],
+};
+
+// 러닝타임과 굿즈 구성으로만 가격을 나눕니다. 품질 기준은 모두 동일해요.
 export const PACKAGES: PackageItem[] = [
   {
-    id: "movie",
-    name: "동화 영화 단품",
-    tagline: "가장 가볍게 시작하는 방법",
-    price: 19000,
+    id: "mini_movie",
+    name: "미니 동화 영화",
+    tagline: "가볍게 시작하는 1분 30초 완결편",
+    price: 9900,
     includes: [
-      "5분 맞춤 AI 동화 영상 (고화질 MP4)",
-      GUARANTEE_SUMMARY,
-      "AI 주인공 캐릭터 시트",
-      "장면별 표정·옷차림·행동 변화",
-      "내레이션·자막·배경음악",
-      "가족 공유 링크 (다시 보기)",
+      "올모션 1분 30초 완결편",
+      "캐릭터 시트 포함",
+      ...QUALITY_STANDARD,
+      "내레이션 · 자막 · 배경음악",
     ],
     includesGoods: [],
   },
   {
-    id: "lamp-set",
-    name: "잠자리 무드등 선물 세트",
-    tagline: "생일·조부모님 선물로 가장 많이 찾는 구성",
-    price: 55000,
-    originalPrice: 74000,
-    discountLabel: "정가 74,000원 · 26% 할인",
-    savingLabel: "19,000원 절약",
+    id: "full_movie",
+    name: "풀 장편 영화",
+    tagline: "3분 30초 극장판 장편",
+    price: 19900,
     recommended: true,
+    badgeLabel: "추천 · 인기",
     includes: [
-      "5분 맞춤 AI 동화 영상",
-      GUARANTEE_SUMMARY,
-      "아치형 LED 동화 무드등 1개 (정가 39,000원)",
+      "올모션 3분 30초 극장판 장편",
+      "고화질 캐릭터 시트",
+      "대사 무제한 수정",
+      "얼굴 10회 수정 보장",
+      ...QUALITY_STANDARD,
+    ],
+    includesGoods: [],
+  },
+  {
+    id: "gift_set",
+    name: "잠자리 무드등 선물 세트",
+    tagline: "풀 장편 영화 + 무드등 + NFC 키링",
+    price: 39000,
+    originalPrice: 74900,
+    discountLabel: "정가 74,900원 · 48% 할인",
+    savingLabel: "35,900원 절약",
+    includes: [
+      "풀 장편 영화 (올모션 3분 30초)",
+      "아크릴 LED 무드등 1개 (정가 39,000원)",
       "NFC 동화 영화 키링 1개 (정가 16,000원)",
+      "고화질 캐릭터 시트 · 대사 무제한 수정 · 얼굴 10회 수정 보장",
+      ...QUALITY_STANDARD,
       "선물 상자 + 리본 포장",
     ],
     includesGoods: ["led-lamp", "nfc-keyring"],
-  },
-  {
-    id: "allinone",
-    name: "등원 + 소장품 올인원 팩",
-    tagline: "새 학기 준비부터 방 꾸밈까지 한 번에",
-    price: 59000,
-    originalPrice: 78800,
-    discountLabel: "정가 78,800원 · 25% 할인",
-    savingLabel: "19,800원 절약",
-    includes: [
-      "5분 맞춤 AI 동화 영상",
-      GUARANTEE_SUMMARY,
-      "어린이집 등원 실용 세트 (가죽·자수 네임태그 + 방수 압인 스티커 + 각인 스테인리스 컵)",
-      "8T 입체 아크릴 블럭 또는 패브릭 포스터 1개",
-      "NFC 동화 영화 키링 1개 (보너스)",
-      "선물 상자 + 리본 포장",
-    ],
-    includesGoods: ["daycare-set", "acrylic", "nfc-keyring"],
-    includesAcrylicChoice: true,
   },
 ];
 
 export const EXTRA_GOOD_IDS = GOODS.map((g) => g.id);
 
 export function getPackage(id: string): PackageItem | undefined {
+  if (id === FREE_PREVIEW_PACKAGE.id) return FREE_PREVIEW_PACKAGE;
   return PACKAGES.find((p) => p.id === id);
+}
+
+export function isFreePreviewPackage(id: string): boolean {
+  return id === FREE_PREVIEW_PACKAGE_ID;
 }
 
 export function getGoods(id: string): GoodsItem | undefined {
@@ -279,23 +309,34 @@ export interface StyleOption {
   id: string;
   label: string;
   desc: string;
+  sampleImage?: string;
+  sampleAlt?: string;
 }
 
 export const ART_STYLES: StyleOption[] = [
   {
-    id: "watercolor",
-    label: "따뜻한 수채화",
-    desc: "종이에 번지는 부드러운 물감, 오래 간직할 그림책 느낌이에요.",
-  },
-  {
     id: "pastel",
     label: "포근한 파스텔",
-    desc: "몽글몽글한 색과 둥근 선, 잠자리 동화 영상에 잘 어울려요.",
+    desc: "몽글몽글한 색과 둥근 선, 잠자리 동화에 잘 어울려요.",
+    sampleImage: "/samples/pongpongi-character-sheet.png",
+    sampleAlt: "포근한 파스텔 화풍 예시",
   },
   {
     id: "3d",
     label: "입체 애니메이션풍",
     desc: "반짝이는 빛과 입체감, AI 모션 영상과 특히 잘 어울려요.",
+  },
+  {
+    id: "realistic",
+    label: "실사 판타지",
+    desc: "실제 사진처럼 섬세한 빛과 질감, 영화 같은 장면을 만들어요.",
+    sampleImage: "/samples/pongpongi-live-character.png",
+    sampleAlt: "실사 판타지 화풍 예시",
+  },
+  {
+    id: "classic",
+    label: "클래식 동화",
+    desc: "오래된 그림책처럼 고전적이고 차분한 색감이에요.",
   },
 ];
 

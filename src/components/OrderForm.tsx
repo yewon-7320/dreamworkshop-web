@@ -33,6 +33,7 @@ import {
   type SupportCastOption,
 } from "@/lib/catalog";
 import type { SupportCastMember } from "@/lib/types";
+import { compressPhoto, formatBytes } from "@/lib/client-image";
 
 interface FormValues {
   childName: string;
@@ -81,7 +82,7 @@ const INITIAL_VALUES: FormValues = {
   parentLetter: "",
   artStyle: ART_STYLES[0].id,
   voice: VOICE_OPTIONS[0],
-  packageId: "lamp-set",
+  packageId: "full_movie",
   extraGoods: [],
   acrylicType: "블럭",
   testMode: false,
@@ -145,37 +146,6 @@ function FieldLabel({
       )}
     </label>
   );
-}
-
-async function compressPhoto(file: File): Promise<File> {
-  if (typeof document === "undefined") return file;
-  if (file.type === "image/heic" || file.type === "image/heif") return file;
-  try {
-    const bitmap = await createImageBitmap(file);
-    const maxSide = 1280;
-    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
-    const width = Math.max(1, Math.round(bitmap.width * scale));
-    const height = Math.max(1, Math.round(bitmap.height * scale));
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return file;
-    ctx.drawImage(bitmap, 0, 0, width, height);
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, "image/jpeg", 0.86)
-    );
-    if (!blob) return file;
-    const baseName = file.name.replace(/\.[^.]+$/, "") || "child-photo";
-    return new File([blob], `${baseName}.jpg`, { type: "image/jpeg" });
-  } catch {
-    return file;
-  }
-}
-
-function formatBytes(bytes: number): string {
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))}KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)}MB`;
 }
 
 function supportCastLabel(item: SupportCastMember): string {
@@ -521,7 +491,7 @@ export default function OrderForm() {
                 주문이 접수되었어요!
               </h1>
               <p className="mt-2 text-[14px] leading-relaxed text-ink-muted">
-                {result.childName}의 5분 동화 주문서가 꿈결공방에 도착했어요.
+                {result.childName}의 맞춤형 동화 영화 주문서가 꿈결공방에 도착했어요.
                 담당자가 카카오톡으로 입금·제작 안내를 보내드려요.
               </p>
 
@@ -608,14 +578,15 @@ export default function OrderForm() {
 
       <main className="container-page py-8 sm:py-14">
         <div className="mx-auto max-w-3xl">
-          <div className="mb-8">
+          <div className="mb-6">
             <span className="eyebrow">Order &amp; Survey</span>
             <h1 className="mt-2 font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-              우리 아이 5분 동화 주문서
+              우리 아이 맞춤형 동화 영화 주문서
             </h1>
             <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">
-              4단계면 끝나요. 설문 후 <strong className="font-semibold text-ink">무료 3장면 미리보기</strong>를 먼저 확인하고,
-              마음에 드실 때 입금·제작을 진행해요.
+              4단계면 끝나요. 모든 유료 상품은{" "}
+              <strong className="font-semibold text-ink">정지화면 0 · 전진 트래킹 · 아이 얼굴 100% 반영 · 매번 새로운 오프닝</strong>
+              품질 기준을 똑같이 지켜요.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               {GUARANTEE_PILLS.map((pill) => (
@@ -632,6 +603,19 @@ export default function OrderForm() {
                 {GROUP_ORDER_NOTE}
               </span>
             </div>
+            <Link
+              href="/preview"
+              className="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-coral/25 bg-coral/[0.06] px-4 py-3.5 text-[13px] font-semibold text-ink transition hover:border-coral/50 hover:bg-coral/[0.1]"
+            >
+              <span className="flex items-start gap-2.5">
+                <span aria-hidden="true" className="text-base leading-none">🎁</span>
+                <span>
+                  처음이신가요? <strong className="font-bold text-coral-dark">0원 무료 캐릭터 체험</strong>으로 우리 아이 캐릭터 포스터를 먼저 받아 보세요.
+                  <span className="mt-0.5 block text-[12px] font-medium text-ink-muted">연락처당 1회 · 워터마크 포함 캐릭터 포스터 1장 미리보기</span>
+                </span>
+              </span>
+              <span className="shrink-0 text-coral-dark">무료 체험 →</span>
+            </Link>
           </div>
 
           {/* step indicator */}
@@ -697,7 +681,7 @@ export default function OrderForm() {
                     Step 1 · 아이 기본정보
                   </p>
                   <h2 className="mt-1 font-serif text-2xl font-bold text-ink">
-                    누구의 5분 동화를 만들어 볼까요?
+                    누구의 동화 영화를 만들어 볼까요?
                   </h2>
                 </div>
 
@@ -911,7 +895,7 @@ export default function OrderForm() {
                     className="input-field mt-3"
                   />
                   <p className="field-hint">
-                    직접 적으면 그 소재가 5분 영상의 무대가 돼요.
+                    직접 적으면 그 소재가 동화 영화의 무대가 돼요.
                   </p>
                 </div>
 
@@ -985,7 +969,7 @@ export default function OrderForm() {
                     </span>
                   </div>
                   <p className="mb-3 text-[12.5px] leading-relaxed text-ink-muted">
-                    가족·형제·반려동물·친구도 5분 영상에 함께 등장해요. 빠른 선택을 누르거나 관계와 이름을 직접 적어 주세요.
+                    가족·형제·반려동물·친구도 동화 영화에 함께 등장해요. 빠른 선택을 누르거나 관계와 이름을 직접 적어 주세요.
                   </p>
                   <div className="flex flex-wrap gap-2" role="group" aria-label="조연 빠른 선택">
                     {SUPPORT_CAST_PRESETS.map((preset) => {
@@ -1079,7 +1063,7 @@ export default function OrderForm() {
                           .map((item) => `${item.emoji} ${supportCastLabel(item)}`)
                           .join(", ")} — ${
                           values.childName.trim() || "아이"
-                        }의 5분 동화에 함께 등장해요.`
+                        }의 동화 영화에 함께 등장해요.`
                       : "조연을 추가하면 미리보기 출연진과 주문 요약에 함께 표시돼요."}
                   </p>
                 </div>
@@ -1160,7 +1144,7 @@ export default function OrderForm() {
                       className="input-field resize-none leading-relaxed"
                     />
                     <p className="field-hint">
-                      {values.parentLetter.length}/180 · 편지는 5분 영상 마지막 장면의 내레이션과 자막으로 담겨요. 비워 두어도 따뜻하게 채워 드려요.
+                      {values.parentLetter.length}/180 · 편지는 동화 영화 마지막 장면의 내레이션과 자막으로 담겨요. 비워 두어도 따뜻하게 채워 드려요.
                     </p>
                   </div>
                 </div>
@@ -1169,7 +1153,7 @@ export default function OrderForm() {
                 <div className="grid gap-5">
                   <div>
                     <FieldLabel>화풍</FieldLabel>
-                    <div className="grid gap-3 sm:grid-cols-3">
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                       {ART_STYLES.map((style) => {
                         const active = values.artStyle === style.id;
                         return (
@@ -1178,14 +1162,25 @@ export default function OrderForm() {
                             type="button"
                             aria-pressed={active}
                             onClick={() => update("artStyle", style.id)}
-                            className={`rounded-2xl border p-4 text-left transition ${
+                            className={`overflow-hidden rounded-2xl border text-left transition ${
                               active
                                 ? "border-coral bg-coral/[0.06]"
                                 : "border-ink/[0.12] bg-white hover:border-ink/35"
                             }`}
                           >
-                            <p className="text-[14px] font-bold text-ink">{style.label}</p>
-                            <p className="mt-1 text-[12px] leading-relaxed text-ink-muted">{style.desc}</p>
+                            {style.sampleImage && (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={style.sampleImage}
+                                alt={style.sampleAlt ?? `${style.label} 화풍 예시`}
+                                loading="lazy"
+                                className="aspect-[4/3] w-full object-cover"
+                              />
+                            )}
+                            <span className="block p-4">
+                              <span className="block text-[14px] font-bold text-ink">{style.label}</span>
+                              <span className="mt-1 block text-[12px] leading-relaxed text-ink-muted">{style.desc}</span>
+                            </span>
                           </button>
                         );
                       })}
@@ -1244,7 +1239,7 @@ export default function OrderForm() {
                               <span className="font-serif text-lg font-bold">{pkg.name}</span>
                               {pkg.recommended && (
                                 <span className="rounded-full bg-coral px-2.5 py-0.5 text-[10.5px] font-bold text-white">
-                                  추천
+                                  {pkg.badgeLabel ?? "추천 · 인기"}
                                 </span>
                               )}
                             </div>
@@ -1697,7 +1692,7 @@ function OrderTopBar() {
           <span className="font-serif text-lg font-bold tracking-tight text-ink">꿈결공방</span>
         </Link>
         <span className="hidden text-[12px] font-medium text-ink-muted sm:block">
-          무료 3장면 미리보기 · 원본 사진 제작 후 자동 삭제
+          0원 무료 캐릭터 체험 · 원본 사진 제작 후 자동 삭제
         </span>
       </div>
     </header>

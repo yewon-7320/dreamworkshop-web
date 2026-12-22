@@ -19,7 +19,7 @@ export default function Footer() {
               <span className="font-serif text-lg font-bold text-ink">꿈결공방</span>
             </div>
             <p className="mt-4 text-[13px] leading-relaxed text-ink-muted">
-              우리 아이가 진짜 주인공인 5분 맞춤형 AI 동화 영화와 매일 손 닿는 동화 굿즈를 만드는 공방이에요.
+              우리 아이가 진짜 주인공인 맞춤형 AI 동화 영화와 매일 손 닿는 동화 굿즈를 만드는 공방이에요.
               아이 사진은 제작 완료 후 자동 삭제되며 AI 학습에 사용되지 않아요.
             </p>
           </div>
@@ -28,6 +28,7 @@ export default function Footer() {
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-ink-muted">바로가기</p>
               <ul className="mt-3 space-y-2 text-sm text-ink-soft">
+                <li><Link href="/preview" className="font-semibold text-coral-dark hover:text-coral">무료 캐릭터 체험 (0원)</Link></li>
                 <li><a href="/#sample" className="hover:text-ink">샘플 영화</a></li>
                 <li><a href="/#goods" className="hover:text-ink">동화 굿즈</a></li>
                 <li><a href="/#pricing" className="hover:text-ink">패키지</a></li>
@@ -37,7 +38,7 @@ export default function Footer() {
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-ink-muted">주문</p>
               <ul className="mt-3 space-y-2 text-sm text-ink-soft">
-                <li><Link href="/order" className="hover:text-ink">5분 동화 주문하기</Link></li>
+                <li><Link href="/order" className="hover:text-ink">동화 영화 주문하기</Link></li>
                 <li><Link href="/order?test=1" className="hover:text-ink">지인 테스트 체험 신청</Link></li>
                 <li><Link href="/admin" className="hover:text-ink">주문 관리(관리자)</Link></li>
               </ul>

@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 
 const NAV_ITEMS = [
+  { href: "/preview", label: "무료 캐릭터 체험" },
   { href: "/#sample", label: "샘플 영화" },
   { href: "/#transformation", label: "주인공 변신" },
-  { href: "/#scenes", label: "장면 미리보기" },
+  { href: "/#scenes", label: "화풍·장면" },
   { href: "/#goods", label: "동화 굿즈" },
   { href: "/#pricing", label: "패키지" },
   { href: "/#faq", label: "자주 묻는 질문" },
@@ -21,10 +22,10 @@ export default function Header() {
       <div className="bg-ink text-ivory">
         <div className="container-page flex h-9 items-center justify-center gap-2 text-[11px] font-medium tracking-wide sm:text-xs">
           <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-amber-soft" />
-          <span>지인 테스트 체험 주문 오픈</span>
+          <span>0원 무료 캐릭터 체험 오픈 · 미니 동화 9,900원~</span>
           <span className="text-white/40">·</span>
-          <Link href="/order?test=1" className="underline underline-offset-4 hover:text-amber-soft">
-            체험 신청하기
+          <Link href="/preview" className="underline underline-offset-4 hover:text-amber-soft">
+            무료 체험 받기
           </Link>
         </div>
       </div>
@@ -49,7 +50,7 @@ export default function Header() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-7 lg:flex" aria-label="주요 메뉴">
+        <nav className="hidden items-center gap-6 lg:flex" aria-label="주요 메뉴">
           {NAV_ITEMS.map((item) => (
             <a
               key={item.href}
@@ -62,8 +63,11 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link href="/order" className="btn-dark hidden !px-5 !py-2.5 !text-[13px] sm:inline-flex">
-            내 아이 동화 주문
+          <Link href="/preview" className="btn-dark hidden !bg-coral !px-5 !py-2.5 !text-[13px] hover:!bg-coral-dark sm:inline-flex">
+            0원 무료 체험
+          </Link>
+          <Link href="/order" className="btn-dark hidden !px-5 !py-2.5 !text-[13px] md:inline-flex">
+            주문하기
           </Link>
           <button
             type="button"
@@ -104,11 +108,18 @@ export default function Header() {
               </a>
             ))}
             <Link
+              href="/preview"
+              onClick={() => setOpen(false)}
+              className="btn-coral mt-3 w-full"
+            >
+              0원 무료 캐릭터 체험 받기
+            </Link>
+            <Link
               href="/order"
               onClick={() => setOpen(false)}
-              className="btn-dark mt-3 w-full"
+              className="btn-dark mt-2 w-full"
             >
-              내 아이 5분 동화 주문하기
+              동화 영화 주문하기
             </Link>
           </nav>
         </div>

@@ -6,6 +6,7 @@ import {
   GROUP_ORDER_NOTE,
   GUARANTEE_PILLS,
   PACKAGES,
+  QUALITY_STANDARD_SUMMARY,
   formatWon,
 } from "@/lib/catalog";
 
@@ -22,6 +23,37 @@ export default function Pricing() {
 
   return (
     <div>
+      {/* 무료 캐릭터 체험 (0원) 배너 */}
+      <div className="mb-8 overflow-hidden rounded-3xl border border-coral/30 bg-gradient-to-r from-coral/[0.1] via-amber-soft/25 to-white p-5 sm:p-7">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-coral-dark">
+              Free Preview
+              <span className="rounded-full bg-ink px-2.5 py-0.5 text-[10.5px] font-bold tracking-normal text-amber-soft">
+                0원 · 연락처당 1회
+              </span>
+            </p>
+            <h3 className="mt-2 font-serif text-2xl font-bold tracking-tight text-ink">
+              무료 캐릭터 체험
+            </h3>
+            <p className="mt-2 max-w-xl text-[13.5px] leading-relaxed text-ink-soft">
+              아이 사진 한 장과 이름, 화풍, 꿈/좋아하는 소재만 남기면{" "}
+              <strong className="font-semibold text-ink">워터마크 포함 캐릭터 포스터 1장</strong>을 미리보기로 보내드려요.
+              마음에 들면 9,900원 미니 동화부터 이어서 주문하세요.
+            </p>
+          </div>
+          <Link
+            href="/preview"
+            className="btn-dark shrink-0 justify-center !px-7 !py-4 !text-[14px]"
+          >
+            0원 무료 체험 받기
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </Link>
+        </div>
+      </div>
+
       {/* 지인 테스트 체험 toggle */}
       <div className="mx-auto mb-10 max-w-2xl rounded-3xl border border-coral/25 bg-coral/[0.06] p-5 sm:p-6">
         <div className="flex items-start justify-between gap-4">
@@ -97,7 +129,7 @@ export default function Pricing() {
             >
               {highlighted && (
                 <span className="absolute -top-3 left-6 rounded-full bg-coral px-3 py-1 text-[11px] font-bold text-white shadow-soft">
-                  가장 많이 찾는 추천 구성
+                  {pkg.badgeLabel ?? "추천 · 인기"}
                 </span>
               )}
 
@@ -175,7 +207,9 @@ export default function Pricing() {
       </div>
 
       <p className="mt-8 text-center text-[13px] leading-relaxed text-ink-muted">
-        모든 구성은 <strong className="font-semibold text-ink-soft">무료 5분 영상 미리보기(3장면)</strong>를 확인한 뒤 선택해요.
+        모든 유료 상품은{" "}
+        <strong className="font-semibold text-ink-soft">{QUALITY_STANDARD_SUMMARY}</strong>{" "}
+        품질 기준을 똑같이 지켜요. 러닝타임과 굿즈 구성으로만 나눠요.
         <br className="hidden sm:block" />
         결제는 주문 확인 후 카카오톡으로 안내되는 무통장 입금으로 진행되며, 추가 굿즈는 주문서 3단계에서 자유롭게 더할 수 있어요.
         <br className="hidden sm:block" />

@@ -10,8 +10,6 @@ import {
   GOODS,
   GROUP_ORDER_NOTE,
   GUARANTEE_PILLS,
-  PACKAGES,
-  formatWon,
 } from "@/lib/catalog";
 
 const SAMPLE_SUBTITLES: SubtitleCue[] = [
@@ -28,7 +26,7 @@ const SAMPLE_SUBTITLES: SubtitleCue[] = [
   {
     start: 11.1,
     end: 14.5,
-    text: "꿈결공방. 우리 아이가 진짜 주인공인, 5분 동화.",
+    text: "꿈결공방. 우리 아이가 진짜 주인공인, 맞춤형 동화 영화.",
   },
 ];
 
@@ -82,20 +80,46 @@ const PROCESS_POINTS = [
     number: "02",
     title: "단짝 캐릭터와 표정·옷차림 변화",
     description:
-      "동물, 공주·왕자 친구, 애착 사물 의인화 중 단짝을 정하고 5분 내내 곁을 지키게 해요. 장면마다 표정과 옷차림, 행동이 달라져요.",
+      "동물, 공주·왕자 친구, 애착 사물 의인화 중 단짝을 정하고 영화 내내 곁을 지키게 해요. 장면마다 표정과 옷차림, 행동이 달라져요.",
   },
   {
     number: "03",
-    title: "5분 영화, 그리고 매일 쓰는 굿즈까지",
+    title: "1분 30초 미니부터 3분 30초 장편, 그리고 굿즈까지",
     description:
-      "완성된 영상은 NFC 동화 영화 키링, 아치형 LED 무드등, 등원 실용 세트, 8T 아크릴 블럭으로 이어져 매일 손 닿는 곳에서 다시 꺼내 보는 선물이 돼요.",
+      "정지화면 0 · 전진 트래킹 · 아이 얼굴 100% 반영 · 매번 새로운 오프닝. 9,900원 미니 동화로 가볍게 시작하거나, 19,900원 풀 장편·잠자리 무드등 선물 세트로 이어 가요.",
+  },
+];
+
+const PREVIEW_STEPS = [
+  {
+    number: "01",
+    title: "아이 사진 1장",
+    description: "얼굴이 정면으로 크게 보이는 사진 한 장이면 충분해요.",
+  },
+  {
+    number: "02",
+    title: "이름 · 화풍 · 꿈/소재",
+    description: "4가지 화풍 중 취향을 고르고, 꿈이나 좋아하는 소재를 적어 주세요.",
+  },
+  {
+    number: "03",
+    title: "캐릭터 포스터 미리보기",
+    description: "워터마크가 포함된 캐릭터 포스터 1장을 먼저 보내드려요. 0원 · 연락처당 1회.",
   },
 ];
 
 const FAQ_ITEMS = [
   {
+    q: "무료 캐릭터 체험은 어떻게 받나요?",
+    a: "아이 사진 1장과 이름, 화풍, 꿈/좋아하는 소재, 연락처를 남기면 워터마크가 포함된 캐릭터 포스터 1장을 미리보기로 보내드려요. 0원이며 연락처 1개당 1회만 신청할 수 있어요.",
+  },
+  {
+    q: "미니 동화와 풀 장편 영화는 무엇이 다른가요?",
+    a: "품질 기준(정지화면 0 · 전진 트래킹 · 아이 얼굴 100% 반영 · 매번 새로운 오프닝)은 똑같아요. 미니 동화는 1분 30초 완결편 + 캐릭터 시트, 풀 장편 영화는 3분 30초 극장판 + 고화질 캐릭터 시트 + 대사 무제한 수정 + 얼굴 10회 수정 보장이에요.",
+  },
+  {
     q: "제작 기간은 얼마나 걸리나요?",
-    a: "주문 확인 후 캐릭터 시트 1~2일, 영상 제작 3~5일, 굿즈 발주·배송 5~7일 정도 걸려요. 굿즈가 없는 동화 영화 단품은 약 3~4일이면 완성돼요.",
+    a: "주문 확인 후 캐릭터 시트 1~2일, 미니 동화 영화 2~3일, 풀 장편 영화 3~5일, 굿즈 발주·배송 5~7일 정도 걸려요.",
   },
   {
     q: "아이 사진은 어떻게 보관되나요?",
@@ -107,19 +131,15 @@ const FAQ_ITEMS = [
   },
   {
     q: "단짝 캐릭터는 어떻게 고르나요?",
-    a: "좋아하는 동물, 공주·왕자 친구, 애착 사물 의인화 중에서 골라요. 이름을 직접 지어 주면 5분 내내 아이 곁에 함께해요. 가족·형제·반려동물·친구 같은 조연도 최대 3명까지 함께 등장해요.",
-  },
-  {
-    q: "지인 테스트 체험은 어떻게 진행되나요?",
-    a: "신청 시 담당자가 카카오톡으로 체험가와 무통장 입금 계좌를 안내드려요. 입금 확인 후 실제 영상 제작과 굿즈 발주를 진행하고, 완성되면 배송까지 끝까지 전달해요.",
+    a: "좋아하는 동물, 공주·왕자 친구, 애착 사물 의인화 중에서 골라요. 이름을 직접 지어 주면 영화 내내 아이 곁에 함께해요. 가족·형제·반려동물·친구 같은 조연도 최대 3명까지 함께 등장해요.",
   },
   {
     q: "중간에 수정할 수 있나요?",
-    a: "설문 후 무료 미리보기(3장면)를 먼저 확인하시고, 마음에 드실 때 패키지를 확정해요. 주인공 얼굴·표정은 10회까지 수정 보장, 대사·자막은 횟수 제한 없이 수정해 드려요.",
+    a: "먼저 무료 캐릭터 체험(워터마크 포함 포스터 1장)으로 우리 아이 캐릭터를 확인하시고, 마음에 드실 때 패키지를 확정해요. 주인공 얼굴·표정은 10회까지 수정 보장, 대사·자막은 횟수 제한 없이 수정해 드려요.",
   },
   {
     q: "결제 방법은 무엇인가요?",
-    a: "지인 테스트 기간에는 무통장 입금으로 진행해요. 주문 접수 후 담당자가 카카오톡으로 입금 금액과 계좌를 안내드려요.",
+    a: "주문 접수 후 담당자가 카카오톡으로 입금 금액과 계좌를 안내드려요. 무통장 입금으로 진행해요.",
   },
   {
     q: "배송은 어떻게 되나요?",
@@ -128,9 +148,6 @@ const FAQ_ITEMS = [
 ];
 
 export default function HomePage() {
-  const lampSet = PACKAGES.find((p) => p.id === "lamp-set");
-  const allInOne = PACKAGES.find((p) => p.id === "allinone");
-
   return (
     <>
       <Header />
@@ -152,10 +169,10 @@ export default function HomePage() {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="eyebrow">
                   <span className="h-1.5 w-1.5 rounded-full bg-coral" />
-                  5분 맞춤형 AI 동화 영화 · 꿈결공방
+                  0원 무료 캐릭터 체험 · 미니 동화 9,900원~ · 꿈결공방
                 </span>
                 <span className="rounded-full bg-ink px-3 py-1 text-[11px] font-bold text-amber-soft">
-                  지인 테스트 체험 주문 오픈
+                  정지화면 0 · 전진 트래킹
                 </span>
               </div>
 
@@ -171,24 +188,26 @@ export default function HomePage() {
                 </span>
                 인
                 <br />
-                5분 동화 영화
+                동화 영화
               </h1>
 
               <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-base">
-                사진 한 장이면 충분해요. AI가 아이의 얼굴로 주인공 캐릭터를 만들고,
-                장면마다 <strong className="font-semibold text-ink">표정과 옷차림, 행동이 바뀌는</strong> 5분 동화
-                영상을 완성해요. 좋아하는 동물, 공주·왕자, 애착 사물을{" "}
-                <strong className="font-semibold text-ink">단짝 캐릭터</strong>로 곁들이고,
-                가족·형제·반려동물·친구 <strong className="font-semibold text-ink">조연은 최대 3명</strong>까지 함께해요.
-                NFC 키링·무드등·등원 세트·아크릴 블럭으로 매일 꺼내 보게 돼요.
+                사진 한 장이면 충분해요. AI가 아이의 얼굴로 주인공 캐릭터를 만들고,{" "}
+                <strong className="font-semibold text-ink">정지화면 0 · 전진 트래킹 · 매번 새로운 오프닝</strong>으로
+                장면이 이어지는 동화 영화를 완성해요. 먼저{" "}
+                <strong className="font-semibold text-ink">0원 무료 캐릭터 체험</strong>으로 우리 아이 캐릭터 포스터를
+                받아 보고, <strong className="font-semibold text-ink">9,900원 미니 동화</strong>부터 가볍게 시작해 보세요.
               </p>
 
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link href="/order" className="btn-dark !px-7 !py-4 !text-[15px]">
-                  내 아이 5분 동화 주문하기
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <Link href="/preview" className="btn-coral !px-7 !py-4 !text-[15px]">
+                  0원 무료 캐릭터 체험 받기
                   <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12h14M13 6l6 6-6 6" />
                   </svg>
+                </Link>
+                <Link href="/order" className="btn-dark !px-7 !py-4 !text-[15px]">
+                  9,900원부터 주문하기
                 </Link>
                 <a href="#sample" className="btn-ghost !px-7 !py-4 !text-[15px]">
                   <svg viewBox="0 0 24 24" className="h-4 w-4 text-coral" fill="currentColor" aria-hidden="true">
@@ -206,7 +225,7 @@ export default function HomePage() {
                   <span className="text-coral">✓</span> 원본 사진 제작 후 자동 삭제
                 </li>
                 <li className="flex items-center gap-1.5">
-                  <span className="text-coral">✓</span> 설문 후 무료 3장면 미리보기
+                  <span className="text-coral">✓</span> 0원 무료 캐릭터 체험
                 </li>
                 <li className="flex items-center gap-1.5">
                   <span className="text-coral">✓</span> 얼굴·표정 10회 수정 보장
@@ -269,10 +288,10 @@ export default function HomePage() {
           <div className="border-y border-ink/[0.07] bg-white/60">
             <div className="container-page grid grid-cols-2 gap-x-6 gap-y-5 py-7 md:grid-cols-4">
               {[
-                { k: "5:00", v: "맞춤형 동화 영화", d: "아이 얼굴 그대로 주인공" },
-                { k: "1장", v: "사진만 있으면 시작", d: "드래그해서 올리면 끝" },
-                { k: "3가지", v: "단짝 캐릭터 유형", d: "동물 · 공주·왕자 · 사물 의인화" },
-                { k: "4종", v: "고부가가치 굿즈", d: "NFC 키링 · LED 무드등 · 등원 세트 · 아크릴" },
+                { k: "0원", v: "무료 캐릭터 체험", d: "워터마크 포스터 1장 미리보기" },
+                { k: "9,900원", v: "미니 동화 영화", d: "올모션 1분 30초 완결편" },
+                { k: "3:30", v: "풀 장편 영화 19,900원", d: "극장판 3분 30초 · 무드등 세트 39,000원" },
+                { k: "0", v: "정지화면 · 전진 트래킹", d: "아이 얼굴 100% 반영 · 새 오프닝" },
               ].map((item) => (
                 <div key={item.v} className="flex flex-col">
                   <span className="font-serif text-2xl font-bold text-ink">{item.k}</span>
@@ -280,6 +299,69 @@ export default function HomePage() {
                   <span className="text-[12px] text-ink-muted">{item.d}</span>
                 </div>
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ================= FREE CHARACTER PREVIEW ================= */}
+        <section id="preview" className="scroll-mt-24 py-16 sm:py-24">
+          <div className="container-page">
+            <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+              <div>
+                <span className="eyebrow">Free Character Preview · 0원</span>
+                <h2 className="mt-3 font-serif text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+                  주문 전에, 우리 아이
+                  <br />
+                  <span className="text-coral">캐릭터부터 0원으로</span> 먼저 만나 보세요
+                </h2>
+                <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-soft">
+                  아이 사진 한 장, 이름, 화풍, 꿈이나 좋아하는 소재만 남기면{" "}
+                  <strong className="font-semibold text-ink">워터마크 포함 캐릭터 포스터 1장</strong>을 미리보기로
+                  보내드려요. 마음에 들면 9,900원 미니 동화로 바로 이어 가세요.
+                </p>
+
+                <div className="mt-7 space-y-4">
+                  {PREVIEW_STEPS.map((step) => (
+                    <div key={step.number} className="flex gap-4">
+                      <span className="font-serif text-2xl font-bold text-coral/80">{step.number}</span>
+                      <div>
+                        <h3 className="text-[15px] font-bold text-ink">{step.title}</h3>
+                        <p className="mt-0.5 text-[13.5px] leading-relaxed text-ink-muted">{step.description}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <Link href="/preview" className="btn-coral !px-7 !py-4 !text-[15px]">
+                    0원 무료 캐릭터 체험 시작하기
+                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                  </Link>
+                  <span className="text-[12px] text-ink-muted">연락처당 1회 · 워터마크 포함 미리보기</span>
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                {ART_STYLES.filter((style) => style.sampleImage).map((style) => (
+                  <figure key={style.id} className="overflow-hidden rounded-3xl bg-white p-2 shadow-card ring-1 ring-black/5">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={style.sampleImage}
+                      alt={style.sampleAlt ?? `${style.label} 화풍 예시`}
+                      width={1152}
+                      height={864}
+                      loading="lazy"
+                      className="aspect-[4/3] w-full rounded-[1.3rem] object-cover"
+                    />
+                    <figcaption className="px-3 pb-2 pt-3">
+                      <p className="text-[13px] font-bold text-ink">{style.sampleAlt ?? `${style.label} 화풍 예시`}</p>
+                      <p className="mt-0.5 text-[12px] leading-relaxed text-ink-muted">{style.label} · {style.desc}</p>
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
             </div>
           </div>
         </section>
@@ -311,7 +393,7 @@ export default function HomePage() {
               <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
                 <span className="badge-soft">성우 내레이션 · 자막 · BGM</span>
                 <span className="badge-soft">☀️ 낮 놀이 / 🌙 자장가 모드</span>
-                <span className="badge-soft">5분 완성 영상의 14초 샘플</span>
+                <span className="badge-soft">풀 장편 영화의 14초 샘플</span>
                 <span className="badge-soft">표정 · 옷차림 · 행동 변화</span>
                 <span className="badge-soft">원본 사진은 제작 후 자동 삭제</span>
               </div>
@@ -376,7 +458,7 @@ export default function HomePage() {
                 </h2>
                 <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">
                   같은 아이, 네 벌의 옷과 네 가지 표정. 얼굴 특징은 일관되게 유지하고
-                  몸·옷차림·배경은 장면마다 새로 그려요. 단짝 공룡 &lsquo;별이&rsquo;도 5분 내내 곁을 지켜요.
+                  몸·옷차림·배경은 장면마다 새로 그려요. 단짝 공룡 &lsquo;별이&rsquo;도 영화 내내 곁을 지켜요.
                 </p>
               </div>
               <span className="badge-soft w-fit">수채화 화풍 · 샘플 장면</span>
@@ -424,7 +506,7 @@ export default function HomePage() {
             <div className="mt-10 grid gap-5 rounded-3xl bg-ink p-6 text-ivory sm:p-8 lg:grid-cols-2">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-soft">Companion</p>
-                <h3 className="mt-2 font-serif text-2xl font-bold">5분 내내 곁에 있는 단짝 캐릭터</h3>
+                <h3 className="mt-2 font-serif text-2xl font-bold">영화 내내 곁에 있는 단짝 캐릭터</h3>
                 <ul className="mt-4 grid gap-3 sm:grid-cols-3">
                   {COMPANION_TYPES.map((type) => (
                     <li key={type.id} className="rounded-2xl bg-white/[0.06] p-3.5">
@@ -440,14 +522,38 @@ export default function HomePage() {
               <div className="border-t border-white/10 pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
                 <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-soft">Art Style</p>
                 <h3 className="mt-2 font-serif text-2xl font-bold">마음에 끌리는 화풍으로 한 번 더</h3>
-                <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+                <ul className="mt-4 grid gap-3 sm:grid-cols-2">
                   {ART_STYLES.map((style) => (
-                    <li key={style.id} className="rounded-2xl bg-white/[0.06] p-3.5">
-                      <p className="text-[13px] font-bold text-white">{style.label}</p>
-                      <p className="mt-1 text-[11.5px] leading-relaxed text-white/60">{style.desc}</p>
+                    <li key={style.id} className="overflow-hidden rounded-2xl bg-white/[0.06]">
+                      {style.sampleImage ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={style.sampleImage}
+                          alt={style.sampleAlt ?? `${style.label} 화풍 예시`}
+                          loading="lazy"
+                          className="aspect-[16/10] w-full object-cover"
+                        />
+                      ) : (
+                        <div
+                          aria-hidden="true"
+                          className="flex aspect-[16/10] items-center justify-center bg-gradient-to-br from-coral/30 via-amber-soft/20 to-white/10 text-2xl"
+                        >
+                          {style.id === "3d" ? "✨" : "📖"}
+                        </div>
+                      )}
+                      <div className="p-3.5">
+                        <p className="text-[13px] font-bold text-white">{style.label}</p>
+                        <p className="mt-1 text-[11.5px] leading-relaxed text-white/60">{style.desc}</p>
+                        {style.sampleAlt && (
+                          <p className="mt-1.5 text-[10.5px] font-semibold text-amber-soft">{style.sampleAlt}</p>
+                        )}
+                      </div>
                     </li>
                   ))}
                 </ul>
+                <p className="mt-3 text-[11.5px] leading-relaxed text-white/50">
+                  * 화풍 예시 이미지는 익명화된 샘플이에요. 실제 주문은 우리 아이 사진으로 새로 제작돼요.
+                </p>
               </div>
             </div>
           </div>
@@ -462,7 +568,7 @@ export default function HomePage() {
                 영상 속 주인공을, 매일 손 닿는 곳으로
               </h2>
               <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">
-                메인은 5분 AI 동화 영상이에요. 우리 아이 얼굴과 이름을 그대로 담은 굿즈 4종은
+                메인은 맞춤형 AI 동화 영화예요. 우리 아이 얼굴과 이름을 그대로 담은 굿즈 4종은
                 원할 때만 더하는 <strong className="font-semibold text-ink">선택 옵션</strong>이에요.
               </p>
             </div>
@@ -527,14 +633,13 @@ export default function HomePage() {
                 영상으로 시작하고, 원하면 더해요
               </h2>
               <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">
-                설문 후 5분 영상 미리보기(3장면)는 무료예요. 마음에 들면 그때 패키지를 골라 주세요.
-                {lampSet && allInOne && (
-                  <>
-                    {" "}
-                    추천 구성은 <strong className="font-semibold text-ink">{formatWon(lampSet.price)}</strong>과{" "}
-                    <strong className="font-semibold text-ink">{formatWon(allInOne.price)}</strong>이에요.
-                  </>
-                )}
+                모든 유료 상품은 <strong className="font-semibold text-ink">정지화면 0 · 전진 트래킹 · 아이 얼굴 100% 반영 · 매번 새로운 오프닝</strong>{" "}
+                품질 기준이 똑같아요. 러닝타임과 굿즈 구성만으로 고르세요.
+                {" "}
+                <Link href="/preview" className="font-semibold text-coral-dark underline underline-offset-4 hover:text-coral">
+                  0원 무료 캐릭터 체험
+                </Link>
+                도 먼저 받아 볼 수 있어요.
               </p>
             </div>
 
@@ -604,21 +709,22 @@ export default function HomePage() {
                   우리 아이의 첫 번째 주인공이 될 시간
                 </h2>
                 <p className="mt-5 text-[15px] leading-relaxed text-white/75">
-                  이름과 사진 한 장이면 시작할 수 있어요. 3분이면 설문이 끝나고,
-                  무료 3장면 미리보기로 먼저 확인해요.
+                  이름과 사진 한 장이면 시작할 수 있어요. 먼저 0원 무료 캐릭터 체험으로 우리 아이 캐릭터를
+                  확인하고, 9,900원 미니 동화부터 가볍게 시작해 보세요.
                 </p>
 
                 <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-                  <Link href="/order" className="inline-flex items-center justify-center rounded-full bg-ivory px-7 py-4 text-[15px] font-bold text-ink transition hover:bg-white">
-                    내 아이 5분 동화 주문하기
+                  <Link href="/preview" className="inline-flex items-center justify-center rounded-full bg-coral px-7 py-4 text-[15px] font-bold text-white transition hover:bg-coral-dark">
+                    0원 무료 캐릭터 체험 받기
                   </Link>
-                  <Link href="/order?test=1" className="inline-flex items-center justify-center rounded-full border border-white/25 px-7 py-4 text-[15px] font-semibold text-ivory transition hover:bg-white/10">
-                    지인 테스트 체험 신청
+                  <Link href="/order" className="inline-flex items-center justify-center rounded-full bg-ivory px-7 py-4 text-[15px] font-bold text-ink transition hover:bg-white">
+                    9,900원부터 주문하기
                   </Link>
                 </div>
 
-                <p className="mt-5 text-[12px] text-white/50">
-                  원본 사진은 제작 완료 후 자동 삭제 · AI 학습 미사용
+                <p className="mt-4 text-[12px] text-white/50">
+                  <Link href="/order?test=1" className="underline underline-offset-4 hover:text-amber-soft">지인 테스트 체험 신청</Link>
+                  {" "}· 원본 사진은 제작 완료 후 자동 삭제 · AI 학습 미사용
                 </p>
               </div>
             </div>

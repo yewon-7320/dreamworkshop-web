@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import {
+  FREE_PREVIEW_PACKAGE_ID,
   ORDER_STATUSES,
   formatWon,
   type OrderStatus,
@@ -10,6 +11,12 @@ import {
 import type { AdminOrder } from "@/lib/types";
 
 const PIN_STORAGE_KEY = "dreamworkshop_admin_pin";
+
+type StatusFilterValue = "전체" | OrderStatus | "무료체험";
+
+function isFreePreviewOrder(order: AdminOrder): boolean {
+  return order.pkg?.packageId === FREE_PREVIEW_PACKAGE_ID;
+}
 
 const STATUS_STYLE: Record<OrderStatus, string> = {
   주문접수: "bg-[#FCEBE7] text-[#9E2A1A]",
@@ -67,7 +74,7 @@ export default function AdminDashboard() {
   const [actionError, setActionError] = useState("");
   const [actionNotice, setActionNotice] = useState("");
   const [query, setQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"전체" | OrderStatus>("전체");
+  const [statusFilter, setStatusFilter] = useState<StatusFilterValue>("전체");
   const [selectedId, setSelectedId] = useState("");
   const [noteDraft, setNoteDraft] = useState("");
   const [savingId, setSavingId] = useState("");
@@ -138,7 +145,9 @@ export default function AdminDashboard() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return orders.filter((order) => {
-      if (statusFilter !== "전체" && order.status !== statusFilter) return false;
+      if (statusFilter === "무료체험") {
+        if (!isFreePreviewOrder(order)) return false;
+      } else if (statusFilter !== "전체" && order.status !== statusFilter) return false;
       if (!q) return true;
       return [
         order.orderNo,
@@ -153,6 +162,7 @@ export default function AdminDashboard() {
   const stats = useMemo(
     () => ({
       total: orders.length,
+      preview: orders.filter(isFreePreviewOrder).length,
       waiting: orders.filter((o) => o.status === "주문접수").length,
       inProgress: orders.filter(
         (o) =>
@@ -336,9 +346,10 @@ export default function AdminDashboard() {
 
       <main className="container-page py-8 sm:py-10">
         {/* stats */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {[
             { label: "전체 주문", value: stats.total, accent: "text-ink" },
+            { label: "무료체험", value: stats.preview, accent: "text-coral-dark" },
             { label: "주문접수", value: stats.waiting, accent: "text-coral-dark" },
             { label: "제작 중", value: stats.inProgress, accent: "text-[#2B4C7E]" },
             { label: "배송완료", value: stats.done, accent: "text-[#256B3B]" },
@@ -363,11 +374,13 @@ export default function AdminDashboard() {
         {/* filters */}
         <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap gap-1.5">
-            {(["전체", ...ORDER_STATUSES] as const).map((status) => {
+            {(["전체", "무료체험", ...ORDER_STATUSES] as const).map((status) => {
               const active = statusFilter === status;
               const count =
                 status === "전체"
                   ? orders.length
+                  : status === "무료체험"
+                  ? orders.filter(isFreePreviewOrder).length
                   : orders.filter((o) => o.status === status).length;
               return (
                 <button
@@ -461,6 +474,11 @@ export default function AdminDashboard() {
                             >
                               {order.status}
                             </span>
+                            {isFreePreviewOrder(order) && (
+                              <span className="rounded-full bg-coral/15 px-2 py-0.5 text-[10.5px] font-bold text-coral-dark">
+                                무료체험
+                              </span>
+                            )}
                             {order.pkg.testMode && (
                               <span className="rounded-full bg-amber-soft/40 px-2 py-0.5 text-[10.5px] font-bold text-amber-dark">
                                 지인 테스트
@@ -483,7 +501,8 @@ export default function AdminDashboard() {
                           )}
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-[14px] font-bold text-ink">
-                              {order.child.name} · {order.child.age}
+                              {order.child.name}
+                              {order.child.age ? ` · ${order.child.age}` : ""}
                             </p>
                             <p className="truncate text-[12px] text-ink-muted">
                               {order.pkg.packageName} · {formatWon(order.pkg.amount)}
@@ -529,6 +548,11 @@ export default function AdminDashboard() {
                     >
                       {selected.status}
                     </span>
+                    {isFreePreviewOrder(selected) && (
+                      <span className="rounded-full bg-coral/15 px-2.5 py-1 text-[11px] font-bold text-coral-dark">
+                        무료체험 (0원)
+                      </span>
+                    )}
                     {selected.pkg.testMode && (
                       <span className="rounded-full bg-amber-soft/40 px-2.5 py-1 text-[11px] font-bold text-amber-dark">
                         지인 테스트 체험
@@ -617,8 +641,8 @@ export default function AdminDashboard() {
                     <SectionTitle>아이 정보</SectionTitle>
                     <div className="space-y-2">
                       <InfoRow label="이름 / 애칭">{selected.child.name}</InfoRow>
-                      <InfoRow label="나이">{selected.child.age}</InfoRow>
-                      <InfoRow label="성별">{selected.child.gender}</InfoRow>
+                      <InfoRow label="나이">{selected.child.age || "-"}</InfoRow>
+                      <InfoRow label="성별">{selected.child.gender || "-"}</InfoRow>
                     </div>
                   </div>
                   <div>
@@ -646,9 +670,9 @@ export default function AdminDashboard() {
                     <SectionTitle>성격 · 취향 · 꿈</SectionTitle>
                     <div className="space-y-2.5">
                       <InfoRow label="성격">
-                        {selected.survey.personality.length > 0 ? (
+                        {(selected.survey.personality ?? []).length > 0 ? (
                           <span className="flex flex-wrap gap-1.5">
-                            {selected.survey.personality.map((item) => (
+                            {(selected.survey.personality ?? []).map((item) => (
                               <span key={item} className="rounded-full bg-stone px-2.5 py-0.5 text-[12px] font-semibold text-ink-soft">
                                 {item}
                               </span>
@@ -659,7 +683,7 @@ export default function AdminDashboard() {
                         )}
                       </InfoRow>
                       <InfoRow label="좋아하는 소재">
-                        {[...selected.survey.interests, ...(selected.survey.interestCustom ? [selected.survey.interestCustom] : [])].join(", ") || "-"}
+                        {[...(selected.survey.interests ?? []), ...(selected.survey.interestCustom ? [selected.survey.interestCustom] : [])].join(", ") || "-"}
                       </InfoRow>
                       <InfoRow label="응원 습관">
                         {[selected.survey.habit, selected.survey.habitCustom].filter(Boolean).join(" / ") || "-"}
@@ -687,11 +711,12 @@ export default function AdminDashboard() {
                   <SectionTitle>패키지 · 굿즈</SectionTitle>
                   <div className="space-y-2">
                     <InfoRow label="패키지">
-                      {selected.pkg.packageName} ({formatWon(selected.pkg.amount)})
+                      {selected.pkg.packageName}
+                      {selected.pkg.amount > 0 ? ` (${formatWon(selected.pkg.amount)})` : ""}
                     </InfoRow>
                     <InfoRow label="추가 굿즈">
-                      {selected.pkg.extraGoodsNames.length > 0
-                        ? selected.pkg.extraGoodsNames.join(", ")
+                      {(selected.pkg.extraGoodsNames ?? []).length > 0
+                        ? (selected.pkg.extraGoodsNames ?? []).join(", ")
                         : "없음"}
                     </InfoRow>
                     {selected.pkg.acrylicType && (
@@ -705,7 +730,7 @@ export default function AdminDashboard() {
                     )}
                     <InfoRow label="결제 예정 금액">
                       <span className="font-serif text-base font-bold text-ink">
-                        {formatWon(selected.pkg.amount)}
+                        {selected.pkg.amount > 0 ? formatWon(selected.pkg.amount) : "0원 (무료)"}
                       </span>
                     </InfoRow>
                   </div>
@@ -715,7 +740,7 @@ export default function AdminDashboard() {
                 <div className="mt-6">
                   <SectionTitle>주문자 · 배송지</SectionTitle>
                   <div className="space-y-2">
-                    <InfoRow label="주문자">{selected.customer.name}</InfoRow>
+                    <InfoRow label="주문자">{selected.customer.name || "-"}</InfoRow>
                     <InfoRow label="연락처">
                       <a href={`tel:${selected.customer.phone}`} className="text-coral-dark underline underline-offset-2">
                         {selected.customer.phone}

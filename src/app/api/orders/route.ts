@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { isOrderStatus } from "@/lib/catalog";
-import { createOrder, listAdminOrders, updateOrder } from "@/lib/store";
+import { FREE_PREVIEW_PACKAGE_ID, isOrderStatus } from "@/lib/catalog";
+import { createOrder, hasFreePreviewByPhone, listAdminOrders, updateOrder } from "@/lib/store";
 import type { OrderStatus } from "@/lib/catalog";
 import { validateOrderPayload } from "@/lib/validate";
 
@@ -103,6 +103,22 @@ export async function POST(request: Request) {
     else if (photoType.includes("hei")) photoExt = "heic";
 
     const photoBuffer = Buffer.from(await photo.arrayBuffer());
+
+    // 무료 캐릭터 체험(free_preview)은 연락처당 1회만 접수합니다.
+    if (validated.value.pkg.packageId === FREE_PREVIEW_PACKAGE_ID) {
+      try {
+        const already = await hasFreePreviewByPhone(validated.value.customer.phone);
+        if (already) {
+          return jsonError(
+            "이 연락처로는 이미 무료 캐릭터 체험을 신청하셨어요. 무료 체험은 1인 1회만 신청할 수 있어요.",
+            409
+          );
+        }
+      } catch (checkError) {
+        // 이력 확인에 실패하더라도 체험 접수 자체를 막지는 않습니다.
+        console.warn("[POST /api/orders free_preview check]", checkError);
+      }
+    }
 
     const record = await createOrder(validated.value, photoBuffer, photoType, photoExt);
 

@@ -2,10 +2,12 @@ import {
   ART_STYLES,
   ACRYLIC_TYPES,
   COMPANION_TYPES,
+  FREE_PREVIEW_PACKAGE_ID,
   SUPPORT_CAST_MAX,
   VOICE_OPTIONS,
   getGoods,
   getPackage,
+  isFreePreviewPackage,
   priceOrder,
 } from "./catalog";
 import type {
@@ -85,8 +87,16 @@ export function validateOrderPayload(
   const childName = cleanString(childRaw.name, 24);
   const childAge = cleanString(childRaw.age, 10);
   const childGender = cleanString(childRaw.gender, 10) || "선택 안 함";
+
+  // 패키지 id 를 먼저 읽어 무료 캐릭터 체험(free_preview)과 유료 주문의
+  // 필수 항목을 구분합니다.
+  const packageId = cleanString(pkgRaw.packageId, 30);
+  const pkgDef = getPackage(packageId);
+  const isFreePreview = isFreePreviewPackage(packageId);
+  if (!pkgDef) errors.push("패키지를 선택해 주세요.");
+
   if (!childName) errors.push("아이 이름(애칭)을 입력해 주세요.");
-  if (!childAge) errors.push("아이 나이를 선택해 주세요.");
+  if (!isFreePreview && !childAge) errors.push("아이 나이를 선택해 주세요.");
 
   // 2) 설문
   const personality = cleanStringArray(surveyRaw.personality, 3, 20);
@@ -110,29 +120,39 @@ export function validateOrderPayload(
   const habitCustom = cleanString(surveyRaw.habitCustom, 60);
   const dream = cleanString(surveyRaw.dream, 40);
   const parentLetter = cleanString(surveyRaw.parentLetter, 400);
-  const artStyleRaw = cleanString(surveyRaw.artStyle, 20) || ART_STYLES[0].id;
+  const artStyleRaw =
+    cleanString(surveyRaw.artStyle, 20) ||
+    (isFreePreview ? "" : ART_STYLES[0].id);
   const voice =
     VOICE_OPTIONS.find((v) => v === cleanString(surveyRaw.voice, 40)) ??
     VOICE_OPTIONS[0];
 
-  if (personality.length === 0) errors.push("아이 성격을 1개 이상 골라 주세요.");
-  if (interests.length === 0 && !interestCustom) {
-    errors.push("좋아하는 동물·소재를 1개 이상 골라 주세요.");
+  if (!isFreePreview) {
+    if (personality.length === 0) errors.push("아이 성격을 1개 이상 골라 주세요.");
+    if (interests.length === 0 && !interestCustom) {
+      errors.push("좋아하는 동물·소재를 1개 이상 골라 주세요.");
+    }
+  }
+
+  const matchedArtStyle = ART_STYLES.find((a) => a.id === artStyleRaw);
+  if (isFreePreview) {
+    if (!matchedArtStyle) errors.push("화풍을 선택해 주세요.");
+    if (!dream && !interestCustom) {
+      errors.push("아이의 꿈이나 좋아하는 소재를 적어 주세요.");
+    }
   }
 
   const companionType =
     COMPANION_TYPES.find((c) => c.id === companionTypeRaw) ??
     COMPANION_TYPES[0];
-  const artStyle = ART_STYLES.find((a) => a.id === artStyleRaw) ?? ART_STYLES[0];
+  const artStyle = matchedArtStyle ?? ART_STYLES[0];
 
   // 3) 패키지 & 추가 굿즈
-  const packageId = cleanString(pkgRaw.packageId, 30);
-  const pkgDef = getPackage(packageId);
-  if (!pkgDef) errors.push("패키지를 선택해 주세요.");
-
   const extraGoods: string[] = [];
-  for (const id of cleanStringArray(pkgRaw.extraGoods, 4, 30)) {
-    if (getGoods(id) && !extraGoods.includes(id)) extraGoods.push(id);
+  if (!isFreePreview) {
+    for (const id of cleanStringArray(pkgRaw.extraGoods, 4, 30)) {
+      if (getGoods(id) && !extraGoods.includes(id)) extraGoods.push(id);
+    }
   }
   const acrylicRaw = cleanString(pkgRaw.acrylicType, 10);
   const acrylicType: string = (ACRYLIC_TYPES as readonly string[]).includes(
@@ -140,8 +160,10 @@ export function validateOrderPayload(
   )
     ? acrylicRaw
     : "블럭";
-  const testMode = pkgRaw.testMode === true;
-  const couponCode = cleanString(pkgRaw.couponCode, 30).toUpperCase();
+  const testMode = isFreePreview ? false : pkgRaw.testMode === true;
+  const couponCode = isFreePreview
+    ? ""
+    : cleanString(pkgRaw.couponCode, 30).toUpperCase();
 
   // 4) 주문자 정보
   const customerName = cleanString(customerRaw.name, 30);
@@ -152,11 +174,15 @@ export function validateOrderPayload(
   const address = cleanString(customerRaw.address, 200);
   const deliveryMemo = cleanString(customerRaw.deliveryMemo, 200);
 
-  if (!customerName) errors.push("주문자 성함을 입력해 주세요.");
+  if (!isFreePreview && !customerName) {
+    errors.push("주문자 성함을 입력해 주세요.");
+  }
   if (!isValidKoreanMobile(phone)) {
     errors.push("연락처를 정확히 입력해 주세요. (예: 010-1234-5678)");
   }
-  if (!address) errors.push("배송지 주소를 입력해 주세요.");
+  if (!isFreePreview && !address) {
+    errors.push("배송지 주소를 입력해 주세요.");
+  }
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     errors.push("이메일 형식을 확인해 주세요.");
   }
@@ -168,7 +194,9 @@ export function validateOrderPayload(
     return { ok: false, errors };
   }
 
-  const amount = priceOrder(pkgDef.id, extraGoods) ?? pkgDef.price;
+  const amount = isFreePreview
+    ? 0
+    : priceOrder(pkgDef.id, extraGoods) ?? pkgDef.price;
 
   const child: ChildInfo = {
     name: childName,

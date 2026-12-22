@@ -4,9 +4,9 @@ import "./globals.css";
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://dreamworkshop-web.vercel.app";
 
-const TITLE = "꿈결공방 | 우리 아이가 진짜 주인공인 5분 맞춤형 AI 동화";
+const TITLE = "꿈결공방 | 0원 무료 캐릭터 체험 · 9,900원부터 맞춤형 AI 동화 영화";
 const DESCRIPTION =
-  "사진 한 장이면 충분해요. AI가 아이의 얼굴로 주인공 캐릭터를 만들고, 표정·옷차림·행동이 바뀌는 5분 동화 영화를 완성해요. NFC 동화 영화 키링, 아치형 LED 무드등, 등원 실용 세트, 8T 아크릴 블럭까지.";
+  "사진 한 장이면 충분해요. 0원 무료 캐릭터 체험으로 우리 아이 캐릭터 포스터를 먼저 받고, 9,900원 미니 동화(1분 30초)부터 19,900원 풀 장편 영화(3분 30초)·잠자리 무드등 선물 세트까지. 정지화면 0 · 전진 트래킹 · 아이 얼굴 100% 반영 · 매번 새로운 오프닝.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -18,9 +18,10 @@ export const metadata: Metadata = {
   applicationName: "꿈결공방",
   keywords: [
     "꿈결공방",
+    "무료 캐릭터 체험",
     "아이 동화 영상",
     "맞춤형 AI 동화",
-    "5분 동화",
+    "미니 동화 영화",
     "돌사진 선물",
     "아이 생일 선물",
     "NFC 키링",
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
     url: SITE_URL,
     title: TITLE,
     description:
-      "우리 아이가 진짜 주인공인 5분 동화 영화. 사진 한 장으로 시작하고, NFC 키링·LED 무드등·등원 세트·아크릴 블럭으로 매일 꺼내 보세요.",
+      "우리 아이가 진짜 주인공인 맞춤형 동화 영화. 0원 무료 캐릭터 체험 후 9,900원 미니 동화부터 시작하고, NFC 키링·LED 무드등으로 매일 꺼내 보세요.",
     images: [
       {
         url: "/assets/og-cover.jpg",
@@ -53,7 +54,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: TITLE,
     description:
-      "사진 한 장으로 시작하는 5분 맞춤형 AI 동화 영화와 고부가가치 굿즈. 꿈결공방.",
+      "사진 한 장으로 시작하는 맞춤형 AI 동화 영화와 고부가가치 굿즈. 0원 캐릭터 체험 · 9,900원부터. 꿈결공방.",
     images: ["/assets/og-cover.jpg"],
   },
   robots: {
