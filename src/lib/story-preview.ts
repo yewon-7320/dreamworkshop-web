@@ -73,7 +73,7 @@ function composeByPreset(
         ],
         dialogue: `"${attachJosa(name, JOSA.aYa)}, 오늘도 함께해 줘서 고마워!"`,
       };
-    // ---------- 🦸 히어로 액션 영화 ----------
+    // ---------- 🦸 히어로 · 판타지 영화 ----------
     case "robot-combine":
       return {
         title: "로봇 변신 합체",
@@ -100,6 +100,33 @@ function composeByPreset(
           `초록빛 ${attachJosa("공룡 친구", JOSA.waGwa)} 힘을 합쳐 숲속 마을을 지켜요.`,
         ],
         dialogue: `"포효! ${attachJosa(name, JOSA.aYa)}, 악당은 이제 끝이야!"`,
+      };
+    case "princess-star":
+      return {
+        title: "별빛 왕국의 공주",
+        narration: [
+          `${attachJosa(name, JOSA.eunNeun)} 별빛 드레스를 입고 마법 지팡이를 든 판타지 공주가 돼요.`,
+          `반짝이는 왕관을 쓰고, 어둠에 물든 왕국을 환한 별빛으로 지켜 내요.`,
+        ],
+        dialogue: `"${attachJosa(name, JOSA.aYa)}, 별빛 왕국을 지켜 줘!"`,
+      };
+    case "magic-kingdom":
+      return {
+        title: "구름 위 마법나라",
+        narration: [
+          `${attachJosa(name, JOSA.eunNeun)} 무지개 유니콘을 타고 구름 위 마법나라 성으로 떠나요.`,
+          `별사탕 구름을 지나 반짝이는 성문이 열리고, 환상 모험이 시작돼요.`,
+        ],
+        dialogue: `"${attachJosa(name, JOSA.aYa)}, 구름 위 마법나라가 저기 보여!"`,
+      };
+    case "fairy-garden":
+      return {
+        title: "꽃요정 비밀 정원",
+        narration: [
+          `${attachJosa(name, JOSA.iGa)} 반짝이는 요정 날개를 달고 꽃향기 가득한 비밀 정원으로 날아가요.`,
+          `잃어버린 무지개 보석을 찾아 꽃 친구들과 함께 정원을 환하게 밝혀요.`,
+        ],
+        dialogue: `"${attachJosa(name, JOSA.aYa)}, 무지개 보석을 찾았어!"`,
       };
     // ---------- 🦖 재밌는 교육·훈육 ----------
     case "mom-dragon":

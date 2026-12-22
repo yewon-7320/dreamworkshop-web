@@ -24,7 +24,7 @@ export default function Header() {
           <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-amber-soft" />
           <span className="truncate">
             <span className="sm:hidden">3대 장르 · 0원 무료 체험 · 9,900원~</span>
-            <span className="hidden sm:inline">0원 무료 체험 · 3대 장르(동화·히어로 액션·교육·훈육) · 미니 동화 9,900원~</span>
+            <span className="hidden sm:inline">0원 무료 체험 · 3대 장르(동화·히어로·판타지·교육·훈육) · 미니 동화 9,900원~</span>
           </span>
           <span className="text-white/40">·</span>
           <Link href="/preview" className="shrink-0 underline underline-offset-4 hover:text-amber-soft">

@@ -71,8 +71,8 @@ export const GENRE_THEMES: Record<GenreId, GenreTheme> = {
     shadow: "shadow-hero",
     tag: "bg-blue-100 text-blue-900",
     image: "/samples/genre-hero-superman.jpg",
-    imageAlt: "하늘을 나는 파란 망토의 슈퍼 히어로 아이가 아기 새를 구하는 히어로 액션 샘플 장면",
-    sticker: "🦸 히어로 액션",
+    imageAlt: "하늘을 나는 파란 망토의 슈퍼 히어로 아이가 아기 새를 구하는 히어로·판타지 영화 샘플 장면",
+    sticker: "🦸 히어로 · 판타지",
     iconBubble: "bg-blue-100 text-blue-900",
     accentText: "text-blue-700",
     chip: "border-blue-300 bg-blue-50 text-blue-900",
@@ -80,7 +80,7 @@ export const GENRE_THEMES: Record<GenreId, GenreTheme> = {
     presetRing: "ring-blue-300/70",
     panel: "bg-gradient-to-br from-blue-50 via-indigo-50/50 to-white",
     check: "bg-blue-500",
-    vivid: "악당 물리치는 우리 집 슈퍼 히어로!",
+    vivid: "우리 집 슈퍼 히어로부터 판타지 공주님까지!",
   },
   edu: {
     bar: "bg-gradient-to-r from-emerald-400 via-green-400 to-lime-300",
@@ -112,7 +112,7 @@ export function getGenreTheme(id: string): GenreTheme {
 /** 장르 카드 상단에 붙는 작은 설명 뱃지 */
 export const GENRE_KICKER: Record<GenreId, string> = {
   story: "여아·감성",
-  hero: "남아·액션",
+  hero: "남아·여아 극장판",
   edu: "훈육·습관",
 };
 
@@ -154,6 +154,21 @@ export const PRESET_VISUALS: Record<string, PresetVisual> = {
     image: "/assets/tale-forest.jpg",
     imageAlt: "탐험가 조끼를 입고 숲길을 달리는 아이와 단짝 공룡 샘플 장면",
     copy: "공룡 레인저로 변신해 악당을 물리쳐요",
+  },
+  "princess-star": {
+    image: "/samples/genre-fantasy-princess.jpg",
+    imageAlt: "별빛 드레스와 왕관을 한 공주 아이가 마법 지팡이로 반짝이는 왕국을 지키는 판타지 공주 샘플 장면",
+    copy: "별빛 드레스 입고 왕국을 지키는 공주님!",
+  },
+  "magic-kingdom": {
+    image: "/samples/genre-fantasy-magic.jpg",
+    imageAlt: "무지개 유니콘과 함께 구름 위 마법나라 성으로 날아가는 환상 모험 샘플 장면",
+    copy: "유니콘과 함께 구름 위 마법나라로!",
+  },
+  "fairy-garden": {
+    image: "/samples/genre-fantasy-fairy.jpg",
+    imageAlt: "반짝이는 요정 날개를 단 아이가 꽃과 무지개 보석이 가득한 비밀 정원을 날아다니는 샘플 장면",
+    copy: "반짝이는 요정 날개 달고 무지개 보석을 찾아요!",
   },
   "mom-dragon": {
     image: "/samples/genre-edu-dragon.jpg",

@@ -368,7 +368,7 @@ export type AcrylicType = (typeof ACRYLIC_TYPES)[number];
 export const AGE_OPTIONS = ["1세", "2세", "3세", "4세", "5세", "6세", "7세", "8세", "9세", "10세"];
 export const GENDER_OPTIONS = ["여자아이", "남자아이", "선택 안 함"];
 
-// ---------- 3대 장르 (감성 동화 · 히어로 액션 영화 · 재밌는 교육·훈육) ----------
+// ---------- 3대 장르 (감성 동화 · 히어로·판타지 영화 · 재밌는 교육·훈육) ----------
 
 export type GenreId = "story" | "hero" | "edu";
 
@@ -396,12 +396,18 @@ export const GENRES: GenreOption[] = [
   {
     id: "hero",
     emoji: "🦸",
-    label: "히어로 액션 영화",
-    shortLabel: "히어로 액션",
-    tagline: "슈퍼맨·로보트·공룡 레인저가 되어 악당을 물리치는 극장판!",
+    label: "히어로 · 판타지 영화",
+    shortLabel: "영화 주인공",
+    tagline: "슈퍼맨·로보트부터 판타지 공주·마법나라·요정까지 극장판 주인공!",
     description:
-      "남아·활동적인 아이들이 열광하는 극장판 액션. 우리 아이가 직접 변신해 악당을 물리치고 세상을 구해요.",
-    highlights: ["로봇 변신 합체", "슈퍼맨 하늘 구조대", "공룡 레인저 악당 물리치기"],
+      "남아·여아 모두 열광하는 극장판 판타지. 우리 아이가 슈퍼 히어로로 변신해 악당을 물리치거나, 별빛 공주·요정이 되어 마법 왕국을 지켜요.",
+    highlights: [
+      "로봇 변신 합체",
+      "슈퍼맨 하늘 구조대",
+      "별빛 왕국의 공주",
+      "구름 위 마법나라",
+      "꽃요정 비밀 정원",
+    ],
   },
   {
     id: "edu",
@@ -473,6 +479,27 @@ export const HERO_PRESETS: GenrePreset[] = [
     emoji: "🦖",
     label: "공룡 레인저 악당 물리치기",
     subtitle: "공룡 레인저로 변신해 악당을 물리쳐요",
+  },
+  {
+    id: "princess-star",
+    genre: "hero",
+    emoji: "👑",
+    label: "별빛 왕국의 공주",
+    subtitle: "별빛 드레스를 입고 마법 지팡이로 왕국을 지키는 판타지 공주 영화",
+  },
+  {
+    id: "magic-kingdom",
+    genre: "hero",
+    emoji: "🏰",
+    label: "구름 위 마법나라",
+    subtitle: "유니콘과 함께 구름 위 마법나라 성으로 떠나는 환상 모험",
+  },
+  {
+    id: "fairy-garden",
+    genre: "hero",
+    emoji: "🧚",
+    label: "꽃요정 비밀 정원",
+    subtitle: "반짝이는 요정 날개를 달고 잃어버린 무지개 보석을 찾아요",
   },
 ];
 
