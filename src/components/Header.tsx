@@ -20,20 +20,23 @@ export default function Header() {
     <header className="sticky top-0 z-50 border-b border-ink/[0.06] bg-ivory/85 backdrop-blur-xl">
       {/* announcement */}
       <div className="bg-ink text-ivory">
-        <div className="container-page flex h-9 items-center justify-center gap-2 text-[11px] font-medium tracking-wide sm:text-xs">
+        <div className="container-page flex h-7 items-center justify-center gap-1.5 text-[10.5px] font-medium tracking-tight sm:gap-2 sm:text-[11.5px]">
           <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-amber-soft" />
-          <span>0원 무료 캐릭터 체험 오픈 · 미니 동화 9,900원~</span>
+          <span className="truncate">
+            <span className="sm:hidden">0원 무료 체험 · 미니 동화 9,900원~</span>
+            <span className="hidden sm:inline">0원 무료 캐릭터 체험 오픈 · 미니 동화 9,900원~</span>
+          </span>
           <span className="text-white/40">·</span>
-          <Link href="/preview" className="underline underline-offset-4 hover:text-amber-soft">
+          <Link href="/preview" className="shrink-0 underline underline-offset-4 hover:text-amber-soft">
             무료 체험 받기
           </Link>
         </div>
       </div>
 
-      <div className="container-page flex h-16 items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
-          <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-ink">
-            <svg viewBox="0 0 64 64" className="h-6 w-6" aria-hidden="true">
+      <div className="container-page flex h-14 items-center justify-between gap-3">
+        <Link href="/" className="flex items-center gap-2" onClick={() => setOpen(false)}>
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-ink">
+            <svg viewBox="0 0 64 64" className="h-5 w-5" aria-hidden="true">
               <path
                 d="M41.2 43.6a17.5 17.5 0 0 1-20.4-23 17.5 17.5 0 1 0 24.3 23.3c.7-.4.4-1.5-.4-1.3-1.2.4-2.3.7-3.5 1z"
                 fill="#F5C56B"
@@ -43,8 +46,8 @@ export default function Header() {
             </svg>
           </span>
           <span className="flex flex-col leading-none">
-            <span className="font-serif text-lg font-bold tracking-tight text-ink">꿈결공방</span>
-            <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.28em] text-ink-muted">
+            <span className="text-[17px] font-extrabold tracking-tight text-ink">꿈결공방</span>
+            <span className="mt-0.5 hidden text-[8.5px] font-bold uppercase tracking-[0.26em] text-ink-muted sm:block">
               Dream Workshop
             </span>
           </span>
@@ -63,15 +66,15 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link href="/preview" className="btn-dark hidden !bg-coral !px-5 !py-2.5 !text-[13px] hover:!bg-coral-dark sm:inline-flex">
+          <Link href="/preview" className="btn-dark hidden !bg-coral !px-4 !py-2 !text-[12.5px] hover:!bg-coral-dark sm:inline-flex">
             0원 무료 체험
           </Link>
-          <Link href="/order" className="btn-dark hidden !px-5 !py-2.5 !text-[13px] md:inline-flex">
+          <Link href="/order" className="btn-dark hidden !px-4 !py-2 !text-[12.5px] md:inline-flex">
             주문하기
           </Link>
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-ink/15 bg-white/70 text-ink lg:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-ink/15 bg-white/70 text-ink lg:hidden"
             aria-label={open ? "메뉴 닫기" : "메뉴 열기"}
             aria-expanded={open}
             onClick={() => setOpen((prev) => !prev)}

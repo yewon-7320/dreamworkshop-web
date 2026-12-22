@@ -92,6 +92,54 @@ body {
   .badge-soft {
     @apply inline-flex items-center gap-1.5 rounded-full bg-stone px-3 py-1 text-[11px] font-semibold text-ink-soft;
   }
+
+  .eyebrow-dark {
+    @apply inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-soft;
+  }
+
+  .chip-glass {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11.5px] font-semibold text-white/80 backdrop-blur;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* ---------- hero ambient mesh ---------- */
+.hero-mesh {
+  background-color: #faf8f4;
+  background-image:
+    radial-gradient(58% 48% at 88% 2%, rgba(245, 197, 107, 0.42), transparent 70%),
+    radial-gradient(42% 42% at 4% 16%, rgba(224, 90, 71, 0.12), transparent 72%),
+    radial-gradient(46% 44% at 72% 86%, rgba(150, 170, 255, 0.16), transparent 72%),
+    radial-gradient(60% 50% at 30% 100%, rgba(255, 214, 193, 0.35), transparent 75%);
+}
+
+.cinema-glow {
+  background-image:
+    radial-gradient(52% 42% at 50% 0%, rgba(245, 197, 107, 0.16), transparent 72%),
+    radial-gradient(40% 40% at 12% 80%, rgba(224, 90, 71, 0.14), transparent 72%),
+    radial-gradient(44% 44% at 92% 30%, rgba(120, 140, 255, 0.12), transparent 72%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-story-fill,
+  .animate-marquee,
+  .animate-float-slow,
+  .animate-pulse-dot {
+    animation: none !important;
+  }
 }
 
 /* ---------- video progress range ---------- */

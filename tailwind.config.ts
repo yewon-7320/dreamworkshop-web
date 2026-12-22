@@ -64,10 +64,25 @@ const config: Config = {
           "0%, 100%": { opacity: "1" },
           "50%": { opacity: "0.35" },
         },
+        "story-fill": {
+          "0%": { transform: "scaleX(0)" },
+          "100%": { transform: "scaleX(1)" },
+        },
+        marquee: {
+          "0%": { transform: "translateX(0)" },
+          "100%": { transform: "translateX(-50%)" },
+        },
+        "float-slow": {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-8px)" },
+        },
       },
       animation: {
         "fade-up": "fade-up 0.6s ease-out both",
         "pulse-dot": "pulse-dot 2s ease-in-out infinite",
+        "story-fill": "story-fill 4.6s linear forwards",
+        marquee: "marquee 32s linear infinite",
+        "float-slow": "float-slow 6s ease-in-out infinite",
       },
     },
   },

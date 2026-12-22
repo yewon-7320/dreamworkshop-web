@@ -325,18 +325,22 @@ export const ART_STYLES: StyleOption[] = [
     id: "3d",
     label: "입체 애니메이션풍",
     desc: "반짝이는 빛과 입체감, AI 모션 영상과 특히 잘 어울려요.",
+    sampleImage: "/samples/geumdong-character-sheet.png",
+    sampleAlt: "입체 애니메이션풍 예시",
   },
   {
     id: "realistic",
     label: "실사 판타지",
     desc: "실제 사진처럼 섬세한 빛과 질감, 영화 같은 장면을 만들어요.",
-    sampleImage: "/samples/pongpongi-live-character.png",
-    sampleAlt: "실사 판타지 화풍 예시",
+    sampleImage: "/samples/pongpongi-v2-scene6.png",
+    sampleAlt: "실사 판타지 장면 예시",
   },
   {
     id: "classic",
     label: "클래식 동화",
     desc: "오래된 그림책처럼 고전적이고 차분한 색감이에요.",
+    sampleImage: "/samples/classic-storybook.jpg",
+    sampleAlt: "클래식 동화 화풍 예시",
   },
 ];
 

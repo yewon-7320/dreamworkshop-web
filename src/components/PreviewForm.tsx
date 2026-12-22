@@ -633,10 +633,10 @@ export default function PreviewForm() {
                 화풍 예시를 먼저 비교해 보세요
               </h2>
               <p className="mt-3 text-[14px] leading-relaxed text-ink-soft">
-                포근한 파스텔과 실사 판타지 화풍의 익명화된 샘플이에요. 입체 애니메이션풍, 클래식 동화도 고를 수 있어요.
+                포근한 파스텔 · 입체 애니메이션풍 · 실사 판타지 · 클래식 동화, 네 가지 화풍의 익명화된 실제 샘플이에요.
               </p>
             </div>
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {ART_STYLES.filter((style) => style.sampleImage).map((style) => (
                 <figure key={style.id} className="overflow-hidden rounded-3xl bg-white p-2 shadow-card ring-1 ring-black/5">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
