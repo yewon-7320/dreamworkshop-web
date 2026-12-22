@@ -26,8 +26,13 @@ function isValidKoreanMobile(phone: string): boolean {
   return /^01[016789]\d{7,8}$/.test(phone.replace(/[^0-9]/g, ""));
 }
 
-export default function PreviewForm() {
-  const [childName, setChildName] = useState("");
+interface PreviewFormProps {
+  initialName?: string;
+  fromSsukssuki?: boolean;
+}
+
+export default function PreviewForm({ initialName = "", fromSsukssuki = false }: PreviewFormProps) {
+  const [childName, setChildName] = useState(initialName);
   const [artStyle, setArtStyle] = useState(ART_STYLES[0].id);
   const [dream, setDream] = useState("");
   const [phone, setPhone] = useState("");
@@ -181,7 +186,7 @@ export default function PreviewForm() {
 
   function resetForm() {
     setResult(null);
-    setChildName("");
+    setChildName(initialName);
     setArtStyle(ART_STYLES[0].id);
     setDream("");
     setPhone("");
@@ -351,6 +356,15 @@ export default function PreviewForm() {
         <section className="py-10 sm:py-14">
           <div className="container-page">
             <div className="mx-auto max-w-3xl">
+              {fromSsukssuki && (
+                <div
+                  role="status"
+                  className="mb-4 flex items-center justify-center gap-2 rounded-full border border-coral/20 bg-coral/[0.06] px-4 py-2 text-center text-[12px] font-semibold text-coral-dark"
+                >
+                  <span aria-hidden="true">✨</span>
+                  <span>쑥쑥이에서 바로 넘어왔어요 · 아이 이름이 자동 입력됐습니다</span>
+                </div>
+              )}
               <div className="rounded-3xl bg-white p-5 shadow-card ring-1 ring-black/5 sm:p-8">
                 <div className="space-y-8">
                   {/* photo */}

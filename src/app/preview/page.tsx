@@ -8,10 +8,23 @@ export const metadata: Metadata = {
     "아이 사진 한 장과 이름, 화풍, 꿈/좋아하는 소재를 남기면 워터마크 포함 캐릭터 포스터 1장을 0원으로 미리 보여 드려요. 연락처당 1회. 마음에 들면 9,900원 미니 동화로 이어서 주문하세요.",
 };
 
-export default function PreviewPage() {
+type PreviewPageProps = {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+};
+
+function firstParam(value: string | string[] | undefined): string {
+  if (Array.isArray(value)) return value[0] ?? "";
+  return value ?? "";
+}
+
+export default async function PreviewPage({ searchParams }: PreviewPageProps) {
+  const params = (await searchParams) ?? {};
+  const initialName = firstParam(params.name).trim().slice(0, 12);
+  const fromSsukssuki = firstParam(params.from) === "ssukssuki";
+
   return (
     <>
-      <PreviewForm />
+      <PreviewForm initialName={initialName} fromSsukssuki={fromSsukssuki} />
       <Footer />
     </>
   );
