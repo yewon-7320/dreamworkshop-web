@@ -4,11 +4,27 @@ import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "re
 import Link from "next/link";
 import {
   FREE_PREVIEW_PACKAGE_ID,
+  GENRES,
+  GIFT_VOUCHER_BADGE,
+  LANGUAGES,
   ORDER_STATUSES,
   formatWon,
+  getGenre,
+  getStoryMode,
   type OrderStatus,
 } from "@/lib/catalog";
 import type { AdminOrder } from "@/lib/types";
+
+function orderGenre(genreId: string | undefined) {
+  return getGenre(genreId ?? "");
+}
+
+function childPhotoCount(order: AdminOrder): number {
+  const representative = order.photoUrl ? 1 : 0;
+  const extra =
+    order.childPhotoUrls?.length ?? order.survey.childPhotoUrls?.length ?? 0;
+  return representative + extra;
+}
 
 const PIN_STORAGE_KEY = "dreamworkshop_admin_pin";
 
@@ -155,6 +171,11 @@ export default function AdminDashboard() {
         order.customer?.name,
         order.customer?.phone,
         order.pkg?.packageName,
+        order.survey?.genreLabel,
+        order.survey?.languageLabel,
+        order.survey?.heroPreset,
+        order.survey?.eduPreset,
+        order.survey?.storyPreset,
       ].some((value) => (value || "").toLowerCase().includes(q));
     });
   }, [orders, query, statusFilter]);
@@ -172,6 +193,11 @@ export default function AdminDashboard() {
       ).length,
       done: orders.filter((o) => o.status === "배송완료").length,
       test: orders.filter((o) => o.pkg?.testMode).length,
+      gift: orders.filter((o) => o.survey?.giftMode).length,
+      genres: GENRES.map((genre) => ({
+        ...genre,
+        count: orders.filter((o) => o.survey?.genre === genre.id).length,
+      })),
     }),
     [orders]
   );
@@ -362,6 +388,23 @@ export default function AdminDashboard() {
           ))}
         </div>
 
+        {/* 3대 장르 · 선물 제작권 요약 배지 */}
+        <div className="mt-3 flex flex-wrap items-center gap-1.5" aria-label="장르 및 선물 제작권 요약">
+          {stats.genres.map((genre) => (
+            <span
+              key={genre.id}
+              className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11.5px] font-bold text-ink-soft ring-1 ring-black/5"
+            >
+              <span aria-hidden="true">{genre.emoji}</span>
+              {genre.label}
+              <span className="rounded-full bg-stone px-1.5 text-[11px] text-ink-muted">{genre.count}</span>
+            </span>
+          ))}
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-coral/10 px-3 py-1.5 text-[11.5px] font-bold text-coral-dark ring-1 ring-coral/20">
+            🎁 {GIFT_VOUCHER_BADGE} <span className="rounded-full bg-white px-1.5 text-[11px]">{stats.gift}</span>
+          </span>
+        </div>
+
         {storage === "local" && (
           <div className="mt-4 rounded-2xl border border-amber-soft/70 bg-amber-soft/20 px-4 py-3 text-[12.5px] leading-relaxed text-ink-soft">
             <strong className="font-bold text-ink">로컬 임시 저장소 모드</strong>예요. Supabase 환경변수
@@ -484,8 +527,36 @@ export default function AdminDashboard() {
                                 지인 테스트
                               </span>
                             )}
+                            {order.survey?.giftMode && (
+                              <span className="rounded-full bg-coral/15 px-2 py-0.5 text-[10.5px] font-bold text-coral-dark">
+                                🎁 {GIFT_VOUCHER_BADGE}
+                              </span>
+                            )}
                           </div>
                         </div>
+
+                        {(order.survey?.genreLabel || order.survey?.languageLabel) && (
+                          <div className="mt-2 flex flex-wrap gap-1">
+                            {order.survey?.genreLabel && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2 py-0.5 text-[10.5px] font-bold text-ivory">
+                                <span aria-hidden="true">{orderGenre(order.survey.genre)?.emoji ?? "🎬"}</span>
+                                {order.survey.genreLabel}
+                                {order.survey.heroPreset && ` · ${order.survey.heroPreset}`}
+                                {order.survey.eduPreset && ` · ${order.survey.eduPreset}`}
+                              </span>
+                            )}
+                            {order.survey?.languageLabel && order.survey.language !== "ko" && (
+                              <span className="rounded-full bg-[#E8EEF9] px-2 py-0.5 text-[10.5px] font-bold text-[#2B4C7E]">
+                                🌏 {order.survey.languageLabel}
+                              </span>
+                            )}
+                            {childPhotoCount(order) > 0 && (
+                              <span className="rounded-full bg-stone px-2 py-0.5 text-[10.5px] font-bold text-ink-muted">
+                                📷 사진 {childPhotoCount(order)}장
+                              </span>
+                            )}
+                          </div>
+                        )}
                         <div className="mt-3 flex items-center gap-3">
                           {order.photoUrl ? (
                             // eslint-disable-next-line @next/next/no-img-element
@@ -558,52 +629,111 @@ export default function AdminDashboard() {
                         지인 테스트 체험
                       </span>
                     )}
+                    {selected.survey?.genreLabel && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-1 text-[11px] font-bold text-ivory">
+                        <span aria-hidden="true">{orderGenre(selected.survey.genre)?.emoji ?? "🎬"}</span>
+                        {selected.survey.genreLabel}
+                      </span>
+                    )}
+                    {selected.survey?.languageLabel && (
+                      <span className="rounded-full bg-[#E8EEF9] px-2.5 py-1 text-[11px] font-bold text-[#2B4C7E]">
+                        🌏 {selected.survey.languageLabel}
+                      </span>
+                    )}
+                    {selected.survey?.giftMode && (
+                      <span className="rounded-full bg-coral/15 px-2.5 py-1 text-[11px] font-bold text-coral-dark">
+                        🎁 {GIFT_VOUCHER_BADGE}
+                      </span>
+                    )}
                   </div>
                 </div>
 
                 {/* photo */}
                 <div className="mt-5">
-                  <SectionTitle>아이 얼굴 사진</SectionTitle>
-                  {selected.photoUrl ? (
-                    <div className="flex flex-col gap-4 sm:flex-row">
-                      <a
-                        href={selected.photoUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="block overflow-hidden rounded-2xl bg-stone ring-1 ring-black/10 sm:w-56"
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={selected.photoUrl}
-                          alt={`${selected.child.name} 얼굴 사진`}
-                          className="aspect-square w-full object-cover"
-                        />
-                      </a>
-                      <div className="flex flex-col gap-2 text-[12.5px] text-ink-muted">
-                        <p className="leading-relaxed">
-                          사진을 눌러 새 창에서 원본 크기로 열 수 있어요.
-                          {selected.photoUrl.startsWith("data:")
-                            ? " (로컬 모드: 새 창에서 길게 눌러 저장하세요)"
-                            : " (서명 URL은 1시간 동안 유효해요)"}
+                  <SectionTitle>
+                    아이 얼굴 사진
+                    {childPhotoCount(selected) > 0 ? ` (${childPhotoCount(selected)}장)` : ""}
+                  </SectionTitle>
+                  {(() => {
+                    const extraUrls =
+                      selected.childPhotoUrls ?? selected.survey?.childPhotoUrls ?? [];
+                    if (!selected.photoUrl && extraUrls.length === 0) {
+                      return (
+                        <p className="rounded-2xl bg-stone/70 px-4 py-3 text-[13px] text-ink-muted">
+                          {selected.survey?.giftMode
+                            ? "🎁 선물 제작권 주문이에요 · 받는 분이 나중에 아이 사진을 보내면 그때 제작을 시작해요."
+                            : selected.photoError
+                            ? `사진을 불러오지 못했어요: ${selected.photoError}`
+                            : "첨부된 사진이 없어요."}
                         </p>
-                        <a
-                          href={selected.photoUrl}
-                          download={`${selected.orderNo}-photo.jpg`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="btn-ghost w-fit !px-4 !py-2 !text-[12.5px]"
-                        >
-                          사진 다운로드
-                        </a>
+                      );
+                    }
+                    return (
+                      <div>
+                        <div className="grid gap-3 sm:grid-cols-3">
+                          {selected.photoUrl && (
+                            <a
+                              href={selected.photoUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="group relative block overflow-hidden rounded-2xl bg-stone ring-1 ring-black/10"
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={selected.photoUrl}
+                                alt={`${selected.child.name} 대표 얼굴 사진`}
+                                className="aspect-square w-full object-cover"
+                              />
+                              <span className="absolute left-2 top-2 rounded-full bg-ink/85 px-2 py-0.5 text-[10px] font-bold text-ivory">
+                                대표 사진
+                              </span>
+                            </a>
+                          )}
+                          {extraUrls.map((url, index) => (
+                            <a
+                              key={`${url.slice(0, 32)}-${index}`}
+                              href={url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="group relative block overflow-hidden rounded-2xl bg-stone ring-1 ring-black/10"
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={url}
+                                alt={`${selected.child.name} 추가 얼굴 사진 ${index + 2}`}
+                                className="aspect-square w-full object-cover"
+                              />
+                              <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-ink">
+                                사진 {index + 2}
+                              </span>
+                            </a>
+                          ))}
+                        </div>
+                        <div className="mt-2.5 flex flex-col gap-2 text-[12.5px] text-ink-muted">
+                          <p className="leading-relaxed">
+                            사진을 누르면 새 창에서 원본 크기로 열려요.
+                            {(selected.photoUrl ?? extraUrls[0] ?? "").startsWith("data:")
+                              ? " (로컬 모드: 새 창에서 길게 눌러 저장하세요)"
+                              : " (서명 URL은 1시간 동안 유효해요)"}
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            {[selected.photoUrl, ...extraUrls].filter(Boolean).map((url, index) => (
+                              <a
+                                key={`download-${index}`}
+                                href={url as string}
+                                download={`${selected.orderNo}-photo-${index + 1}.jpg`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="btn-ghost !px-4 !py-2 !text-[12.5px]"
+                              >
+                                {index === 0 ? "대표" : index + 1}번째 사진 다운로드
+                              </a>
+                            ))}
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  ) : (
-                    <p className="rounded-2xl bg-stone/70 px-4 py-3 text-[13px] text-ink-muted">
-                      {selected.photoError
-                        ? `사진을 불러오지 못했어요: ${selected.photoError}`
-                        : "첨부된 사진이 없어요."}
-                    </p>
-                  )}
+                    );
+                  })()}
                 </div>
 
                 {/* production status */}
@@ -743,6 +873,47 @@ export default function AdminDashboard() {
                       <InfoRow label="아이의 꿈">{selected.survey.dream || "-"}</InfoRow>
                       <InfoRow label="화풍">{selected.survey.artStyleLabel || selected.survey.artStyle}</InfoRow>
                       <InfoRow label="내레이션">{selected.survey.voice || "-"}</InfoRow>
+                    </div>
+                  </div>
+
+                  <div>
+                    <SectionTitle>3대 장르 · 언어 · 선물 제작권</SectionTitle>
+                    <div className="space-y-2">
+                      <InfoRow label="장르">
+                        {selected.survey.genreLabel ? (
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
+                            <span aria-hidden="true">
+                              {orderGenre(selected.survey.genre)?.emoji ?? "🎬"}
+                            </span>
+                            {selected.survey.genreLabel}
+                          </span>
+                        ) : (
+                          "미지정 (장르 도입 전 주문)"
+                        )}
+                      </InfoRow>
+                      <InfoRow label="원클릭 프리셋">
+                        {[selected.survey.heroPreset, selected.survey.eduPreset, selected.survey.storyPreset]
+                          .filter(Boolean)
+                          .join(" / ") || "-"}
+                      </InfoRow>
+                      {selected.survey.genre === "story" && (
+                        <InfoRow label="재생 모드">
+                          {selected.survey.storyMode
+                            ? `${getStoryMode(selected.survey.storyMode).emoji} ${getStoryMode(selected.survey.storyMode).label}`
+                            : "-"}
+                        </InfoRow>
+                      )}
+                      <InfoRow label="영화 언어">
+                        {selected.survey.languageLabel ||
+                          (selected.survey.language
+                            ? LANGUAGES.find((lang) => lang.id === selected.survey.language)?.label ?? selected.survey.language
+                            : "-")}
+                      </InfoRow>
+                      <InfoRow label="선물 제작권">
+                        {selected.survey.giftMode
+                          ? `🎁 ${GIFT_VOUCHER_BADGE} 신청함 (사진은 나중에 제출)`
+                          : "일반 주문"}
+                      </InfoRow>
                     </div>
                   </div>
 

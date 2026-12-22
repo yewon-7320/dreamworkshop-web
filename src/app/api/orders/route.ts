@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { FREE_PREVIEW_PACKAGE_ID, isOrderStatus } from "@/lib/catalog";
 import { createOrder, hasFreePreviewByPhone, listAdminOrders, updateOrder } from "@/lib/store";
-import type { CastPhotoUpload } from "@/lib/store";
+import type { CastPhotoUpload, ChildPhotoUpload } from "@/lib/store";
 import type { OrderStatus } from "@/lib/catalog";
 import { validateOrderPayload } from "@/lib/validate";
 
@@ -93,31 +93,73 @@ export async function POST(request: Request) {
     }
 
     const photoEntry = form.get("photo");
-    if (!photoEntry || typeof photoEntry === "string") {
-      return jsonError("아이 얼굴 사진을 1장 올려 주세요.", 400);
-    }
-
-    const photo = photoEntry as File;
-    if (photo.size === 0) {
-      return jsonError("아이 얼굴 사진을 1장 올려 주세요.", 400);
-    }
-    if (photo.size > MAX_PHOTO_BYTES) {
-      return jsonError("사진 용량이 너무 커요. 12MB 이하 사진으로 올려 주세요.", 400);
-    }
-
-    const photoType = photo.type || "image/jpeg";
-    if (photo.type && !ALLOWED_PHOTO_TYPES.includes(photo.type)) {
-      return jsonError("JPG, PNG, WEBP, HEIC 이미지 파일만 올릴 수 있어요.", 400);
-    }
-
-    const lowerName = (photo.name || "").toLowerCase();
+    // 사진 없이 먼저 선물하는 제작권(선물 쿠폰)은 사진 없이도 접수합니다.
+    const giftMode = validated.value.survey.giftMode === true;
+    let photoBuffer: Buffer | null = null;
+    let photoType = "image/jpeg";
     let photoExt = "jpg";
-    if (photoType === "image/png" || lowerName.endsWith(".png")) photoExt = "png";
-    else if (photoType === "image/webp" || lowerName.endsWith(".webp")) photoExt = "webp";
-    else if (photoType.includes("hei") || lowerName.endsWith(".heic") || lowerName.endsWith(".heif"))
-      photoExt = "heic";
 
-    const photoBuffer = Buffer.from(await photo.arrayBuffer());
+    if (!photoEntry || typeof photoEntry === "string") {
+      if (!giftMode) {
+        return jsonError("아이 얼굴 사진을 1장 올려 주세요.", 400);
+      }
+    } else {
+      const photo = photoEntry as File;
+      if (photo.size === 0) {
+        if (!giftMode) {
+          return jsonError("아이 얼굴 사진을 1장 올려 주세요.", 400);
+        }
+      } else {
+        if (photo.size > MAX_PHOTO_BYTES) {
+          return jsonError("사진 용량이 너무 커요. 12MB 이하 사진으로 올려 주세요.", 400);
+        }
+
+        photoType = photo.type || "image/jpeg";
+        if (photo.type && !ALLOWED_PHOTO_TYPES.includes(photo.type)) {
+          return jsonError("JPG, PNG, WEBP, HEIC 이미지 파일만 올릴 수 있어요.", 400);
+        }
+
+        const lowerName = (photo.name || "").toLowerCase();
+        if (photoType === "image/png" || lowerName.endsWith(".png")) photoExt = "png";
+        else if (photoType === "image/webp" || lowerName.endsWith(".webp")) photoExt = "webp";
+        else if (
+          photoType.includes("hei") ||
+          lowerName.endsWith(".heic") ||
+          lowerName.endsWith(".heif")
+        )
+          photoExt = "heic";
+
+        photoBuffer = Buffer.from(await photo.arrayBuffer());
+      }
+    }
+
+    // 아이 추가 사진(2~4번째, 최대 3장): childPhoto_1..3 (선택)
+    const childPhotos: ChildPhotoUpload[] = [];
+    for (let index = 0; index < 3; index += 1) {
+      const childEntry = form.get(`childPhoto_${index + 1}`);
+      if (!childEntry || typeof childEntry === "string") continue;
+      const childFile = childEntry as File;
+      if (childFile.size === 0) continue;
+      if (childFile.size > MAX_PHOTO_BYTES) {
+        return jsonError(
+          "아이 추가 사진 용량이 너무 커요. 12MB 이하 사진으로 올려 주세요.",
+          400
+        );
+      }
+      if (childFile.type && !ALLOWED_PHOTO_TYPES.includes(childFile.type)) {
+        return jsonError(
+          "아이 사진은 JPG, PNG, WEBP, HEIC 이미지 파일만 올릴 수 있어요.",
+          400
+        );
+      }
+      const childType = childFile.type || "image/jpeg";
+      childPhotos.push({
+        index,
+        buffer: Buffer.from(await childFile.arrayBuffer()),
+        contentType: childType,
+        ext: detectPhotoExt(childFile, childType),
+      });
+    }
 
     // 조연(최대 3명) 실제 얼굴 사진은 선택 항목입니다. (supportCastPhoto_0..2)
     const castPhotos: CastPhotoUpload[] = [];
@@ -169,7 +211,8 @@ export async function POST(request: Request) {
       photoBuffer,
       photoType,
       photoExt,
-      castPhotos
+      castPhotos,
+      childPhotos
     );
 
     return NextResponse.json(

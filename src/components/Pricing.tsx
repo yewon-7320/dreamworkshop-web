@@ -37,8 +37,8 @@ export default function Pricing() {
               무료 캐릭터 체험
             </h3>
             <p className="mt-2 max-w-xl text-[13.5px] leading-relaxed text-ink-soft">
-              아이 사진 한 장과 이름, 화풍, 꿈/좋아하는 소재만 남기면{" "}
-              <strong className="font-semibold text-ink">워터마크 포함 캐릭터 포스터 1장</strong>을 미리보기로 보내드려요.
+              아이 사진 1~4장(정면·웃는 얼굴·다른 각도로 2~3장 권장)과 이름, 3대 장르, 화풍만 남기면{" "}
+              <strong className="font-semibold text-ink">워터마크 포함 캐릭터 포스터 1장</strong>과 받침 조사가 자동 적용된 스토리 미리보기를 보내드려요.
               마음에 들면 9,900원 미니 동화부터 이어서 주문하세요.
             </p>
           </div>
@@ -109,6 +109,14 @@ export default function Pricing() {
         <span className="inline-flex items-center gap-1.5 rounded-full bg-stone px-4 py-2 text-[12.5px] font-semibold text-ink-soft ring-1 ring-black/5">
           <span aria-hidden="true">🏫</span>
           {GROUP_ORDER_NOTE}
+        </span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-stone px-4 py-2 text-[12.5px] font-semibold text-ink-soft ring-1 ring-black/5">
+          <span aria-hidden="true">🌏</span>
+          한국어 · 영어 동화 · 한·영 더블
+        </span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-stone px-4 py-2 text-[12.5px] font-semibold text-ink-soft ring-1 ring-black/5">
+          <span aria-hidden="true">🎁</span>
+          사진 없이 먼저 선물하는 제작권
         </span>
       </div>
 

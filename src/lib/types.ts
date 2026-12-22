@@ -31,6 +31,24 @@ export interface SurveyInfo {
   artStyle: string;
   artStyleLabel: string;
   voice: string;
+  /** 3대 장르: story | hero | edu (기존 주문에는 없을 수 있어 빈 값 허용) */
+  genre: string;
+  genreLabel: string;
+  /** 선택한 장르의 원클릭 프리셋 (해당 장르일 때만 값이 있어요) */
+  storyPreset: string;
+  heroPreset: string;
+  eduPreset: string;
+  /** 감성 동화 재생 모드: day | lullaby */
+  storyMode: string;
+  /** 영화 언어: ko | en | both */
+  language: string;
+  languageLabel: string;
+  /** 사진 없이 먼저 선물하는 제작권(선물 쿠폰) 주문 여부 */
+  giftMode: boolean;
+  /** 첫 번째(대표) 사진 외 추가 아이 사진 경로(최대 3장, 비공개 버킷 내부 경로 또는 local:파일명) */
+  childPhotoPaths?: string[];
+  /** 관리자 조회 응답에서 서버가 생성해 주는 추가 사진 서명 URL(저장하지 않음) */
+  childPhotoUrls?: string[];
 }
 
 export interface PackageChoice {
@@ -70,6 +88,9 @@ export interface OrderRecord {
 export interface AdminOrder extends OrderRecord {
   photoUrl: string | null;
   photoError?: string | null;
+  /** 추가 아이 사진(2~4번째) 서명 URL 배열 */
+  childPhotoUrls: string[];
+  childPhotoErrors?: string[];
 }
 
 export interface OrdersListResponse {

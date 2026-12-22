@@ -23,6 +23,23 @@ export interface CastPhotoUpload {
   ext: string;
 }
 
+/** 아이 추가 사진(2~4번째, 최대 3장) 업로드 */
+export interface ChildPhotoUpload {
+  /** 0부터 시작하는 추가 사진 순서 (0 → 2번째 사진) */
+  index: number;
+  buffer: Buffer;
+  contentType: string;
+  ext: string;
+}
+
+/** 기존 주문에 없던 아이 추가 사진 경로 배열을 안전하게 정리합니다. */
+function normalizeChildPhotoPaths(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((item): item is string => typeof item === "string" && item.length > 0)
+    .slice(0, 3);
+}
+
 /**
  * 기존 주문(조연 사진 필드가 없던 주문 포함)을 안전하게 정규화합니다.
  */
@@ -89,6 +106,17 @@ function emptySurvey(): SurveyInfo {
     artStyle: "pastel",
     artStyleLabel: "포근한 파스텔",
     voice: "다정한 엄마 목소리",
+    // 3대 장르가 도입되기 전 주문은 빈 값으로 두어 관리자에서 '미지정'으로 보여 줍니다.
+    genre: "",
+    genreLabel: "",
+    storyPreset: "",
+    heroPreset: "",
+    eduPreset: "",
+    storyMode: "",
+    language: "ko",
+    languageLabel: "한국어 동화",
+    giftMode: false,
+    childPhotoPaths: [],
   };
 }
 
@@ -128,8 +156,9 @@ function rowToRecord(row: OrderRow): OrderRecord {
       ? {
           ...emptySurvey(),
           ...row.survey,
-          // 기존 주문에는 없던 조연 필드·조연 사진 필드도 안전하게 기본값으로 채웁니다.
+          // 기존 주문에는 없던 조연 필드·조연 사진 필드·아이 추가 사진 필드도 안전하게 기본값으로 채웁니다.
           supportCast: normalizeSupportCast(row.survey.supportCast),
+          childPhotoPaths: normalizeChildPhotoPaths(row.survey.childPhotoPaths),
         }
       : emptySurvey(),
     pkg: row.pkg ? { ...emptyPkg(), ...row.pkg } : emptyPkg(),
@@ -193,10 +222,12 @@ function generateOrderNo(): string {
 
 export async function createOrder(
   input: NormalizedOrderInput,
-  photoBuffer: Buffer,
+  /** 선물 제작권(giftMode)으로 사진 없이 접수한 주문은 null */
+  photoBuffer: Buffer | null,
   photoType: string,
   photoExt: string,
-  castPhotos: CastPhotoUpload[] = []
+  castPhotos: CastPhotoUpload[] = [],
+  childPhotos: ChildPhotoUpload[] = []
 ): Promise<OrderRecord> {
   const id = randomUUID();
   const orderNo = generateOrderNo();
@@ -204,28 +235,40 @@ export async function createOrder(
   const supabase = getSupabaseAdmin();
 
   // 조연 사진 경로(photoPath)를 채우기 위해 survey.supportCast 를 복사해 둡니다.
+  // 아이 추가 사진(2~4번째) 경로는 서버가 업로드 결과로만 채웁니다.
   const survey: SurveyInfo = {
     ...input.survey,
     supportCast: input.survey.supportCast.map((member) => ({
       ...member,
       photoPath: null,
     })),
+    childPhotoPaths: [],
   };
   const validCastPhotos = castPhotos.filter(
     (photo) => photo.index >= 0 && photo.index < survey.supportCast.length
   );
+  const validChildPhotos = childPhotos
+    .filter((photo) => photo.index >= 0 && photo.index < 3)
+    .sort((a, b) => a.index - b.index)
+    .filter(
+      (photo, position, list) =>
+        list.findIndex((item) => item.index === photo.index) === position
+    );
 
   if (supabase) {
-    const photoPath = `${orderNo}/${id}.${photoExt}`;
-    const { error: uploadError } = await supabase.storage
-      .from(PHOTO_BUCKET)
-      .upload(photoPath, photoBuffer, {
-        contentType: photoType,
-        upsert: false,
-        cacheControl: "3600",
-      });
-    if (uploadError) {
-      throw new Error(`사진 업로드에 실패했어요: ${uploadError.message}`);
+    let photoPath: string | null = null;
+    if (photoBuffer) {
+      photoPath = `${orderNo}/${id}.${photoExt}`;
+      const { error: uploadError } = await supabase.storage
+        .from(PHOTO_BUCKET)
+        .upload(photoPath, photoBuffer, {
+          contentType: photoType,
+          upsert: false,
+          cacheControl: "3600",
+        });
+      if (uploadError) {
+        throw new Error(`사진 업로드에 실패했어요: ${uploadError.message}`);
+      }
     }
 
     // 조연 실제 얼굴 사진(선택): {주문번호}/cast-{idx}.{ext} 로 업로드
@@ -247,6 +290,24 @@ export async function createOrder(
         ...survey.supportCast[castPhoto.index],
         photoPath: castPath,
       };
+    }
+
+    // 아이 추가 사진(2~4번째): {주문번호}/child-{2..4}.{ext} 로 업로드
+    for (const childPhoto of validChildPhotos) {
+      const childPath = `${orderNo}/child-${childPhoto.index + 2}.${childPhoto.ext}`;
+      const { error: childUploadError } = await supabase.storage
+        .from(PHOTO_BUCKET)
+        .upload(childPath, childPhoto.buffer, {
+          contentType: childPhoto.contentType,
+          upsert: false,
+          cacheControl: "3600",
+        });
+      if (childUploadError) {
+        throw new Error(
+          `아이 추가 사진 업로드에 실패했어요: ${childUploadError.message}`
+        );
+      }
+      survey.childPhotoPaths = [...(survey.childPhotoPaths ?? []), childPath];
     }
 
     const row = {
@@ -275,8 +336,12 @@ export async function createOrder(
 
   // 로컬(임시) 저장소 fallback
   const paths = await ensureLocalDirs();
-  const filename = `${id}.${photoExt}`;
-  await fs.writeFile(path.join(paths.photosDir, filename), photoBuffer);
+  let localPhotoPath: string | null = null;
+  if (photoBuffer) {
+    const filename = `${id}.${photoExt}`;
+    await fs.writeFile(path.join(paths.photosDir, filename), photoBuffer);
+    localPhotoPath = `local:${filename}`;
+  }
 
   for (const castPhoto of validCastPhotos) {
     const castFilename = `${id}-cast-${castPhoto.index}.${castPhoto.ext}`;
@@ -290,6 +355,18 @@ export async function createOrder(
     };
   }
 
+  for (const childPhoto of validChildPhotos) {
+    const childFilename = `${id}-child-${childPhoto.index + 2}.${childPhoto.ext}`;
+    await fs.writeFile(
+      path.join(paths.photosDir, childFilename),
+      childPhoto.buffer
+    );
+    survey.childPhotoPaths = [
+      ...(survey.childPhotoPaths ?? []),
+      `local:${childFilename}`,
+    ];
+  }
+
   const record: OrderRecord = {
     id,
     orderNo,
@@ -299,7 +376,7 @@ export async function createOrder(
     survey,
     pkg: input.pkg,
     customer: input.customer,
-    photoPath: `local:${filename}`,
+    photoPath: localPhotoPath,
     adminNote: "",
   };
 
@@ -367,6 +444,38 @@ export async function listAdminOrders(): Promise<{
       }
     }
 
+    // 아이 추가 사진(2~4번째) 경로도 모아 한 번에 서명 URL 을 발급합니다.
+    const childPaths = new Set<string>();
+    for (const record of records) {
+      for (const path of record.survey.childPhotoPaths ?? []) {
+        if (path) childPaths.add(path);
+      }
+    }
+    const childUrlMap = new Map<string, string>();
+    if (childPaths.size > 0) {
+      const pathList = [...childPaths];
+      const { data: signedList, error: bulkSignError } = await supabase.storage
+        .from(PHOTO_BUCKET)
+        .createSignedUrls(pathList, 60 * 60);
+      if (!bulkSignError && Array.isArray(signedList)) {
+        for (const signed of signedList) {
+          if (signed.path && signed.signedUrl && !signed.error) {
+            // createSignedUrls 응답의 path 는 버킷 내부 경로 그대로 들어옵니다.
+            childUrlMap.set(signed.path, signed.signedUrl);
+          }
+        }
+      } else {
+        for (const childPath of pathList) {
+          const { data: signed, error: signError } = await supabase.storage
+            .from(PHOTO_BUCKET)
+            .createSignedUrl(childPath, 60 * 60);
+          if (!signError && signed?.signedUrl) {
+            childUrlMap.set(childPath, signed.signedUrl);
+          }
+        }
+      }
+    }
+
     const orders: AdminOrder[] = [];
     for (const record of records) {
       let photoUrl: string | null = null;
@@ -388,11 +497,20 @@ export async function listAdminOrders(): Promise<{
           ? castUrlMap.get(member.photoPath) ?? null
           : null,
       }));
+      const childPhotoUrls: string[] = [];
+      const childPhotoErrors: string[] = [];
+      for (const path of record.survey.childPhotoPaths ?? []) {
+        const url = childUrlMap.get(path);
+        if (url) childPhotoUrls.push(url);
+        else childPhotoErrors.push(path);
+      }
       orders.push({
         ...record,
-        survey: { ...record.survey, supportCast },
+        survey: { ...record.survey, supportCast, childPhotoUrls },
         photoUrl,
         photoError,
+        childPhotoUrls,
+        ...(childPhotoErrors.length > 0 ? { childPhotoErrors } : {}),
       });
     }
     return { orders, storage: "supabase" };
@@ -437,11 +555,45 @@ export async function listAdminOrders(): Promise<{
       member.photoUrl = memberUrl;
     }
 
+    // 아이 추가 사진(2~4번째)도 data URL 로 변환합니다.
+    const childPhotoPaths = normalizeChildPhotoPaths(
+      record.survey?.childPhotoPaths
+    );
+    const childPhotoUrls: string[] = [];
+    const childPhotoErrors: string[] = [];
+    for (const childPath of childPhotoPaths) {
+      if (!childPath.startsWith("local:")) {
+        childPhotoErrors.push(childPath);
+        continue;
+      }
+      const childFilename = childPath.slice("local:".length);
+      try {
+        const buffer = await fs.readFile(
+          path.join(paths.photosDir, childFilename)
+        );
+        childPhotoUrls.push(
+          `data:${mimeFromFilename(childFilename)};base64,${buffer.toString(
+            "base64"
+          )}`
+        );
+      } catch {
+        childPhotoErrors.push(childPath);
+      }
+    }
+
     orders.push({
       ...record,
-      survey: { ...record.survey, supportCast },
+      survey: {
+        ...emptySurvey(),
+        ...record.survey,
+        supportCast,
+        childPhotoPaths,
+        childPhotoUrls,
+      },
       photoUrl,
       photoError,
+      childPhotoUrls,
+      ...(childPhotoErrors.length > 0 ? { childPhotoErrors } : {}),
     });
   }
 

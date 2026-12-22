@@ -4,9 +4,9 @@ import "./globals.css";
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://dreamworkshop-web.vercel.app";
 
-const TITLE = "꿈결공방 | 0원 무료 캐릭터 체험 · 9,900원부터 맞춤형 AI 동화 영화";
+const TITLE = "꿈결공방 | 3대 장르 맞춤형 AI 동화 영화 · 0원 무료 체험 · 9,900원부터";
 const DESCRIPTION =
-  "사진 한 장이면 충분해요. 0원 무료 캐릭터 체험으로 우리 아이 캐릭터 포스터를 먼저 받고, 9,900원 미니 동화(1분 30초)부터 19,900원 풀 장편 영화(3분 30초)·잠자리 무드등 선물 세트까지. 정지화면 0 · 전진 트래킹 · 아이 얼굴 100% 반영 · 매번 새로운 오프닝.";
+  "사진 1~4장이면 충분해요. 감성 동화 · 히어로 액션 영화 · 재밌는 교육·훈육 3대 장르로 우리 아이가 진짜 주인공이 되는 맞춤형 AI 동화 영화. 0원 무료 캐릭터 체험 후 9,900원 미니 동화(1분 30초)부터 19,900원 풀 장편(3분 30초)·39,000원 선물 세트까지. 한/영 언어 선택, 사진 없이 먼저 선물하는 제작권, 정지화면 0 · 올모션.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -21,9 +21,13 @@ export const metadata: Metadata = {
     "무료 캐릭터 체험",
     "아이 동화 영상",
     "맞춤형 AI 동화",
+    "히어로 액션 영화",
+    "교육 훈육 동화",
     "미니 동화 영화",
     "돌사진 선물",
     "아이 생일 선물",
+    "선물 제작권",
+    "영어 동화",
     "NFC 키링",
     "LED 무드등",
     "어린이집 네임태그",
@@ -54,7 +58,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: TITLE,
     description:
-      "사진 한 장으로 시작하는 맞춤형 AI 동화 영화와 고부가가치 굿즈. 0원 캐릭터 체험 · 9,900원부터. 꿈결공방.",
+      "사진 1~4장으로 시작하는 맞춤형 AI 동화 영화와 고부가가치 굿즈. 3대 장르(감성 동화 · 히어로 액션 · 교육·훈육) · 0원 캐릭터 체험 · 9,900원부터. 꿈결공방.",
     images: ["/assets/og-cover.jpg"],
   },
   robots: {

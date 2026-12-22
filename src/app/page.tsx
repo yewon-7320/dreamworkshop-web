@@ -1,6 +1,7 @@
 import Link from "next/link";
 import BeforeAfter from "@/components/BeforeAfter";
 import Footer from "@/components/Footer";
+import GenreShowcase from "@/components/GenreShowcase";
 import Header from "@/components/Header";
 import HeroShowcase from "@/components/HeroShowcase";
 import MobileFloatingCta from "@/components/MobileFloatingCta";
@@ -9,9 +10,15 @@ import VideoPlayer, { type SubtitleCue } from "@/components/VideoPlayer";
 import {
   ART_STYLES,
   COMPANION_TYPES,
+  GENRES,
+  GIFT_VOUCHER_BADGE,
+  GIFT_VOUCHER_STEPS,
+  GIFT_VOUCHER_SUMMARY,
+  GIFT_VOUCHER_TITLE,
   GOODS,
   GROUP_ORDER_NOTE,
   GUARANTEE_PILLS,
+  LANGUAGES,
   QUALITY_STANDARD,
   SUPPORT_CAST_PRESETS,
 } from "@/lib/catalog";
@@ -97,13 +104,15 @@ const PROCESS_POINTS = [
 const PREVIEW_STEPS = [
   {
     number: "01",
-    title: "아이 사진 1장",
-    description: "얼굴이 정면으로 크게 보이는 사진 한 장이면 충분해요.",
+    title: "아이 사진 1~4장",
+    description:
+      "정면·웃는 얼굴·다른 각도를 2~3장 올리면 실물과 훨씬 더 닮아요. 1장도 충분해요.",
   },
   {
     number: "02",
-    title: "이름 · 화풍 · 꿈/소재",
-    description: "4가지 화풍 중 취향을 고르고, 꿈이나 좋아하는 소재를 적어 주세요.",
+    title: "3대 장르 · 이름 · 화풍",
+    description:
+      "감성 동화·히어로 액션·교육·훈육 중 고르고, 받침에 맞는 조사가 붙은 스토리 미리보기를 확인하세요.",
   },
   {
     number: "03",
@@ -114,8 +123,20 @@ const PREVIEW_STEPS = [
 
 const FAQ_ITEMS = [
   {
+    q: "3대 장르는 무엇이고, 어떤 걸 골라야 하나요?",
+    a: "✨ 감성 동화(아이 꿈·애착인형과 떠나는 마법 이야기), 🦸 히어로 액션 영화(로봇 변신 합체·슈퍼맨 하늘 구조대·공룡 레인저), 🦖 재밌는 교육·훈육(엄마가 용이 됐어요·치카치카 세균 대작전·혼자 자는 밤의 용기·동생과 나누는 마음) 세 가지예요. 무료 체험과 주문서에서 장르와 원클릭 프리셋을 고르면 우리 아이 이름에 맞춰 스토리를 미리 보여 드려요.",
+  },
+  {
+    q: "영어 동화나 한·영 더블 버전도 만들 수 있나요?",
+    a: "네! 주문서에서 한국어 동화, 영어 동화, 한·영 더블(두 가지 버전 함께) 중 고를 수 있어요. 영어 버전은 영어 내레이션과 영어 자막으로 제작돼요.",
+  },
+  {
+    q: "아이 사진이 없는데 먼저 선물할 수 있나요?",
+    a: "네, 사진 없이 먼저 선물하는 제작권(선물 제작권)으로 주문할 수 있어요. 주문서에서 선물 제작권을 켜면 사진 없이 접수되고, 담당자가 카카오톡으로 선물 쿠폰과 입금 계좌를 보내 드려요. 받는 분이 나중에 아이 사진을 보내면 그때 제작을 시작해요.",
+  },
+  {
     q: "무료 캐릭터 체험은 어떻게 받나요?",
-    a: "아이 사진 1장과 이름, 화풍, 꿈/좋아하는 소재, 연락처를 남기면 워터마크가 포함된 캐릭터 포스터 1장을 미리보기로 보내드려요. 0원이며 연락처 1개당 1회만 신청할 수 있어요.",
+    a: "아이 사진 1~4장(정면·웃는 얼굴·다른 각도로 2~3장을 권장해요)과 이름, 장르, 화풍, 꿈/좋아하는 소재, 연락처를 남기면 워터마크가 포함된 캐릭터 포스터 1장을 미리보기로 보내드려요. 0원이며 연락처 1개당 1회만 신청할 수 있어요.",
   },
   {
     q: "미니 동화와 풀 장편 영화는 무엇이 다른가요?",
@@ -131,7 +152,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "장면마다 아이 얼굴이 달라 보이지 않을까요?",
-    a: "사진에서 얼굴 특징만 추출해 하나의 화풍으로 새로 그려요. 옷과 배경이 바뀌어도 같은 아이로 알아볼 수 있게 얼굴 특징을 일관되게 유지해요.",
+    a: "사진 2~3장(정면·웃는 얼굴·다른 각도)을 함께 올리면 실물과 훨씬 더 닮아요. 사진에서 얼굴 특징만 추출해 하나의 화풍으로 새로 그리고, 옷과 배경이 바뀌어도 같은 아이로 알아볼 수 있게 얼굴 특징을 일관되게 유지해요.",
   },
   {
     q: "단짝 캐릭터는 어떻게 고르나요?",
@@ -152,15 +173,71 @@ const FAQ_ITEMS = [
 ];
 
 const TICKER_ITEMS = [
+  "3대 장르: 감성 동화 · 히어로 액션 · 교육·훈육",
   "정지화면 0 · 올모션",
   "전진 트래킹 카메라",
   "아이 얼굴 100% 반영",
   "매번 새로운 오프닝",
   "얼굴·표정 10회 수정 보장",
   "대사·자막 무제한 수정",
+  "한/영 언어 선택 · 한·영 더블",
+  "사진 없이 선물하는 제작권",
+  "☀️ 낮 놀이 / 🌙 밤 자장가 모드",
   "어린이집·유치원 단체 제작",
   "0원 무료 캐릭터 체험",
 ];
+
+// 경쟁사 장점 총집합 (라라비 · 만개동화 · 테일코코 + 퐁퐁이 독점)
+const ALL_IN_ONE = [
+  {
+    id: "lalabe",
+    emoji: "🎁",
+    source: "라라비 벤치마킹",
+    title: "0원 무료 체험 · 조사 자동 스토리 미리보기",
+    points: [
+      "3대 장르 중 골라 스토리 미리보기 확인",
+      "‘서아가 · 민준이가’ 받침에 맞춰 이/가·은/는·아/야 자동",
+      "엄마·아빠 실제 사진 조연 출연 강조",
+      "육아 공감 훈육 프리셋",
+    ],
+  },
+  {
+    id: "blooming",
+    emoji: "🌏",
+    source: "만개동화 벤치마킹",
+    title: "한/영 언어 선택 · 선물 제작권",
+    points: [
+      "한국어 동화 / 영어 동화 / 한·영 더블",
+      "사진 없이 먼저 선물하는 제작권",
+      "선물 쿠폰 신청·선물하기 안내",
+      "받는 분이 사진을 보내면 제작 시작",
+    ],
+  },
+  {
+    id: "talecoco",
+    emoji: "🛡️",
+    source: "테일코코 벤치마킹",
+    title: "수정 보장 · 모드 · 조연 · 단체 제작",
+    points: [
+      "얼굴·표정 10회 수정 + 대사·자막 무제한 수정",
+      "☀️ 낮 놀이 / 🌙 밤 자장가 모드",
+      "조연 최대 3명 (실제 얼굴 사진 포함)",
+      "어린이집·유치원 20편 이상 단체 제작",
+    ],
+  },
+  {
+    id: "pongpongi",
+    emoji: "🎬",
+    source: "퐁퐁이 독점 강점",
+    title: "정지화면 0초 100% 올모션 · 가성비 라인업",
+    points: [
+      "정지화면 0초 · 100% 올모션 영화",
+      "9,900원 1분 30초 미니 동화",
+      "19,900원 3분 30초 풀 장편",
+      "39,000원 무드등 + NFC 키링 선물 세트",
+    ],
+  },
+] as const;
 
 type StyleWithSample = (typeof ART_STYLES)[number] & { sampleImage: string };
 const STYLE_SAMPLES = ART_STYLES.filter(
@@ -245,7 +322,7 @@ export default function HomePage() {
             <div className="animate-fade-up">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-white/70 px-3 py-1.5 text-[11px] font-bold tracking-tight text-ink-soft shadow-soft backdrop-blur">
                 <span className="h-1.5 w-1.5 rounded-full bg-coral" />
-                0원 무료 캐릭터 체험 · 미니 동화 9,900원~
+                0원 무료 캐릭터 체험 · 3대 장르 · 미니 동화 9,900원~
               </span>
 
               <h1 className="mt-3 text-[34px] font-extrabold leading-[1.13] tracking-[-0.05em] text-ink sm:mt-5 sm:text-[54px] lg:text-[64px]">
@@ -264,10 +341,24 @@ export default function HomePage() {
               </h1>
 
               <p className="mt-3 max-w-lg text-[14px] leading-relaxed text-ink-soft sm:mt-5 sm:text-[16px]">
-                사진 한 장이면 충분해요. 아이 얼굴 그대로,{" "}
-                <strong className="font-bold text-ink">정지화면 0 · 올모션</strong>으로 흐르는 동화
-                영화를 <strong className="font-bold text-ink">9,900원부터</strong>.
+                사진 2~3장을 올리면 실물과 훨씬 더 닮아요. 아이 얼굴 그대로,{" "}
+                <strong className="font-bold text-ink">정지화면 0 · 올모션</strong>으로 흐르는{" "}
+                <strong className="font-bold text-ink">3대 장르</strong> 동화 영화를{" "}
+                <strong className="font-bold text-ink">9,900원부터</strong>.
               </p>
+
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {GENRES.map((genre) => (
+                  <a
+                    key={genre.id}
+                    href="#genres"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-white/80 px-3 py-1.5 text-[12px] font-bold text-ink-soft shadow-soft transition hover:border-coral/50 hover:text-coral-dark"
+                  >
+                    <span aria-hidden="true">{genre.emoji}</span>
+                    {genre.label}
+                  </a>
+                ))}
+              </div>
 
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2.5 sm:mt-7">
                 <Link
@@ -288,7 +379,7 @@ export default function HomePage() {
 
               <ul className="mt-5 hidden flex-wrap gap-x-5 gap-y-1.5 text-[12.5px] font-medium text-ink-muted sm:flex">
                 <li className="flex items-center gap-1.5">
-                  <span className="text-coral">✓</span> 사진 1장으로 시작
+                  <span className="text-coral">✓</span> 사진 1~4장으로 더 닮게
                 </li>
                 <li className="flex items-center gap-1.5">
                   <span className="text-coral">✓</span> 원본 사진 제작 후 자동 삭제
@@ -329,6 +420,174 @@ export default function HomePage() {
             ))}
           </div>
         </div>
+
+        {/* ================= 3대 장르 ================= */}
+        <section
+          id="genres"
+          className="scroll-mt-24 border-b border-ink/[0.06] bg-ivory py-14 sm:py-24"
+        >
+          <div className="container-page">
+            <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+              <div className="max-w-2xl">
+                <span className="eyebrow">3 Genres · All-in-One</span>
+                <h2 className="mt-3 text-[30px] font-extrabold leading-[1.16] tracking-[-0.04em] sm:text-[42px]">
+                  동화 · 히어로 액션 · 교육·훈육,
+                  <br />
+                  <span className="text-coral">3대 장르 완전체</span>
+                </h2>
+                <p className="mt-4 text-[14.5px] leading-relaxed text-ink-soft">
+                  우리 아이에게 맞는 장르를 고르고 원클릭 프리셋만 누르면 스토리가 완성돼요.
+                  무료 체험에서 <strong className="font-bold text-ink">받침에 맞는 조사(이/가 · 은/는 · 아/야)</strong>까지 자동으로 붙은 스토리 미리보기를 먼저 확인해 보세요.
+                </p>
+              </div>
+              <span className="badge-soft w-fit">장르를 눌러 프리셋 · 미리보기 확인</span>
+            </div>
+            <GenreShowcase />
+          </div>
+        </section>
+
+        {/* ================= ALL-IN-ONE · 경쟁사 장점 총집합 ================= */}
+        <section
+          id="all-in-one"
+          className="scroll-mt-24 border-b border-ink/[0.06] bg-[#fffdf9] py-14 sm:py-24"
+        >
+          <div className="container-page">
+            <div className="mx-auto mb-9 max-w-2xl text-center">
+              <span className="eyebrow justify-center">All-in-One</span>
+              <h2 className="mt-3 text-[30px] font-extrabold leading-[1.16] tracking-[-0.04em] sm:text-[42px]">
+                경쟁사 장점은 다 모으고,
+                <br />
+                <span className="text-coral">퐁퐁이만의 독점 강점</span>까지
+              </h2>
+              <p className="mt-4 text-[14.5px] leading-relaxed text-ink-soft">
+                라라비의 육아 공감 · 만개동화의 언어 선택과 선물 제작권 · 테일코코의 수정 보장과 모드까지.
+                모든 강점을 한곳에 담았어요.
+              </p>
+            </div>
+
+            <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+              {ALL_IN_ONE.map((card, index) => (
+                <article
+                  key={card.id}
+                  className={`flex flex-col rounded-[26px] border p-5 shadow-soft ${
+                    index === 3
+                      ? "border-ink bg-ink text-ivory"
+                      : "border-ink/[0.06] bg-white"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[24px] leading-none" aria-hidden="true">
+                      {card.emoji}
+                    </span>
+                    <span
+                      className={`rounded-full px-2.5 py-1 text-[10.5px] font-bold ${
+                        index === 3
+                          ? "bg-white/10 text-amber-soft"
+                          : "bg-stone text-ink-muted"
+                      }`}
+                    >
+                      {card.source}
+                    </span>
+                  </div>
+                  <h3
+                    className={`mt-3 text-[16.5px] font-extrabold leading-snug tracking-[-0.02em] ${
+                      index === 3 ? "text-white" : "text-ink"
+                    }`}
+                  >
+                    {card.title}
+                  </h3>
+                  <ul className="mt-3 flex-1 space-y-2">
+                    {card.points.map((point) => (
+                      <li
+                        key={point}
+                        className={`flex items-start gap-2 text-[12.5px] leading-relaxed ${
+                          index === 3 ? "text-white/75" : "text-ink-soft"
+                        }`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={index === 3 ? "text-amber-soft" : "text-coral"}
+                        >
+                          ✓
+                        </span>
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
+
+            {/* 만개동화 벤치마크: 사진 없이 먼저 선물하는 제작권 */}
+            <div
+              id="gift-voucher"
+              className="mt-6 scroll-mt-24 overflow-hidden rounded-[28px] border border-coral/25 bg-gradient-to-br from-coral/[0.08] via-amber-soft/20 to-white p-5 sm:p-8"
+            >
+              <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+                <div className="max-w-2xl">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-ink px-3 py-1.5 text-[11px] font-bold text-amber-soft">
+                    🎁 {GIFT_VOUCHER_BADGE}
+                  </span>
+                  <h3 className="mt-3 text-[24px] font-extrabold tracking-[-0.03em] text-ink sm:text-[32px]">
+                    {GIFT_VOUCHER_TITLE}
+                  </h3>
+                  <p className="mt-2 text-[13.5px] leading-relaxed text-ink-soft sm:text-[14.5px]">
+                    {GIFT_VOUCHER_SUMMARY}
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    <span className="badge-soft">🎬 3대 장르 선물</span>
+                    <span className="badge-soft">🌏 한국어 · 영어 동화 · 한·영 더블</span>
+                    <span className="badge-soft">📷 사진은 나중에 받아요</span>
+                  </div>
+                </div>
+                <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+                  <Link
+                    href="/order?gift=1"
+                    className="btn-coral justify-center !px-5 !py-3.5 !text-[13.5px]"
+                  >
+                    🎁 선물 제작권으로 주문
+                    <ArrowRight />
+                  </Link>
+                  <Link
+                    href="/preview?gift=1"
+                    className="btn-ghost justify-center !px-5 !py-3.5 !text-[13.5px]"
+                  >
+                    0원 체험 먼저
+                  </Link>
+                </div>
+              </div>
+              <ol className="mt-6 grid gap-2.5 sm:grid-cols-3">
+                {GIFT_VOUCHER_STEPS.map((step) => (
+                  <li
+                    key={step.number}
+                    className="flex items-start gap-3 rounded-2xl border border-ink/[0.06] bg-white px-4 py-3.5 shadow-soft"
+                  >
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink text-[11px] font-black text-amber-soft">
+                      {step.number}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[13.5px] font-bold text-ink">{step.title}</p>
+                      <p className="mt-0.5 text-[12px] leading-snug text-ink-muted">
+                        {step.description}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <div className="mt-4 flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-bold text-ink-muted">가능한 영화 언어</span>
+                {LANGUAGES.map((lang) => (
+                  <span
+                    key={lang.id}
+                    className="rounded-full border border-ink/10 bg-white px-2.5 py-1 text-[11px] font-semibold text-ink-soft"
+                  >
+                    {lang.label}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* ================= BENTO STATS ================= */}
         <section aria-label="꿈결공방 숫자로 보기" className="py-10 sm:py-16">
@@ -472,9 +731,9 @@ export default function HomePage() {
                   <span className="text-coral">캐릭터부터 0원으로</span>
                 </h2>
                 <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-ink-soft">
-                  아이 사진 한 장, 이름, 화풍, 꿈이나 좋아하는 소재만 남기면{" "}
-                  <strong className="font-bold text-ink">워터마크 포함 캐릭터 포스터 1장</strong>을
-                  미리보기로 보내드려요. 마음에 들면 9,900원 미니 동화로 바로 이어 가세요.
+                  아이 사진 1~4장(정면·웃는 얼굴·다른 각도로 2~3장 권장), 이름, 3대 장르, 화풍만 남기면{" "}
+                  <strong className="font-bold text-ink">워터마크 포함 캐릭터 포스터 1장</strong>과
+                  받침 조사까지 자동 적용된 스토리 미리보기를 보내드려요. 마음에 들면 9,900원 미니 동화로 바로 이어 가세요.
                 </p>
               </div>
               <div className="flex shrink-0 flex-col items-start gap-2 md:items-end">
@@ -1091,7 +1350,7 @@ export default function HomePage() {
                   우리 아이의 첫 번째 주인공이 될 시간
                 </h2>
                 <p className="mt-5 text-[14.5px] leading-relaxed text-white/75">
-                  이름과 사진 한 장이면 시작할 수 있어요. 먼저 0원 무료 캐릭터 체험으로 우리 아이
+                  이름과 사진 1~4장이면 시작할 수 있어요. 먼저 0원 무료 캐릭터 체험으로 우리 아이
                   캐릭터를 확인하고, 9,900원 미니 동화부터 가볍게 시작해 보세요.
                 </p>
 

@@ -20,6 +20,7 @@ export default function Footer() {
             </div>
             <p className="mt-4 text-[13px] leading-relaxed text-ink-muted">
               우리 아이가 진짜 주인공인 맞춤형 AI 동화 영화와 매일 손 닿는 동화 굿즈를 만드는 공방이에요.
+              3대 장르(감성 동화 · 히어로 액션 · 교육·훈육), 한/영 언어 선택, 사진 없이 선물하는 제작권까지.
               아이 사진은 제작 완료 후 자동 삭제되며 AI 학습에 사용되지 않아요.
             </p>
           </div>
@@ -29,6 +30,9 @@ export default function Footer() {
               <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-ink-muted">바로가기</p>
               <ul className="mt-3 space-y-2 text-sm text-ink-soft">
                 <li><Link href="/preview" className="font-semibold text-coral-dark hover:text-coral">무료 캐릭터 체험 (0원)</Link></li>
+                <li><a href="/#genres" className="hover:text-ink">3대 장르</a></li>
+                <li><a href="/#all-in-one" className="hover:text-ink">경쟁사 장점 총집합</a></li>
+                <li><a href="/#gift-voucher" className="hover:text-ink">선물 제작권</a></li>
                 <li><a href="/#sample" className="hover:text-ink">샘플 영화</a></li>
                 <li><a href="/#goods" className="hover:text-ink">동화 굿즈</a></li>
                 <li><a href="/#pricing" className="hover:text-ink">패키지</a></li>

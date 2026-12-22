@@ -3,10 +3,17 @@ import {
   ACRYLIC_TYPES,
   COMPANION_TYPES,
   FREE_PREVIEW_PACKAGE_ID,
+  GENRES,
+  STORY_MODES,
   SUPPORT_CAST_MAX,
   VOICE_OPTIONS,
+  findGenrePreset,
+  getGenre,
+  getGenrePresets,
   getGoods,
+  getLanguage,
   getPackage,
+  getStoryMode,
   isFreePreviewPackage,
   priceOrder,
 } from "./catalog";
@@ -128,6 +135,26 @@ export function validateOrderPayload(
     VOICE_OPTIONS.find((v) => v === cleanString(surveyRaw.voice, 40)) ??
     VOICE_OPTIONS[0];
 
+  // 3대 장르 · 원클릭 프리셋 · 재생 모드 · 언어 · 선물 제작권
+  const genre =
+    getGenre(cleanString(surveyRaw.genre, 20)) ?? GENRES[0];
+  const genrePresetRaw = {
+    story: cleanString(surveyRaw.storyPreset, 40),
+    hero: cleanString(surveyRaw.heroPreset, 40),
+    edu: cleanString(surveyRaw.eduPreset, 40),
+  }[genre.id];
+  const genrePreset =
+    findGenrePreset(genre.id, genrePresetRaw) ?? getGenrePresets(genre.id)[0];
+  const storyPreset = genre.id === "story" ? genrePreset?.label ?? "" : "";
+  const heroPreset = genre.id === "hero" ? genrePreset?.label ?? "" : "";
+  const eduPreset = genre.id === "edu" ? genrePreset?.label ?? "" : "";
+  const storyModeRaw = cleanString(surveyRaw.storyMode, 20);
+  const storyMode = (
+    STORY_MODES.find((mode) => mode.id === storyModeRaw) ?? getStoryMode("day")
+  ).id;
+  const language = getLanguage(cleanString(surveyRaw.language, 10));
+  const giftMode = isFreePreview ? false : surveyRaw.giftMode === true;
+
   if (!isFreePreview) {
     if (personality.length === 0) errors.push("아이 성격을 1개 이상 골라 주세요.");
     if (interests.length === 0 && !interestCustom) {
@@ -220,6 +247,17 @@ export function validateOrderPayload(
     artStyle: artStyle.id,
     artStyleLabel: artStyle.label,
     voice,
+    genre: genre.id,
+    genreLabel: genre.label,
+    storyPreset,
+    heroPreset,
+    eduPreset,
+    storyMode: genre.id === "story" ? storyMode : "",
+    language: language.id,
+    languageLabel: language.label,
+    giftMode,
+    // 추가 아이 사진(2~4번째) 경로는 서버가 업로드 결과로만 채웁니다. (클라이언트 값 무시)
+    childPhotoPaths: [],
   };
 
   const pkg: PackageChoice = {

@@ -16,18 +16,26 @@ import {
   COMPANION_TYPES,
   DREAM_OPTIONS,
   GENDER_OPTIONS,
+  GENRES,
   GOODS,
   GROUP_ORDER_NOTE,
   GUARANTEE_PILLS,
   HABIT_OPTIONS,
   INTEREST_OPTIONS,
+  LANGUAGES,
   ORDER_STATUSES,
   PACKAGES,
   PERSONALITY_OPTIONS,
+  STORY_MODES,
   SUPPORT_CAST_MAX,
   SUPPORT_CAST_PRESETS,
   VOICE_OPTIONS,
+  defaultPresetId,
+  findGenrePreset,
   formatWon,
+  getGenre,
+  getGenrePresets,
+  getLanguage,
   getPackage,
   needsAcrylicChoice,
   priceOrder,
@@ -35,6 +43,9 @@ import {
 } from "@/lib/catalog";
 import type { SupportCastMember } from "@/lib/types";
 import { compressPhoto, formatBytes } from "@/lib/client-image";
+import { buildStoryPreview } from "@/lib/story-preview";
+
+const MAX_CHILD_PHOTOS = 4;
 
 interface FormValues {
   childName: string;
@@ -65,6 +76,14 @@ interface FormValues {
   address: string;
   deliveryMemo: string;
   consent: boolean;
+  // 3대 장르 · 프리셋 · 언어 · 선물 제작권
+  genre: string;
+  storyPreset: string;
+  heroPreset: string;
+  eduPreset: string;
+  storyMode: string;
+  language: string;
+  giftMode: boolean;
 }
 
 const INITIAL_VALUES: FormValues = {
@@ -96,9 +115,16 @@ const INITIAL_VALUES: FormValues = {
   address: "",
   deliveryMemo: "",
   consent: false,
+  genre: GENRES[0].id,
+  storyPreset: defaultPresetId("story"),
+  heroPreset: defaultPresetId("hero"),
+  eduPreset: defaultPresetId("edu"),
+  storyMode: "day",
+  language: "ko",
+  giftMode: false,
 };
 
-const STEP_LABELS = ["아이 정보", "성격·취향", "패키지 선택", "주문자 정보"];
+const STEP_LABELS = ["장르·아이 정보", "성격·취향", "패키지 선택", "주문자 정보"];
 
 interface OrderResult {
   id: string;
@@ -107,6 +133,11 @@ interface OrderResult {
   packageName: string;
   childName: string;
   testMode: boolean;
+  genreLabel: string;
+  presetLabel: string;
+  languageLabel: string;
+  giftMode: boolean;
+  photoCount: number;
 }
 
 function Chip({
@@ -171,8 +202,8 @@ function castExclaim(role: string): string {
 export default function OrderForm() {
   const [step, setStep] = useState(1);
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
-  const [photoFile, setPhotoFile] = useState<File | null>(null);
-  const [photoPreview, setPhotoPreview] = useState<string>("");
+  const [photoFiles, setPhotoFiles] = useState<File[]>([]);
+  const [photoPreviews, setPhotoPreviews] = useState<string[]>([]);
   const [photoConsent, setPhotoConsent] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const [stepError, setStepError] = useState("");
@@ -186,24 +217,44 @@ export default function OrderForm() {
   const [castPhotos, setCastPhotos] = useState<(CastPhotoDraft | null)[]>([]);
   const castPhotosRef = useRef<(CastPhotoDraft | null)[]>([]);
   castPhotosRef.current = castPhotos;
+  const photoPreviewsRef = useRef<string[]>([]);
+  photoPreviewsRef.current = photoPreviews;
 
-  // URL 쿼리 (?package=...&test=1) 반영
+  // URL 쿼리 (?package=...&test=1&genre=...&preset=...&gift=1&language=...) 반영
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const pkg = params.get("package");
     const isTest = params.get("test") === "1";
-    setValues((prev) => ({
-      ...prev,
-      ...(pkg && getPackage(pkg) ? { packageId: pkg } : {}),
-      ...(isTest ? { testMode: true } : {}),
-    }));
+    const genreParam = getGenre(params.get("genre") ?? "");
+    const presetParam = params.get("preset") ?? "";
+    const languageParam = LANGUAGES.find(
+      (lang) => lang.id === params.get("language")
+    )?.id;
+    const giftParam = params.get("gift") === "1";
+    setValues((prev) => {
+      const next: FormValues = { ...prev };
+      if (pkg && getPackage(pkg)) next.packageId = pkg;
+      if (isTest) next.testMode = true;
+      if (giftParam) next.giftMode = true;
+      if (languageParam) next.language = languageParam;
+      if (genreParam) {
+        next.genre = genreParam.id;
+        const preset = findGenrePreset(genreParam.id, presetParam);
+        if (preset) {
+          if (genreParam.id === "story") next.storyPreset = preset.id;
+          if (genreParam.id === "hero") next.heroPreset = preset.id;
+          if (genreParam.id === "edu") next.eduPreset = preset.id;
+        }
+      }
+      return next;
+    });
   }, []);
 
   useEffect(() => {
     return () => {
-      if (photoPreview) URL.revokeObjectURL(photoPreview);
+      for (const url of photoPreviewsRef.current) URL.revokeObjectURL(url);
     };
-  }, [photoPreview]);
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -247,6 +298,29 @@ export default function OrderForm() {
     () => priceOrder(values.packageId, values.extraGoods) ?? 0,
     [values.packageId, values.extraGoods]
   );
+  const selectedGenre = getGenre(values.genre) ?? GENRES[0];
+  const genrePresets = getGenrePresets(selectedGenre.id);
+  const activePresetId =
+    selectedGenre.id === "story"
+      ? values.storyPreset
+      : selectedGenre.id === "hero"
+      ? values.heroPreset
+      : values.eduPreset;
+  const activePreset =
+    findGenrePreset(selectedGenre.id, activePresetId) ?? genrePresets[0];
+  const selectedLanguage = getLanguage(values.language);
+  const storyPreview = buildStoryPreview({
+    childName: values.childName,
+    genre: selectedGenre.id,
+    preset: activePresetId,
+    storyMode: values.storyMode,
+  });
+
+  function selectGenrePreset(presetId: string) {
+    if (selectedGenre.id === "story") update("storyPreset", presetId);
+    else if (selectedGenre.id === "hero") update("heroPreset", presetId);
+    else update("eduPreset", presetId);
+  }
   const selectedCompanion =
     COMPANION_TYPES.find((c) => c.id === values.companionType) ?? COMPANION_TYPES[0];
   const castPhotoCount = castPhotos.filter(Boolean).length;
@@ -349,34 +423,60 @@ export default function OrderForm() {
     });
   }
 
-  function handlePhotoFile(file: File | null | undefined) {
-    if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      setStepError("이미지 파일(JPG, PNG, WEBP, HEIC)만 올릴 수 있어요.");
+  function addPhotoFiles(fileList: File[] | FileList | null | undefined) {
+    const files = Array.from(fileList ?? []);
+    if (files.length === 0) return;
+    let notice = "";
+    const accepted: File[] = [];
+    for (const file of files) {
+      if (!file.type.startsWith("image/")) {
+        notice = "이미지 파일(JPG, PNG, WEBP, HEIC)만 올릴 수 있어요.";
+        continue;
+      }
+      if (file.size > 15 * 1024 * 1024) {
+        notice = "사진 용량이 너무 커요. 15MB 이하 사진을 올려 주세요.";
+        continue;
+      }
+      accepted.push(file);
+    }
+    if (accepted.length === 0) {
+      if (notice) setStepError(notice);
       return;
     }
-    if (file.size > 15 * 1024 * 1024) {
-      setStepError("사진 용량이 너무 커요. 15MB 이하 사진을 올려 주세요.");
+    const remaining = MAX_CHILD_PHOTOS - photoFiles.length;
+    if (remaining <= 0) {
+      setStepError("아이 사진은 최대 4장까지 올릴 수 있어요.");
       return;
     }
-    setStepError("");
-    if (photoPreview) URL.revokeObjectURL(photoPreview);
-    setPhotoFile(file);
-    setPhotoPreview(URL.createObjectURL(file));
+    const toAdd = accepted.slice(0, remaining);
+    if (accepted.length > remaining) {
+      notice = "아이 사진은 최대 4장까지 올릴 수 있어요. (앞의 사진만 추가됐어요)";
+    }
+    setStepError(notice);
+    setPhotoFiles((prev) => [...prev, ...toAdd]);
+    setPhotoPreviews((prev) => [
+      ...prev,
+      ...toAdd.map((file) => URL.createObjectURL(file)),
+    ]);
   }
 
-  function removePhoto() {
-    if (photoPreview) URL.revokeObjectURL(photoPreview);
-    setPhotoFile(null);
-    setPhotoPreview("");
+  function removePhotoAt(index: number) {
+    setPhotoPreviews((prev) => {
+      const url = prev[index];
+      if (url) URL.revokeObjectURL(url);
+      return prev.filter((_, i) => i !== index);
+    });
+    setPhotoFiles((prev) => prev.filter((_, i) => i !== index));
   }
 
   function validateStep(target: number): string {
     if (target === 1) {
       if (!values.childName.trim()) return "아이 이름(애칭)을 입력해 주세요.";
       if (!values.childAge) return "아이 나이를 선택해 주세요.";
-      if (!photoFile) return "아이 얼굴 사진을 1장 올려 주세요.";
-      if (!photoConsent) return "사진 수집·이용 안내에 동의해 주세요.";
+      if (!values.giftMode && photoFiles.length === 0)
+        return "아이 얼굴 사진을 1장 이상 올려 주세요. (최대 4장)";
+      if (photoFiles.length > 0 && !photoConsent)
+        return "사진 수집·이용 안내에 동의해 주세요.";
       return "";
     }
     if (target === 2) {
@@ -433,9 +533,9 @@ export default function OrderForm() {
       setStepError(error);
       return;
     }
-    if (!photoFile) {
+    if (photoFiles.length === 0 && !values.giftMode) {
       setStep(1);
-      setStepError("아이 얼굴 사진을 1장 올려 주세요.");
+      setStepError("아이 얼굴 사진을 1장 이상 올려 주세요. (최대 4장)");
       return;
     }
 
@@ -444,7 +544,10 @@ export default function OrderForm() {
     setSubmitError("");
 
     try {
-      const compressed = await compressPhoto(photoFile);
+      const compressedList: File[] = [];
+      for (const file of photoFiles) {
+        compressedList.push(await compressPhoto(file));
+      }
 
       // 조연 실제 얼굴 사진(선택)도 압축해서 supportCastPhoto_{index} 로 첨부
       const castPayload = values.supportCast.map((item) => ({
@@ -479,6 +582,13 @@ export default function OrderForm() {
           parentLetter: values.parentLetter.trim(),
           artStyle: values.artStyle,
           voice: values.voice,
+          genre: values.genre,
+          storyPreset: values.storyPreset,
+          heroPreset: values.heroPreset,
+          eduPreset: values.eduPreset,
+          storyMode: values.genre === "story" ? values.storyMode : "",
+          language: values.language,
+          giftMode: values.giftMode,
         },
         pkg: {
           packageId: values.packageId,
@@ -500,7 +610,20 @@ export default function OrderForm() {
       };
 
       const formData = new FormData();
-      formData.append("photo", compressed, compressed.name || "child-photo.jpg");
+      if (compressedList.length > 0) {
+        formData.append(
+          "photo",
+          compressedList[0],
+          compressedList[0].name || "child-photo.jpg"
+        );
+        for (let index = 1; index < compressedList.length; index += 1) {
+          formData.append(
+            `childPhoto_${index}`,
+            compressedList[index],
+            compressedList[index].name || `child-photo-${index + 1}.jpg`
+          );
+        }
+      }
       for (const entry of castPhotoEntries) {
         formData.append(
           `supportCastPhoto_${entry.index}`,
@@ -541,6 +664,11 @@ export default function OrderForm() {
         packageName: selectedPackage?.name ?? "",
         childName: values.childName.trim(),
         testMode: values.testMode,
+        genreLabel: selectedGenre.label,
+        presetLabel: activePreset?.label ?? selectedGenre.label,
+        languageLabel: selectedLanguage.label,
+        giftMode: values.giftMode,
+        photoCount: compressedList.length,
       });
       if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (error) {
@@ -557,7 +685,9 @@ export default function OrderForm() {
   function resetForNewOrder() {
     setResult(null);
     setValues(INITIAL_VALUES);
-    removePhoto();
+    for (const url of photoPreviewsRef.current) URL.revokeObjectURL(url);
+    setPhotoFiles([]);
+    setPhotoPreviews([]);
     setPhotoConsent(false);
     setStep(1);
     setStepError("");
@@ -593,6 +723,14 @@ export default function OrderForm() {
                 담당자가 카카오톡으로 입금·제작 안내를 보내드려요.
               </p>
 
+              {result.giftMode && (
+                <div className="mt-4 rounded-2xl border border-coral/25 bg-coral/[0.06] px-4 py-3 text-left text-[13px] leading-relaxed text-ink-soft">
+                  <strong className="font-bold text-ink">🎁 선물 제작권</strong>으로 접수되었어요.
+                  담당자가 카카오톡으로 선물 쿠폰과 입금 계좌를 보내 드리고,
+                  받는 분이 아이 사진을 보내면 그때 제작을 시작해요.
+                </div>
+              )}
+
               <div className="mt-6 rounded-2xl border border-dashed border-coral/40 bg-coral/[0.04] px-4 py-5">
                 <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-coral-dark">
                   주문번호
@@ -614,8 +752,26 @@ export default function OrderForm() {
 
               <dl className="mt-6 divide-y divide-ink/[0.06] rounded-2xl bg-stone/60 px-4 text-left text-[13.5px]">
                 <div className="flex items-center justify-between gap-4 py-3">
+                  <dt className="text-ink-muted">장르 · 프리셋</dt>
+                  <dd className="text-right font-semibold text-ink">
+                    {result.genreLabel} · {result.presetLabel}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-4 py-3">
+                  <dt className="text-ink-muted">영화 언어</dt>
+                  <dd className="font-semibold text-ink">{result.languageLabel}</dd>
+                </div>
+                <div className="flex items-center justify-between gap-4 py-3">
                   <dt className="text-ink-muted">주문 패키지</dt>
                   <dd className="font-semibold text-ink">{result.packageName}</dd>
+                </div>
+                <div className="flex items-center justify-between gap-4 py-3">
+                  <dt className="text-ink-muted">아이 사진</dt>
+                  <dd className="font-semibold text-ink">
+                    {result.giftMode && result.photoCount === 0
+                      ? "사진 없음 · 선물 제작권 (나중에 제출)"
+                      : `${result.photoCount}장`}
+                  </dd>
                 </div>
                 <div className="flex items-center justify-between gap-4 py-3">
                   <dt className="text-ink-muted">결제 예정 금액</dt>
@@ -682,8 +838,11 @@ export default function OrderForm() {
               우리 아이 맞춤형 동화 영화 주문서
             </h1>
             <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">
-              4단계면 끝나요. 모든 유료 상품은{" "}
-              <strong className="font-semibold text-ink">정지화면 0 · 전진 트래킹 · 아이 얼굴 100% 반영 · 매번 새로운 오프닝</strong>
+              4단계면 끝나요. 먼저 <strong className="font-semibold text-ink">3대 장르(감성 동화 · 히어로 액션 · 교육·훈육)</strong>와
+              원클릭 프리셋, <strong className="font-semibold text-ink">한/영 언어</strong>를 고르고
+              아이 사진은 <strong className="font-semibold text-ink">1~4장(2~3장 권장)</strong> 올려 주세요.
+              모든 유료 상품은{" "}
+              <strong className="font-semibold text-ink">정지화면 0 · 전진 트래킹 · 아이 얼굴 100% 반영 · 매번 새로운 오프닝</strong>{" "}
               품질 기준을 똑같이 지켜요.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -774,6 +933,183 @@ export default function OrderForm() {
             {/* ================= STEP 1 ================= */}
             {step === 1 && (
               <div className="space-y-7">
+                {/* 3대 장르 선택 */}
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-coral-dark">
+                    Step 1 · 3대 장르 선택
+                  </p>
+                  <h2 className="mt-1 font-serif text-2xl font-bold text-ink">
+                    어떤 장르의 영화를 만들어 볼까요?
+                  </h2>
+                  <p className="mt-2 text-[12.5px] leading-relaxed text-ink-muted">
+                    장르를 고르고 원클릭 프리셋을 누르면 스토리가 완성돼요. 아래 스토리 미리보기에서
+                    아이 이름에 맞는 받침 조사(이/가 · 은/는 · 아/야)가 자동으로 붙는 것도 확인해 보세요.
+                  </p>
+
+                  <div className="mt-4 grid gap-3 sm:grid-cols-3" role="group" aria-label="3대 장르 선택">
+                    {GENRES.map((genre) => {
+                      const active = values.genre === genre.id;
+                      return (
+                        <button
+                          key={genre.id}
+                          type="button"
+                          aria-pressed={active}
+                          data-testid={`order-genre-${genre.id}`}
+                          onClick={() => update("genre", genre.id)}
+                          className={`rounded-2xl border p-4 text-left transition ${
+                            active
+                              ? "border-ink bg-ink text-ivory shadow-lift"
+                              : "border-ink/[0.12] bg-white text-ink hover:border-ink/35"
+                          }`}
+                        >
+                          <span className="text-[24px] leading-none" aria-hidden="true">
+                            {genre.emoji}
+                          </span>
+                          <span className="mt-2 block text-[15px] font-bold">{genre.label}</span>
+                          <span
+                            className={`mt-1 block text-[11.5px] leading-snug ${
+                              active ? "text-white/65" : "text-ink-muted"
+                            }`}
+                          >
+                            {genre.tagline}
+                          </span>
+                          <span
+                            className={`mt-2 block text-[11px] font-semibold ${
+                              active ? "text-amber-soft" : "text-coral-dark"
+                            }`}
+                          >
+                            {genre.highlights.slice(0, 2).join(" · ")}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="mt-4">
+                    <p className="mb-2 text-[12px] font-bold text-ink">
+                      원클릭 프리셋{" "}
+                      <span className="font-medium text-ink-muted">— {selectedGenre.shortLabel}</span>
+                    </p>
+                    <div className="flex flex-wrap gap-2" role="group" aria-label="장르 프리셋 선택">
+                      {genrePresets.map((preset) => {
+                        const active = activePreset?.id === preset.id;
+                        return (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            aria-pressed={active}
+                            data-testid={`order-preset-${preset.id}`}
+                            onClick={() => selectGenrePreset(preset.id)}
+                            className={`chip ${active ? "chip-active" : ""}`}
+                          >
+                            <span aria-hidden="true" className="mr-1">{preset.emoji}</span>
+                            {preset.label}
+                            {preset.subtitle && (
+                              <span className="ml-1 text-[11px] font-medium opacity-70">
+                                ({preset.subtitle})
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {selectedGenre.id === "story" && (
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <span className="text-[12px] font-bold text-ink">재생 모드</span>
+                      {STORY_MODES.map((mode) => {
+                        const active = values.storyMode === mode.id;
+                        return (
+                          <button
+                            key={mode.id}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => update("storyMode", mode.id)}
+                            className={`rounded-full px-3 py-1.5 text-[12px] font-bold transition ${
+                              active
+                                ? "bg-ink text-ivory"
+                                : "border border-ink/15 bg-white text-ink-soft hover:border-ink/40"
+                            }`}
+                          >
+                            {mode.emoji} {mode.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  <div
+                    className="mt-4 rounded-3xl bg-night p-4 text-ivory sm:p-5"
+                    data-testid="order-story-preview"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-amber-soft">
+                        Story Preview · {storyPreview.genreLabel}
+                        {storyPreview.modeLabel ? ` · ${storyPreview.modeEmoji} ${storyPreview.modeLabel}` : ""}
+                      </p>
+                      <span className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[10.5px] font-bold text-white/80">
+                        {storyPreview.usingSampleName
+                          ? "이름을 입력하면 바로 반영"
+                          : `${storyPreview.name} 이름 적용`}
+                      </span>
+                    </div>
+                    <h3 className="mt-2 text-[19px] font-extrabold tracking-tight text-white sm:text-[22px]">
+                      {storyPreview.presetEmoji} {storyPreview.title}
+                    </h3>
+                    <div className="mt-3 space-y-2 rounded-2xl border border-white/10 bg-white/[0.05] p-3.5 text-[13px] leading-relaxed text-white/85">
+                      {storyPreview.narration.map((line) => (
+                        <p key={line}>{line}</p>
+                      ))}
+                      <p className="font-bold text-amber-soft">{storyPreview.dialogue}</p>
+                    </div>
+                    <p className="mt-2.5 text-[11.5px] leading-relaxed text-white/55">
+                      아이 이름의 받침에 맞춰{" "}
+                      <strong className="font-semibold text-white/80">이/가 · 은/는 · 아/야</strong>{" "}
+                      조사가 자동으로 붙어요.{" "}
+                      {storyPreview.usingSampleName
+                        ? `지금은 '${storyPreview.name}'(으)로 샘플을 보여 드리고 있어요.`
+                        : `지금은 '${storyPreview.name}' 이름으로 미리보기 중이에요.`}
+                    </p>
+                  </div>
+                </div>
+
+                {/* 영화 언어 (한/영 선택) */}
+                <div>
+                  <FieldLabel>영화 언어 · 한/영 선택</FieldLabel>
+                  <div className="grid gap-2.5 sm:grid-cols-3" role="group" aria-label="영화 언어 선택">
+                    {LANGUAGES.map((lang) => {
+                      const active = values.language === lang.id;
+                      return (
+                        <button
+                          key={lang.id}
+                          type="button"
+                          aria-pressed={active}
+                          data-testid={`order-language-${lang.id}`}
+                          onClick={() => update("language", lang.id)}
+                          className={`rounded-2xl border p-3.5 text-left transition ${
+                            active
+                              ? "border-coral bg-coral/[0.07] ring-2 ring-coral/25"
+                              : "border-ink/[0.12] bg-white hover:border-ink/35"
+                          }`}
+                        >
+                          <span className="block text-[13.5px] font-bold text-ink">
+                            {lang.label}
+                            {active && (
+                              <span className="ml-2 rounded-full bg-coral px-2 py-0.5 text-[10px] font-bold text-white">
+                                선택됨
+                              </span>
+                            )}
+                          </span>
+                          <span className="mt-1 block text-[11.5px] leading-snug text-ink-muted">
+                            {lang.description}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-coral-dark">
                     Step 1 · 아이 기본정보
@@ -831,43 +1167,104 @@ export default function OrderForm() {
                   </div>
                 </div>
 
-                {/* photo upload */}
+                {/* photo upload (최대 4장) + 선물 제작권 */}
                 <div>
-                  <FieldLabel htmlFor="photoInput">아이 얼굴 사진 1장</FieldLabel>
-
-                  {photoPreview ? (
-                    <div className="flex flex-col gap-4 rounded-2xl border border-ink/10 bg-stone/50 p-4 sm:flex-row sm:items-center">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={photoPreview}
-                        alt="업로드한 아이 얼굴 사진 미리보기"
-                        className="h-40 w-full rounded-xl object-cover ring-1 ring-black/10 sm:h-32 sm:w-32"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-ink">
-                          {photoFile?.name || "아이 사진"}
+                  <div className="mb-4 rounded-2xl border border-coral/25 bg-coral/[0.05] p-4">
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-ink">
+                          🎁 사진 없이 먼저 선물하기
+                          <span className="rounded-full bg-ink px-2 py-0.5 text-[10.5px] font-bold text-amber-soft">
+                            선물 제작권
+                          </span>
                         </p>
-                        <p className="mt-1 text-xs text-ink-muted">
-                          {photoFile ? formatBytes(photoFile.size) : ""} · 얼굴이 정면으로 크게 보이는 사진이 가장 좋아요.
+                        <p className="mt-1 text-[12.5px] leading-relaxed text-ink-soft">
+                          사진이 아직 없어도 먼저 접수하고 선물 쿠폰을 받아요. 받는 분이 나중에 아이 사진을 보내면 제작을 시작해요.
                         </p>
-                        <div className="mt-3 flex flex-wrap gap-2">
-                          <label
-                            htmlFor="photoInput"
-                            className="inline-flex cursor-pointer items-center rounded-full border border-ink/15 bg-white px-3.5 py-1.5 text-[12px] font-semibold text-ink hover:border-ink/40"
-                          >
-                            다른 사진으로 바꾸기
-                          </label>
-                          <button
-                            type="button"
-                            onClick={removePhoto}
-                            className="inline-flex items-center rounded-full border border-coral/30 bg-white px-3.5 py-1.5 text-[12px] font-semibold text-coral-dark hover:bg-coral/5"
-                          >
-                            사진 지우기
-                          </button>
-                        </div>
                       </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={values.giftMode}
+                        aria-label="사진 없이 선물 제작권으로 주문"
+                        data-testid="order-gift-toggle"
+                        onClick={() => update("giftMode", !values.giftMode)}
+                        className={`relative mt-0.5 inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
+                          values.giftMode ? "bg-coral" : "bg-ink/15"
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+                            values.giftMode ? "translate-x-6" : "translate-x-1"
+                          }`}
+                        />
+                      </button>
                     </div>
-                  ) : (
+                    {values.giftMode && (
+                      <p className="mt-3 rounded-xl bg-white/80 px-3 py-2 text-[12px] font-semibold text-coral-dark">
+                        ✓ 선물 제작권으로 접수돼요 · 사진 없이 주문 가능하며, 담당자가 카카오톡으로 선물 쿠폰을 보내 드려요.
+                      </p>
+                    )}
+                  </div>
+
+                  <FieldLabel htmlFor="photoInput">
+                    아이 얼굴 사진 <span className="text-coral">1~4장 · 2~3장 권장</span>
+                    {values.giftMode && (
+                      <span className="ml-1.5 text-[11px] font-medium text-ink-muted">
+                        선물 제작권은 나중에 제출해도 OK
+                      </span>
+                    )}
+                  </FieldLabel>
+
+                  <div className="rounded-2xl border border-coral/25 bg-coral/[0.05] px-4 py-3 text-[12.5px] leading-relaxed text-ink-soft">
+                    <strong className="font-bold text-ink">사진 2~3장을 올리면 실물과 훨씬 더 닮아요.</strong>{" "}
+                    정면 · 웃는 얼굴 · 다른 각도의 사진을 함께 올려 주세요. (1장도 괜찮아요 · 최대 4장)
+                  </div>
+
+                  {photoPreviews.length > 0 && (
+                    <div className="mt-3 grid gap-2.5 sm:grid-cols-2" aria-label="업로드한 아이 사진 목록">
+                      {photoPreviews.map((preview, index) => (
+                        <div
+                          key={`${preview}-${index}`}
+                          className="flex items-center gap-3 rounded-2xl border border-ink/10 bg-stone/50 p-3"
+                        >
+                          <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl ring-1 ring-black/10">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={preview}
+                              alt={`업로드한 아이 사진 ${index + 1} 미리보기`}
+                              className="h-full w-full object-cover"
+                            />
+                            {index === 0 && (
+                              <span className="absolute left-1 top-1 rounded-full bg-ink/85 px-1.5 py-0.5 text-[9.5px] font-bold text-ivory">
+                                대표
+                              </span>
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-[12.5px] font-semibold text-ink">
+                              {photoFiles[index]?.name || `아이 사진 ${index + 1}`}
+                            </p>
+                            <p className="mt-0.5 text-[11px] text-ink-muted">
+                              {photoFiles[index] ? formatBytes(photoFiles[index].size) : ""}{" "}
+                              {index === 0 ? "· 대표 사진" : "· 추가 사진"}
+                            </p>
+                            <div className="mt-1.5 flex flex-wrap gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => removePhotoAt(index)}
+                                className="inline-flex items-center rounded-full border border-coral/30 bg-white px-3 py-1 text-[11.5px] font-semibold text-coral-dark hover:bg-coral/5"
+                              >
+                                사진 빼기
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {photoPreviews.length < MAX_CHILD_PHOTOS && (
                     <label
                       htmlFor="photoInput"
                       onDragOver={(event: DragEvent<HTMLLabelElement>) => {
@@ -878,9 +1275,11 @@ export default function OrderForm() {
                       onDrop={(event: DragEvent<HTMLLabelElement>) => {
                         event.preventDefault();
                         setDragActive(false);
-                        handlePhotoFile(event.dataTransfer.files?.[0]);
+                        addPhotoFiles(event.dataTransfer.files);
                       }}
-                      className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-5 py-10 text-center transition ${
+                      className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-5 text-center transition ${
+                        photoPreviews.length > 0 ? "mt-3 py-6" : "mt-3 py-10"
+                      } ${
                         dragActive
                           ? "border-coral bg-coral/[0.06]"
                           : "border-ink/15 bg-stone/40 hover:border-coral/60 hover:bg-coral/[0.03]"
@@ -894,10 +1293,12 @@ export default function OrderForm() {
                         </svg>
                       </span>
                       <span className="mt-3 text-sm font-bold text-ink">
-                        사진을 여기로 끌어다 놓거나 눌러서 올리기
+                        {photoPreviews.length === 0
+                          ? "사진을 여기로 끌어다 놓거나 눌러서 올리기"
+                          : `사진 더 추가하기 (${photoPreviews.length}/${MAX_CHILD_PHOTOS})`}
                       </span>
                       <span className="mt-1 text-[12px] text-ink-muted">
-                        JPG · PNG · WEBP · HEIC · 15MB 이하
+                        JPG · PNG · WEBP · HEIC · 15MB 이하 · 최대 4장 (한 번에 여러 장 선택 OK)
                       </span>
                     </label>
                   )}
@@ -906,31 +1307,34 @@ export default function OrderForm() {
                     id="photoInput"
                     type="file"
                     accept="image/*"
+                    multiple
                     className="sr-only"
                     onChange={(event: ChangeEvent<HTMLInputElement>) => {
-                      handlePhotoFile(event.target.files?.[0]);
+                      addPhotoFiles(event.target.files);
                       event.target.value = "";
                     }}
                   />
 
                   <ul className="mt-3 grid gap-1.5 text-[12px] leading-relaxed text-ink-muted sm:grid-cols-2">
-                    <li>· 얼굴이 정면을 향하고 크게 나온 사진이 좋아요.</li>
+                    <li>· 정면 · 웃는 얼굴 · 다른 각도로 2~3장을 올리면 실물과 훨씬 더 닮아요.</li>
                     <li>· 여러 명이 나온 사진보다 아이 혼자 나온 사진을 권해요.</li>
                     <li>· 원본 사진은 제작 완료 후 자동 삭제돼요.</li>
                     <li>· AI 학습에는 사용하지 않아요.</li>
                   </ul>
 
-                  <label className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-2xl bg-stone/60 px-4 py-3 text-[13px] leading-relaxed text-ink-soft">
-                    <input
-                      type="checkbox"
-                      checked={photoConsent}
-                      onChange={(event) => setPhotoConsent(event.target.checked)}
-                      className="mt-0.5 h-4 w-4 accent-[#E05A47]"
-                    />
-                    <span>
-                      아이 사진은 주인공 캐릭터 제작 목적으로만 사용하며, 제작 완료 후 원본이 자동 삭제되는 것에 동의해요.
-                    </span>
-                  </label>
+                  {photoPreviews.length > 0 && (
+                    <label className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-2xl bg-stone/60 px-4 py-3 text-[13px] leading-relaxed text-ink-soft">
+                      <input
+                        type="checkbox"
+                        checked={photoConsent}
+                        onChange={(event) => setPhotoConsent(event.target.checked)}
+                        className="mt-0.5 h-4 w-4 accent-[#E05A47]"
+                      />
+                      <span>
+                        아이 사진은 주인공 캐릭터 제작 목적으로만 사용하며, 제작 완료 후 원본이 자동 삭제되는 것에 동의해요.
+                      </span>
+                    </label>
+                  )}
                 </div>
               </div>
             )}
@@ -1576,6 +1980,25 @@ export default function OrderForm() {
                   </p>
                   <dl className="mt-3 space-y-2 text-[13.5px]">
                     <div className="flex justify-between gap-3">
+                      <dt className="text-ink-soft">장르 · 프리셋</dt>
+                      <dd className="text-right font-semibold text-ink">
+                        {selectedGenre.emoji} {selectedGenre.label}
+                        {activePreset ? ` · ${activePreset.label}` : ""}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-ink-soft">영화 언어</dt>
+                      <dd className="font-semibold text-ink">{selectedLanguage.label}</dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-ink-soft">아이 사진</dt>
+                      <dd className="text-right font-semibold text-ink">
+                        {values.giftMode && photoFiles.length === 0
+                          ? "선물 제작권 · 사진은 나중에"
+                          : `${photoFiles.length}장`}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
                       <dt className="text-ink-soft">{selectedPackage?.name ?? "패키지"} </dt>
                       <dd className="font-semibold text-ink">{formatWon(selectedPackage?.price ?? 0)}</dd>
                     </div>
@@ -1739,6 +2162,25 @@ export default function OrderForm() {
                       </dd>
                     </div>
                     <div className="flex justify-between gap-3 sm:block">
+                      <dt className="text-ink-muted">장르 · 프리셋</dt>
+                      <dd className="font-semibold text-ink">
+                        {selectedGenre.emoji} {selectedGenre.label}
+                        {activePreset ? ` · ${activePreset.label}` : ""}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-3 sm:block">
+                      <dt className="text-ink-muted">영화 언어</dt>
+                      <dd className="font-semibold text-ink">{selectedLanguage.label}</dd>
+                    </div>
+                    <div className="flex justify-between gap-3 sm:block">
+                      <dt className="text-ink-muted">아이 사진</dt>
+                      <dd className="font-semibold text-ink">
+                        {values.giftMode && photoFiles.length === 0
+                          ? "선물 제작권 · 사진은 나중에 제출"
+                          : `${photoFiles.length}장`}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-3 sm:block">
                       <dt className="text-ink-muted">단짝 캐릭터</dt>
                       <dd className="font-semibold text-ink">
                         {selectedCompanion.label}
@@ -1763,6 +2205,11 @@ export default function OrderForm() {
                   {values.testMode && (
                     <p className="mt-3 rounded-xl bg-amber-soft/25 px-3 py-2 text-[12px] font-semibold text-ink-soft">
                       ✓ 지인 테스트 체험으로 신청돼요. 체험가·입금 안내는 카카오톡으로 발송돼요.
+                    </p>
+                  )}
+                  {values.giftMode && (
+                    <p className="mt-2 rounded-xl bg-coral/[0.08] px-3 py-2 text-[12px] font-semibold text-coral-dark">
+                      🎁 선물 제작권으로 신청돼요. 사진 없이 접수되고, 담당자가 카카오톡으로 선물 쿠폰을 보내 드려요.
                     </p>
                   )}
                 </div>

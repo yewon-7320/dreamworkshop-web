@@ -356,3 +356,255 @@ export type AcrylicType = (typeof ACRYLIC_TYPES)[number];
 
 export const AGE_OPTIONS = ["1세", "2세", "3세", "4세", "5세", "6세", "7세", "8세", "9세", "10세"];
 export const GENDER_OPTIONS = ["여자아이", "남자아이", "선택 안 함"];
+
+// ---------- 3대 장르 (감성 동화 · 히어로 액션 영화 · 재밌는 교육·훈육) ----------
+
+export type GenreId = "story" | "hero" | "edu";
+
+export interface GenreOption {
+  id: GenreId;
+  emoji: string;
+  label: string;
+  shortLabel: string;
+  tagline: string;
+  description: string;
+  highlights: string[];
+}
+
+export const GENRES: GenreOption[] = [
+  {
+    id: "story",
+    emoji: "✨",
+    label: "감성 동화",
+    shortLabel: "감성 동화",
+    tagline: "아이 꿈·애착인형과 떠나는 마법 이야기",
+    description:
+      "포근한 그림책처럼 흐르는 마법 이야기. 아이의 꿈과 애착인형이 그대로 주인공이 돼요. ☀️ 낮 놀이 모드와 🌙 밤 자장가 모드로 언제 봐도 좋아요.",
+    highlights: ["아이 꿈·애착인형 맞춤", "☀️ 낮 놀이 / 🌙 밤 자장가 모드", "수채화·파스텔 감성"],
+  },
+  {
+    id: "hero",
+    emoji: "🦸",
+    label: "히어로 액션 영화",
+    shortLabel: "히어로 액션",
+    tagline: "슈퍼맨·로보트·공룡 레인저가 되어 악당을 물리치는 극장판!",
+    description:
+      "남아·활동적인 아이들이 열광하는 극장판 액션. 우리 아이가 직접 변신해 악당을 물리치고 세상을 구해요.",
+    highlights: ["로봇 변신 합체", "슈퍼맨 하늘 구조대", "공룡 레인저 악당 물리치기"],
+  },
+  {
+    id: "edu",
+    emoji: "🦖",
+    label: "재밌는 교육·훈육",
+    shortLabel: "교육·훈육",
+    tagline: "육아 공감 훈육·생활습관 스토리!",
+    description:
+      "화해·양치·수면독립·양보처럼 매일의 육아 고민을 웃음 나는 이야기로 풀어 줘요. 엄마가 공감하는 훈육 스토리예요.",
+    highlights: ["엄마가 용이 됐어요", "치카치카 세균 대작전", "혼자 자는 밤의 용기", "동생과 나누는 마음"],
+  },
+];
+
+export function getGenre(id: string): GenreOption | undefined {
+  return GENRES.find((genre) => genre.id === id);
+}
+
+export interface GenrePreset {
+  id: string;
+  genre: GenreId;
+  emoji: string;
+  label: string;
+  /** 짧은 설명 (예: '화해·감정조절', '양치') */
+  subtitle?: string;
+}
+
+export const STORY_PRESETS: GenrePreset[] = [
+  {
+    id: "attachment-magic",
+    genre: "story",
+    emoji: "🧸",
+    label: "애착인형과 마법 여행",
+    subtitle: "아이 꿈·애착인형과 떠나는 마법 이야기",
+  },
+  {
+    id: "starlight-dream",
+    genre: "story",
+    emoji: "🌙",
+    label: "별빛 꿈나라 모험",
+    subtitle: "잠자리에서 떠나는 별빛 모험",
+  },
+  {
+    id: "forest-friends",
+    genre: "story",
+    emoji: "🌳",
+    label: "숲속 친구들과의 약속",
+    subtitle: "다정한 마음이 자라는 숲속 이야기",
+  },
+];
+
+export const HERO_PRESETS: GenrePreset[] = [
+  {
+    id: "robot-combine",
+    genre: "hero",
+    emoji: "🤖",
+    label: "로봇 변신 합체",
+    subtitle: "친구 로봇과 합체해 거대 악당을 물리쳐요",
+  },
+  {
+    id: "superman-rescue",
+    genre: "hero",
+    emoji: "🦸",
+    label: "슈퍼맨 하늘 구조대",
+    subtitle: "하늘을 나는 슈퍼맨이 되어 아기 새를 구해요",
+  },
+  {
+    id: "dino-ranger",
+    genre: "hero",
+    emoji: "🦖",
+    label: "공룡 레인저 악당 물리치기",
+    subtitle: "공룡 레인저로 변신해 악당을 물리쳐요",
+  },
+];
+
+export const EDU_PRESETS: GenrePreset[] = [
+  {
+    id: "mom-dragon",
+    genre: "edu",
+    emoji: "🐉",
+    label: "엄마가 용이 됐어요",
+    subtitle: "화해·감정조절",
+  },
+  {
+    id: "tooth-germ",
+    genre: "edu",
+    emoji: "🪥",
+    label: "치카치카 세균 대작전",
+    subtitle: "양치",
+  },
+  {
+    id: "brave-night",
+    genre: "edu",
+    emoji: "🌙",
+    label: "혼자 자는 밤의 용기",
+    subtitle: "수면독립",
+  },
+  {
+    id: "share-sibling",
+    genre: "edu",
+    emoji: "🤝",
+    label: "동생과 나누는 마음",
+    subtitle: "양보·우애",
+  },
+];
+
+export const GENRE_PRESETS: Record<GenreId, GenrePreset[]> = {
+  story: STORY_PRESETS,
+  hero: HERO_PRESETS,
+  edu: EDU_PRESETS,
+};
+
+export function getGenrePresets(genreId: string): GenrePreset[] {
+  return GENRE_PRESETS[genreId as GenreId] ?? STORY_PRESETS;
+}
+
+export function findGenrePreset(
+  genreId: string,
+  idOrLabel: string
+): GenrePreset | undefined {
+  const list = getGenrePresets(genreId);
+  const target = (idOrLabel ?? "").trim();
+  if (!target) return undefined;
+  return list.find((preset) => preset.id === target || preset.label === target);
+}
+
+/** 장르별 프리셋 중 기본(첫 번째) 프리셋 id */
+export function defaultPresetId(genreId: string): string {
+  return getGenrePresets(genreId)[0]?.id ?? "";
+}
+
+// ---------- 낮 놀이 / 밤 자장가 모드 (감성 동화) ----------
+
+export interface StoryModeOption {
+  id: string;
+  emoji: string;
+  label: string;
+  description: string;
+}
+
+export const STORY_MODES: StoryModeOption[] = [
+  {
+    id: "day",
+    emoji: "☀️",
+    label: "낮 놀이 모드",
+    description: "밝고 신나는 목소리와 화사한 색감으로 낮에 함께 놀며 봐요.",
+  },
+  {
+    id: "lullaby",
+    emoji: "🌙",
+    label: "밤 자장가 모드",
+    description: "잔잔한 내레이션과 따뜻한 조명으로 잠자리에서 틀어 줘요.",
+  },
+];
+
+export function getStoryMode(id: string): StoryModeOption {
+  return STORY_MODES.find((mode) => mode.id === id) ?? STORY_MODES[0];
+}
+
+// ---------- 영화 언어 (한국어 / 영어 동화 / 한·영 더블) ----------
+
+export type LanguageId = "ko" | "en" | "both";
+
+export interface LanguageOption {
+  id: LanguageId;
+  label: string;
+  shortLabel: string;
+  description: string;
+}
+
+export const LANGUAGES: LanguageOption[] = [
+  {
+    id: "ko",
+    label: "한국어 동화",
+    shortLabel: "한국어",
+    description: "다정한 한국어 내레이션과 한글 자막",
+  },
+  {
+    id: "en",
+    label: "영어 동화",
+    shortLabel: "영어",
+    description: "아이 첫 영어 노출 — 영어 내레이션과 영어 자막",
+  },
+  {
+    id: "both",
+    label: "한·영 더블",
+    shortLabel: "한·영 더블",
+    description: "한국어 + 영어 두 가지 버전을 함께 받아요",
+  },
+];
+
+export function getLanguage(id: string): LanguageOption {
+  return LANGUAGES.find((lang) => lang.id === id) ?? LANGUAGES[0];
+}
+
+// ---------- 만개동화 벤치마크: 사진 없이 먼저 선물하는 제작권 ----------
+
+export const GIFT_VOUCHER_BADGE = "선물 제작권";
+export const GIFT_VOUCHER_TITLE = "사진 없이 먼저 선물하는 제작권";
+export const GIFT_VOUCHER_SUMMARY =
+  "사진이 아직 없어도 먼저 주문하고 선물 쿠폰을 받아요. 받는 분이 나중에 아이 사진을 보내면 그때 제작을 시작해요.";
+export const GIFT_VOUCHER_STEPS = [
+  {
+    number: "01",
+    title: "장르·패키지 먼저 고르기",
+    description: "선물할 아이에게 어울리는 3대 장르와 패키지를 먼저 골라요.",
+  },
+  {
+    number: "02",
+    title: "사진 없이 선물 쿠폰 받기",
+    description: "사진 없이 주문을 접수하면 담당자가 카카오톡으로 선물 쿠폰과 입금 안내를 보내 드려요.",
+  },
+  {
+    number: "03",
+    title: "사진 도착 후 제작 시작",
+    description: "받는 분이 아이 사진과 설문을 보내 주면 캐릭터 시트부터 차근차근 제작해요.",
+  },
+] as const;

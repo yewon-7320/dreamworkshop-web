@@ -5,9 +5,9 @@ import { useState } from "react";
 
 const NAV_ITEMS = [
   { href: "/preview", label: "무료 캐릭터 체험" },
+  { href: "/#genres", label: "3대 장르" },
   { href: "/#sample", label: "샘플 영화" },
-  { href: "/#transformation", label: "주인공 변신" },
-  { href: "/#scenes", label: "화풍·장면" },
+  { href: "/#all-in-one", label: "경쟁사 강점" },
   { href: "/#goods", label: "동화 굿즈" },
   { href: "/#pricing", label: "패키지" },
   { href: "/#faq", label: "자주 묻는 질문" },
@@ -23,8 +23,8 @@ export default function Header() {
         <div className="container-page flex h-7 items-center justify-center gap-1.5 text-[10.5px] font-medium tracking-tight sm:gap-2 sm:text-[11.5px]">
           <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-amber-soft" />
           <span className="truncate">
-            <span className="sm:hidden">0원 무료 체험 · 미니 동화 9,900원~</span>
-            <span className="hidden sm:inline">0원 무료 캐릭터 체험 오픈 · 미니 동화 9,900원~</span>
+            <span className="sm:hidden">3대 장르 · 0원 무료 체험 · 9,900원~</span>
+            <span className="hidden sm:inline">0원 무료 체험 · 3대 장르(동화·히어로 액션·교육·훈육) · 미니 동화 9,900원~</span>
           </span>
           <span className="text-white/40">·</span>
           <Link href="/preview" className="shrink-0 underline underline-offset-4 hover:text-amber-soft">
