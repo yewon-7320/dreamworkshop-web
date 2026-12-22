@@ -26,6 +26,15 @@ function childPhotoCount(order: AdminOrder): number {
   return representative + extra;
 }
 
+/** 아이 실제 목소리 녹음이 업로드된 주문인지 판별합니다. */
+function hasChildVoice(order: AdminOrder): boolean {
+  return Boolean(
+    order.childVoiceUrl ??
+      order.survey?.childVoiceUrl ??
+      order.survey?.childVoicePath
+  );
+}
+
 const PIN_STORAGE_KEY = "dreamworkshop_admin_pin";
 
 type StatusFilterValue = "전체" | OrderStatus | "무료체험";
@@ -535,7 +544,9 @@ export default function AdminDashboard() {
                           </div>
                         </div>
 
-                        {(order.survey?.genreLabel || order.survey?.languageLabel) && (
+                        {(order.survey?.genreLabel ||
+                          order.survey?.languageLabel ||
+                          hasChildVoice(order)) && (
                           <div className="mt-2 flex flex-wrap gap-1">
                             {order.survey?.genreLabel && (
                               <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2 py-0.5 text-[10.5px] font-bold text-ivory">
@@ -553,6 +564,11 @@ export default function AdminDashboard() {
                             {childPhotoCount(order) > 0 && (
                               <span className="rounded-full bg-stone px-2 py-0.5 text-[10.5px] font-bold text-ink-muted">
                                 📷 사진 {childPhotoCount(order)}장
+                              </span>
+                            )}
+                            {hasChildVoice(order) && (
+                              <span className="rounded-full bg-[#EFE8F8] px-2 py-0.5 text-[10.5px] font-bold text-[#5B3E8C]">
+                                🎤 목소리 포함
                               </span>
                             )}
                           </div>
@@ -645,6 +661,11 @@ export default function AdminDashboard() {
                         🎁 {GIFT_VOUCHER_BADGE}
                       </span>
                     )}
+                    {hasChildVoice(selected) && (
+                      <span className="rounded-full bg-[#EFE8F8] px-2.5 py-1 text-[11px] font-bold text-[#5B3E8C]">
+                        🎤 목소리 포함
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -735,6 +756,57 @@ export default function AdminDashboard() {
                     );
                   })()}
                 </div>
+
+                {/* 아이 실제 목소리 녹음 (선택) */}
+                {(() => {
+                  const voiceUrl =
+                    selected.childVoiceUrl ?? selected.survey?.childVoiceUrl ?? null;
+                  const voicePath = selected.survey?.childVoicePath ?? null;
+                  if (!voiceUrl && !voicePath) return null;
+                  const voiceFilename = (
+                    voicePath ? voicePath.split("/").pop() || "child-voice" : "child-voice"
+                  ).replace(/^local:/, "");
+                  return (
+                    <div className="mt-5 rounded-2xl border border-coral/20 bg-coral/[0.04] p-4">
+                      <SectionTitle>🎤 아이 실제 목소리 녹음</SectionTitle>
+                      {voiceUrl ? (
+                        <>
+                          <audio
+                            controls
+                            src={voiceUrl}
+                            aria-label={`${selected.child.name} 아이 실제 목소리 녹음`}
+                            data-testid="admin-child-voice"
+                            className="w-full"
+                          />
+                          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                            <p className="text-[12px] text-ink-muted">
+                              녹음 파일: <span className="font-mono">{voiceFilename}</span>
+                              {" · "}
+                              {voiceUrl.startsWith("data:")
+                                ? "로컬 모드 (새 창에서 길게 눌러 저장하세요)"
+                                : "서명 URL은 1시간 동안 유효해요"}
+                            </p>
+                            <a
+                              href={voiceUrl}
+                              download={`${selected.orderNo}-${voiceFilename}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="btn-ghost !px-4 !py-2 !text-[12.5px]"
+                            >
+                              🎤 목소리 녹음 다운로드
+                            </a>
+                          </div>
+                        </>
+                      ) : (
+                        <p className="rounded-xl bg-white/70 px-3 py-2 text-[12.5px] text-ink-muted">
+                          {selected.childVoiceError
+                            ? `목소리 녹음을 불러오지 못했어요: ${selected.childVoiceError}`
+                            : "목소리 녹음 파일이 저장돼 있지만 재생 URL을 만들지 못했어요."}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 {/* production status */}
                 <div className="mt-6 rounded-2xl bg-stone/60 p-4">

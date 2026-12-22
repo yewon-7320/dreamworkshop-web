@@ -32,6 +32,24 @@ export interface ChildPhotoUpload {
   ext: string;
 }
 
+/** 아이 실제 목소리 녹음 파일 (선택, 10~30초) */
+export interface ChildVoiceUpload {
+  buffer: Buffer;
+  contentType: string;
+  ext: string;
+}
+
+/** createOrder 결과: 주문 기록 + 목소리 파일 저장 실패 시 안내 */
+export interface CreateOrderResult {
+  record: OrderRecord;
+  childVoiceWarning: string | null;
+}
+
+/** 기존 주문에 없던 아이 목소리 경로를 안전하게 정리합니다. */
+function normalizeChildVoicePath(raw: unknown): string | null {
+  return typeof raw === "string" && raw.length > 0 ? raw : null;
+}
+
 /** 기존 주문에 없던 아이 추가 사진 경로 배열을 안전하게 정리합니다. */
 function normalizeChildPhotoPaths(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
@@ -117,6 +135,7 @@ function emptySurvey(): SurveyInfo {
     languageLabel: "한국어 동화",
     giftMode: false,
     childPhotoPaths: [],
+    childVoicePath: null,
   };
 }
 
@@ -159,6 +178,7 @@ function rowToRecord(row: OrderRow): OrderRecord {
           // 기존 주문에는 없던 조연 필드·조연 사진 필드·아이 추가 사진 필드도 안전하게 기본값으로 채웁니다.
           supportCast: normalizeSupportCast(row.survey.supportCast),
           childPhotoPaths: normalizeChildPhotoPaths(row.survey.childPhotoPaths),
+          childVoicePath: normalizeChildVoicePath(row.survey.childVoicePath),
         }
       : emptySurvey(),
     pkg: row.pkg ? { ...emptyPkg(), ...row.pkg } : emptyPkg(),
@@ -227,8 +247,10 @@ export async function createOrder(
   photoType: string,
   photoExt: string,
   castPhotos: CastPhotoUpload[] = [],
-  childPhotos: ChildPhotoUpload[] = []
-): Promise<OrderRecord> {
+  childPhotos: ChildPhotoUpload[] = [],
+  /** 아이 실제 목소리 녹음 (선택) */
+  childVoice: ChildVoiceUpload | null = null
+): Promise<CreateOrderResult> {
   const id = randomUUID();
   const orderNo = generateOrderNo();
   const createdAt = new Date().toISOString();
@@ -243,7 +265,9 @@ export async function createOrder(
       photoPath: null,
     })),
     childPhotoPaths: [],
+    childVoicePath: null,
   };
+  let childVoiceWarning: string | null = null;
   const validCastPhotos = castPhotos.filter(
     (photo) => photo.index >= 0 && photo.index < survey.supportCast.length
   );
@@ -310,6 +334,30 @@ export async function createOrder(
       survey.childPhotoPaths = [...(survey.childPhotoPaths ?? []), childPath];
     }
 
+    // 아이 실제 목소리 녹음(선택): {주문번호}/child-voice.{ext} 로 업로드.
+    // 버킷 allowed_mime_types 에 audio/* 가 아직 없더라도 주문 접수 자체는
+    // 막지 않도록, 실패하면 경고만 남기고 목소리 없이 주문을 저장합니다.
+    if (childVoice) {
+      const voicePath = `${orderNo}/child-voice.${childVoice.ext}`;
+      const { error: voiceUploadError } = await supabase.storage
+        .from(PHOTO_BUCKET)
+        .upload(voicePath, childVoice.buffer, {
+          contentType: childVoice.contentType,
+          upsert: false,
+          cacheControl: "3600",
+        });
+      if (voiceUploadError) {
+        console.warn(
+          "[createOrder] 아이 목소리 업로드 실패 — 주문은 목소리 없이 계속 저장합니다:",
+          voiceUploadError.message
+        );
+        childVoiceWarning =
+          "아이 목소리 파일은 보관함 설정으로 저장하지 못했어요. 주문은 정상 접수됐고, 사진·설문은 그대로 보관돼요. 담당자가 카카오톡으로 안내드려요.";
+      } else {
+        survey.childVoicePath = voicePath;
+      }
+    }
+
     const row = {
       id,
       order_no: orderNo,
@@ -331,7 +379,7 @@ export async function createOrder(
     if (error) {
       throw new Error(`주문 저장에 실패했어요: ${error.message}`);
     }
-    return rowToRecord(data as OrderRow);
+    return { record: rowToRecord(data as OrderRow), childVoiceWarning };
   }
 
   // 로컬(임시) 저장소 fallback
@@ -367,6 +415,25 @@ export async function createOrder(
     ];
   }
 
+  // 아이 실제 목소리 녹음(선택): 로컬 저장소에는 {id}-child-voice.{ext} 로 저장합니다.
+  if (childVoice) {
+    try {
+      const voiceFilename = `${id}-child-voice.${childVoice.ext}`;
+      await fs.writeFile(
+        path.join(paths.photosDir, voiceFilename),
+        childVoice.buffer
+      );
+      survey.childVoicePath = `local:${voiceFilename}`;
+    } catch (voiceWriteError) {
+      console.warn(
+        "[createOrder] 아이 목소리 로컬 저장 실패 — 목소리 없이 주문을 저장합니다:",
+        voiceWriteError
+      );
+      childVoiceWarning =
+        "아이 목소리 파일을 저장하지 못했어요. 주문은 정상 접수됐어요.";
+    }
+  }
+
   const record: OrderRecord = {
     id,
     orderNo,
@@ -383,7 +450,7 @@ export async function createOrder(
   const orders = await readLocalOrders();
   orders.unshift(record);
   await writeLocalOrders(orders);
-  return record;
+  return { record, childVoiceWarning };
 }
 
 function mimeFromFilename(filename: string): string {
@@ -393,6 +460,19 @@ function mimeFromFilename(filename: string): string {
   if (lower.endsWith(".heic")) return "image/heic";
   if (lower.endsWith(".heif")) return "image/heif";
   return "image/jpeg";
+}
+
+/** 로컬 저장소의 목소리 녹음 파일 확장자 → MIME 타입 */
+function audioMimeFromFilename(filename: string): string {
+  const lower = filename.toLowerCase();
+  if (lower.endsWith(".m4a")) return "audio/mp4";
+  if (lower.endsWith(".mp3")) return "audio/mpeg";
+  if (lower.endsWith(".wav")) return "audio/wav";
+  if (lower.endsWith(".aac")) return "audio/aac";
+  if (lower.endsWith(".ogg") || lower.endsWith(".oga")) return "audio/ogg";
+  if (lower.endsWith(".webm")) return "audio/webm";
+  if (lower.endsWith(".flac")) return "audio/flac";
+  return "audio/mpeg";
 }
 
 export async function listAdminOrders(): Promise<{
@@ -476,11 +556,40 @@ export async function listAdminOrders(): Promise<{
       }
     }
 
+    // 아이 실제 목소리 녹음(선택) 경로도 모아 서명 URL 을 발급합니다.
+    const voicePaths = new Set<string>();
+    for (const record of records) {
+      const voicePath = normalizeChildVoicePath(record.survey.childVoicePath);
+      if (voicePath) voicePaths.add(voicePath);
+    }
+    const voiceUrlMap = new Map<string, string>();
+    if (voicePaths.size > 0) {
+      const pathList = [...voicePaths];
+      const { data: signedList, error: bulkSignError } = await supabase.storage
+        .from(PHOTO_BUCKET)
+        .createSignedUrls(pathList, 60 * 60);
+      if (!bulkSignError && Array.isArray(signedList)) {
+        for (const signed of signedList) {
+          if (signed.path && signed.signedUrl && !signed.error) {
+            voiceUrlMap.set(signed.path, signed.signedUrl);
+          }
+        }
+      } else {
+        for (const voicePath of pathList) {
+          const { data: signed, error: signError } = await supabase.storage
+            .from(PHOTO_BUCKET)
+            .createSignedUrl(voicePath, 60 * 60);
+          if (!signError && signed?.signedUrl) {
+            voiceUrlMap.set(voicePath, signed.signedUrl);
+          }
+        }
+      }
+    }
+
     const orders: AdminOrder[] = [];
     for (const record of records) {
       let photoUrl: string | null = null;
       let photoError: string | null = null;
-
       if (record.photoPath) {
         const { data: signed, error: signError } = await supabase.storage
           .from(PHOTO_BUCKET)
@@ -504,12 +613,30 @@ export async function listAdminOrders(): Promise<{
         if (url) childPhotoUrls.push(url);
         else childPhotoErrors.push(path);
       }
+      // 아이 실제 목소리 녹음(선택) 서명 URL
+      const childVoicePath = normalizeChildVoicePath(record.survey.childVoicePath);
+      let childVoiceUrl: string | null = null;
+      let childVoiceError: string | null = null;
+      if (childVoicePath) {
+        childVoiceUrl = voiceUrlMap.get(childVoicePath) ?? null;
+        if (!childVoiceUrl) {
+          childVoiceError = "목소리 녹음 서명 URL 발급 실패";
+        }
+      }
       orders.push({
         ...record,
-        survey: { ...record.survey, supportCast, childPhotoUrls },
+        survey: {
+          ...record.survey,
+          supportCast,
+          childPhotoUrls,
+          childVoicePath,
+          childVoiceUrl,
+        },
         photoUrl,
         photoError,
         childPhotoUrls,
+        childVoiceUrl,
+        ...(childVoiceError ? { childVoiceError } : {}),
         ...(childPhotoErrors.length > 0 ? { childPhotoErrors } : {}),
       });
     }
@@ -581,6 +708,26 @@ export async function listAdminOrders(): Promise<{
       }
     }
 
+    // 아이 실제 목소리 녹음(선택)도 data URL 로 변환합니다.
+    let childVoiceUrl: string | null = null;
+    let childVoiceError: string | null = null;
+    const childVoicePath = normalizeChildVoicePath(record.survey?.childVoicePath);
+    if (childVoicePath) {
+      if (!childVoicePath.startsWith("local:")) {
+        childVoiceError = "저장된 목소리 파일을 찾을 수 없어요.";
+      } else {
+        const voiceFilename = childVoicePath.slice("local:".length);
+        try {
+          const buffer = await fs.readFile(path.join(paths.photosDir, voiceFilename));
+          childVoiceUrl = `data:${audioMimeFromFilename(
+            voiceFilename
+          )};base64,${buffer.toString("base64")}`;
+        } catch {
+          childVoiceError = "저장된 목소리 파일을 찾을 수 없어요.";
+        }
+      }
+    }
+
     orders.push({
       ...record,
       survey: {
@@ -589,10 +736,14 @@ export async function listAdminOrders(): Promise<{
         supportCast,
         childPhotoPaths,
         childPhotoUrls,
+        childVoicePath: normalizeChildVoicePath(record.survey?.childVoicePath),
+        childVoiceUrl,
       },
       photoUrl,
       photoError,
       childPhotoUrls,
+      childVoiceUrl,
+      ...(childVoiceError ? { childVoiceError } : {}),
       ...(childPhotoErrors.length > 0 ? { childPhotoErrors } : {}),
     });
   }

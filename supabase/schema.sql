@@ -25,20 +25,31 @@ create index if not exists orders_status_idx on public.orders (status);
 --    브라우저(anon 키)에는 어떤 정책도 열어 두지 않습니다.
 alter table public.orders enable row level security;
 
--- 3) 아이 사진 저장용 비공개 버킷 (order-photos)
+-- 3) 아이 사진·아이 목소리 녹음 저장용 비공개 버킷 (order-photos)
+--    사진(image/*) + 아이 실제 목소리 녹음(child-voice.*, audio/*)을 함께 보관합니다.
+--    ⚠️ 기존 프로젝트에 이미 버킷이 있어도, 아래 문장을 다시 RUN 하면
+--       on conflict do update 로 allowed_mime_types 에 audio/* 가 추가됩니다.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
   'order-photos',
   'order-photos',
   false,
   15728640,
-  array['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif']
+  array[
+    'image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif',
+    'audio/mp4', 'audio/x-m4a', 'audio/mpeg', 'audio/wav', 'audio/x-wav',
+    'audio/aac', 'audio/ogg', 'audio/webm', 'audio/flac'
+  ]
 )
 on conflict (id) do update
 set public = false,
     file_size_limit = 15728640,
-    allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
+    allowed_mime_types = array[
+      'image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif',
+      'audio/mp4', 'audio/x-m4a', 'audio/mpeg', 'audio/wav', 'audio/x-wav',
+      'audio/aac', 'audio/ogg', 'audio/webm', 'audio/flac'
+    ];
 
 -- order-photos 는 비공개 버킷이며, 관리자 페이지에서 서버가 발급한
--- 1시간짜리 서명 URL(createSignedUrl)로만 사진을 열람합니다.
+-- 1시간짜리 서명 URL(createSignedUrl)로만 사진·목소리 녹음을 열람합니다.
 -- 서비스 롤 키는 storage.objects 도 우회하므로 별도 정책이 필요 없습니다.

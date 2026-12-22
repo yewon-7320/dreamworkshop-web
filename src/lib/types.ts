@@ -49,6 +49,10 @@ export interface SurveyInfo {
   childPhotoPaths?: string[];
   /** 관리자 조회 응답에서 서버가 생성해 주는 추가 사진 서명 URL(저장하지 않음) */
   childPhotoUrls?: string[];
+  /** 아이 실제 목소리 녹음 파일 경로(선택, 비공개 버킷 내부 경로 또는 local:파일명) */
+  childVoicePath?: string | null;
+  /** 관리자 조회 응답에서 서버가 생성해 주는 목소리 녹음 서명 URL(저장하지 않음) */
+  childVoiceUrl?: string | null;
 }
 
 export interface PackageChoice {
@@ -91,6 +95,9 @@ export interface AdminOrder extends OrderRecord {
   /** 추가 아이 사진(2~4번째) 서명 URL 배열 */
   childPhotoUrls: string[];
   childPhotoErrors?: string[];
+  /** 아이 실제 목소리 녹음 서명 URL(선택 업로드 시) */
+  childVoiceUrl?: string | null;
+  childVoiceError?: string | null;
 }
 
 export interface OrdersListResponse {

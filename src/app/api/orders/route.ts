@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { FREE_PREVIEW_PACKAGE_ID, isOrderStatus } from "@/lib/catalog";
 import { createOrder, hasFreePreviewByPhone, listAdminOrders, updateOrder } from "@/lib/store";
-import type { CastPhotoUpload, ChildPhotoUpload } from "@/lib/store";
+import type { CastPhotoUpload, ChildPhotoUpload, ChildVoiceUpload } from "@/lib/store";
 import type { OrderStatus } from "@/lib/catalog";
 import { validateOrderPayload } from "@/lib/validate";
 
@@ -16,6 +16,53 @@ const ALLOWED_PHOTO_TYPES = [
   "image/heic",
   "image/heif",
 ];
+
+// 아이 실제 목소리 녹음(선택): 최대 15MB, M4A·MP3·WAV·AAC·OGG 등
+const MAX_VOICE_BYTES = 15 * 1024 * 1024;
+const VOICE_MIME_BY_EXT: Record<string, string> = {
+  m4a: "audio/mp4",
+  mp3: "audio/mpeg",
+  wav: "audio/wav",
+  aac: "audio/aac",
+  ogg: "audio/ogg",
+  webm: "audio/webm",
+  flac: "audio/flac",
+};
+const VOICE_EXT_BY_TYPE: Record<string, string> = {
+  "audio/mp4": "m4a",
+  "audio/m4a": "m4a",
+  "audio/x-m4a": "m4a",
+  "audio/mp3": "mp3",
+  "audio/mpeg": "mp3",
+  "audio/wav": "wav",
+  "audio/x-wav": "wav",
+  "audio/wave": "wav",
+  "audio/aac": "aac",
+  "audio/aacp": "aac",
+  "audio/ogg": "ogg",
+  "audio/webm": "webm",
+  "audio/flac": "flac",
+  "audio/x-flac": "flac",
+};
+
+/** 업로드된 목소리 파일의 확장자를 판별합니다. (파일명 우선, 없으면 MIME 타입) */
+function resolveVoiceExt(file: File): string | null {
+  const lowerName = (file.name || "").toLowerCase();
+  const dot = lowerName.lastIndexOf(".");
+  if (dot >= 0) {
+    const raw = lowerName.slice(dot + 1);
+    if (raw === "oga" || raw === "ogg") return "ogg";
+    if (raw === "mp4") return "m4a";
+    if (raw in VOICE_MIME_BY_EXT) return raw;
+  }
+  const type = (file.type || "").toLowerCase().split(";")[0].trim();
+  if (type in VOICE_EXT_BY_TYPE) return VOICE_EXT_BY_TYPE[type];
+  if (type.startsWith("audio/")) {
+    // 브라우저가 알려 준 audio/* 타입이 위 목록에 없으면 확장자 없이 기본 mp3 로 처리합니다.
+    return "mp3";
+  }
+  return null;
+}
 
 function isAuthorized(request: Request): boolean {
   const provided = request.headers.get("x-admin-pin") ?? "";
@@ -190,6 +237,37 @@ export async function POST(request: Request) {
       });
     }
 
+    // 아이 실제 목소리 녹음(선택): childVoice (10~30초, 최대 15MB)
+    let childVoice: ChildVoiceUpload | null = null;
+    const voiceEntry = form.get("childVoice");
+    if (voiceEntry && typeof voiceEntry !== "string") {
+      const voiceFile = voiceEntry as File;
+      if (voiceFile.size > 0) {
+        if (voiceFile.size > MAX_VOICE_BYTES) {
+          return jsonError(
+            "아이 목소리 녹음 용량이 너무 커요. 15MB 이하 파일로 올려 주세요.",
+            400
+          );
+        }
+        const voiceExt = resolveVoiceExt(voiceFile);
+        if (!voiceExt) {
+          return jsonError(
+            "목소리 녹음은 M4A, MP3, WAV, AAC, OGG 파일만 올릴 수 있어요.",
+            400
+          );
+        }
+        const givenType = (voiceFile.type || "").toLowerCase().split(";")[0].trim();
+        const voiceType = givenType.startsWith("audio/")
+          ? givenType
+          : VOICE_MIME_BY_EXT[voiceExt] ?? "audio/mpeg";
+        childVoice = {
+          buffer: Buffer.from(await voiceFile.arrayBuffer()),
+          contentType: voiceType,
+          ext: voiceExt,
+        };
+      }
+    }
+
     // 무료 캐릭터 체험(free_preview)은 연락처당 1회만 접수합니다.
     if (validated.value.pkg.packageId === FREE_PREVIEW_PACKAGE_ID) {
       try {
@@ -206,13 +284,14 @@ export async function POST(request: Request) {
       }
     }
 
-    const record = await createOrder(
+    const { record, childVoiceWarning } = await createOrder(
       validated.value,
       photoBuffer,
       photoType,
       photoExt,
       castPhotos,
-      childPhotos
+      childPhotos,
+      childVoice
     );
 
     return NextResponse.json(
@@ -222,6 +301,7 @@ export async function POST(request: Request) {
         orderNo: record.orderNo,
         amount: record.pkg.amount,
         status: record.status,
+        ...(childVoiceWarning ? { voiceWarning: childVoiceWarning } : {}),
       },
       { status: 201 }
     );

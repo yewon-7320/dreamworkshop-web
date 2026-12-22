@@ -48,6 +48,17 @@ import { buildStoryPreview } from "@/lib/story-preview";
 
 const MAX_CHILD_PHOTOS = 4;
 
+/** 아이 실제 목소리 녹음(선택) 규칙 */
+const MAX_VOICE_BYTES = 15 * 1024 * 1024;
+const VOICE_ACCEPT = "audio/*,.m4a,.mp3,.wav,.aac,.ogg";
+const VOICE_EXTENSIONS = ["m4a", "mp3", "wav", "aac", "ogg", "oga", "webm", "flac", "mp4"];
+
+function isVoiceFile(file: File): boolean {
+  if ((file.type || "").toLowerCase().startsWith("audio/")) return true;
+  const lowerName = (file.name || "").toLowerCase();
+  return VOICE_EXTENSIONS.some((ext) => lowerName.endsWith(`.${ext}`));
+}
+
 interface FormValues {
   childName: string;
   childAge: string;
@@ -139,6 +150,8 @@ interface OrderResult {
   languageLabel: string;
   giftMode: boolean;
   photoCount: number;
+  voiceIncluded: boolean;
+  voiceWarning?: string | null;
 }
 
 function Chip({
@@ -243,6 +256,12 @@ export default function OrderForm() {
   castPhotosRef.current = castPhotos;
   const photoPreviewsRef = useRef<string[]>([]);
   photoPreviewsRef.current = photoPreviews;
+  // 아이 실제 목소리 녹음(선택) — 파일 1개 + 브라우저 미리듣기용 object URL
+  const [voiceFile, setVoiceFile] = useState<File | null>(null);
+  const [voicePreview, setVoicePreview] = useState<string | null>(null);
+  const [voiceNotice, setVoiceNotice] = useState("");
+  const voicePreviewRef = useRef<string | null>(null);
+  voicePreviewRef.current = voicePreview;
 
   // URL 쿼리 (?package=...&test=1&genre=...&preset=...&gift=1&language=...) 반영
   useEffect(() => {
@@ -493,6 +512,33 @@ export default function OrderForm() {
     setPhotoFiles((prev) => prev.filter((_, i) => i !== index));
   }
 
+  function handleVoiceFile(file: File | null | undefined) {
+    if (!file) return;
+    if (!isVoiceFile(file)) {
+      setVoiceNotice(
+        "목소리 녹음은 M4A, MP3, WAV, AAC, OGG 오디오 파일만 올릴 수 있어요."
+      );
+      return;
+    }
+    if (file.size > MAX_VOICE_BYTES) {
+      setVoiceNotice(
+        "목소리 녹음 용량이 너무 커요. 15MB 이하 파일을 올려 주세요."
+      );
+      return;
+    }
+    if (voicePreviewRef.current) URL.revokeObjectURL(voicePreviewRef.current);
+    setVoiceFile(file);
+    setVoicePreview(URL.createObjectURL(file));
+    setVoiceNotice("");
+  }
+
+  function removeVoiceFile() {
+    if (voicePreviewRef.current) URL.revokeObjectURL(voicePreviewRef.current);
+    setVoiceFile(null);
+    setVoicePreview(null);
+    setVoiceNotice("");
+  }
+
   function validateStep(target: number): string {
     if (target === 1) {
       if (!values.childName.trim()) return "아이 이름(애칭)을 입력해 주세요.";
@@ -655,6 +701,13 @@ export default function OrderForm() {
           entry.file.name || `cast-${entry.index}.jpg`
         );
       }
+      if (voiceFile) {
+        formData.append(
+          "childVoice",
+          voiceFile,
+          voiceFile.name || "child-voice.m4a"
+        );
+      }
       formData.append("payload", JSON.stringify(payload));
 
       const response = await fetch("/api/orders", {
@@ -668,6 +721,7 @@ export default function OrderForm() {
         orderNo?: string;
         amount?: number;
         id?: string;
+        voiceWarning?: string;
       } = {};
       try {
         data = (await response.json()) as typeof data;
@@ -693,6 +747,8 @@ export default function OrderForm() {
         languageLabel: selectedLanguage.label,
         giftMode: values.giftMode,
         photoCount: compressedList.length,
+        voiceIncluded: Boolean(voiceFile),
+        voiceWarning: data.voiceWarning ?? null,
       });
       if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (error) {
@@ -723,6 +779,10 @@ export default function OrderForm() {
       if (draft) URL.revokeObjectURL(draft.preview);
     }
     setCastPhotos([]);
+    if (voicePreviewRef.current) URL.revokeObjectURL(voicePreviewRef.current);
+    setVoiceFile(null);
+    setVoicePreview(null);
+    setVoiceNotice("");
   }
 
   // ======================= 완료 화면 =======================
@@ -797,6 +857,19 @@ export default function OrderForm() {
                       : `${result.photoCount}장`}
                   </dd>
                 </div>
+                <div className="flex items-center justify-between gap-4 py-3">
+                  <dt className="text-ink-muted">아이 목소리</dt>
+                  <dd className="font-semibold text-ink">
+                    {result.voiceIncluded ? "🎤 실제 목소리 녹음 포함" : "미포함 (선택)"}
+                  </dd>
+                </div>
+                {result.voiceWarning && (
+                  <div className="py-3">
+                    <p className="rounded-xl bg-amber-soft/20 px-3 py-2 text-[12.5px] leading-relaxed text-ink-soft">
+                      {result.voiceWarning}
+                    </p>
+                  </div>
+                )}
                 <div className="flex items-center justify-between gap-4 py-3">
                   <dt className="text-ink-muted">결제 예정 금액</dt>
                   <dd className="text-[19px] font-extrabold tracking-tight text-ink">{formatWon(result.amount)}</dd>
@@ -1388,6 +1461,95 @@ export default function OrderForm() {
                       </span>
                     </label>
                   )}
+
+                  {/* 아이 실제 목소리 녹음 (선택) */}
+                  <div className="mt-6 rounded-2xl border border-coral/20 bg-white/80 p-4 sm:p-5">
+                    <p className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-coral-dark">
+                      선택 · 오디오
+                    </p>
+                    <h3 className="mt-1 text-[19px] font-black tracking-[-0.02em] text-ink">
+                      🎤 우리 아이 실제 목소리 넣기 (선택)
+                    </h3>
+                    <p className="mt-2 rounded-xl bg-coral/[0.05] px-3.5 py-3 text-[13.5px] leading-relaxed text-ink-soft">
+                      {"아이폰 음성메모(.m4a)나 짧은 녹음(10~30초)을 올리시면 결정적인 대사에 실제 우리 아이 목소리가 나와요! 추천 대사: '엄마 아빠 사랑해요! 내가 해냈어!'"}
+                    </p>
+
+                    {voicePreview && voiceFile ? (
+                      <div className="mt-3 rounded-2xl border border-coral/25 bg-coral/[0.05] p-3.5">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="truncate text-[13.5px] font-bold text-ink">
+                              🎤 {voiceFile.name}
+                            </p>
+                            <p className="mt-0.5 text-[12px] text-ink-muted">
+                              {formatBytes(voiceFile.size)} · 아래 미리듣기로 확인해 보세요
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={removeVoiceFile}
+                            className="inline-flex shrink-0 items-center rounded-full border border-coral/30 bg-white px-3 py-1 text-[12.5px] font-semibold text-coral-dark hover:bg-coral/5"
+                          >
+                            녹음 삭제
+                          </button>
+                        </div>
+                        <audio
+                          controls
+                          src={voicePreview}
+                          aria-label="우리 아이 목소리 녹음 미리듣기"
+                          data-testid="order-voice-preview"
+                          className="mt-2.5 w-full"
+                        />
+                      </div>
+                    ) : (
+                      <label
+                        htmlFor="childVoiceInput"
+                        className="mt-3 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-ink/15 bg-stone/40 px-5 py-6 text-center transition hover:border-coral/60 hover:bg-coral/[0.03]"
+                      >
+                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-coral shadow-soft">
+                          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <rect x="9" y="3" width="6" height="11" rx="3" />
+                            <path d="M5 11a7 7 0 0 0 14 0" />
+                            <path d="M12 18v3" />
+                            <path d="M9 21h6" />
+                          </svg>
+                        </span>
+                        <span className="mt-2.5 text-sm font-bold text-ink">
+                          아이 목소리 녹음을 눌러서 올리기
+                        </span>
+                        <span className="mt-1 text-[12.5px] text-ink-muted">
+                          M4A · MP3 · WAV · AAC · OGG · 15MB 이하 · 10~30초 권장
+                        </span>
+                      </label>
+                    )}
+
+                    <input
+                      id="childVoiceInput"
+                      type="file"
+                      accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg"
+                      className="sr-only"
+                      data-testid="order-voice-input"
+                      onChange={(event: ChangeEvent<HTMLInputElement>) => {
+                        handleVoiceFile(event.target.files?.[0]);
+                        event.target.value = "";
+                      }}
+                    />
+
+                    {voiceNotice && (
+                      <p
+                        role="alert"
+                        className="mt-2 rounded-xl bg-coral/[0.08] px-3 py-2 text-[12.5px] font-medium text-coral-dark"
+                      >
+                        {voiceNotice}
+                      </p>
+                    )}
+
+                    <p className="mt-2.5 text-[12px] leading-relaxed text-ink-muted">
+                      · 선택 항목이에요. 올리지 않아도 주문과 제작에는 아무 영향이 없어요.
+                      <br />
+                      · 조용한 곳에서 아이가 또박또박 말한 10~30초 녹음을 권해요.
+                    </p>
+                  </div>
                 </div>
               </div>
             )}

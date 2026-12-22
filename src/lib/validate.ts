@@ -259,6 +259,8 @@ export function validateOrderPayload(
     giftMode,
     // 추가 아이 사진(2~4번째) 경로는 서버가 업로드 결과로만 채웁니다. (클라이언트 값 무시)
     childPhotoPaths: [],
+    // 아이 목소리 녹음 경로도 서버가 업로드 결과로만 채웁니다. (클라이언트 값 무시)
+    childVoicePath: null,
   };
 
   const pkg: PackageChoice = {

@@ -13,7 +13,8 @@
 - **가독성·아기자기 생생 비주얼 (v6)** — 랜딩 `/`·무료체험 `/preview`·주문 `/order`의 타이포·컬러·썸네일을 한 단계 끌어올렸습니다. 3대 장르(감성 동화·히어로 액션·교육·훈육)와 원클릭 프리셋·경쟁사 비교 카드마다 **파스텔·비비드 포인트 컬러 테마 + 실제 샘플 썸네일 그림**을 배치하고(히어로·훈육·로봇 합체·양치 테마 16:9 샘플 4장 `public/samples/genre-*.jpg` 신규 생성, 감성 동화·클래식·잠자리 등은 기존 `samples/`·`assets/` 활용), 감정이 살아있는 카피(`우리 아이가 진짜 영화 주인공이 된다면?`, `악당 물리치는 우리 집 슈퍼 히어로!`, `엄마가 용이 된 날 — 훈육도 동화처럼`)를 적용했습니다. 장르 카드·프리셋 칩에는 호버/탭 바운스, 선택 시 선명한 컬러 링·체크 표시, 카드 하단 `이 장르로 0원 체험 →` / `바로 만들기 →` 칩이 붙습니다. 가격표에는 `인기 BEST`·`가성비 BEST`·`추천 · 인기`·`0원 체험` 하이라이트 태그와 컬러 그림자가 들어갔고, 히어로 첫 화면에 핵심 가치(`우리 아이 사진 → 3분 동화 영화`)·메인 CTA가 바로 보이도록 정리했으며 모바일 하단 플로팅 CTA 바도 코랄 그라데이션으로 산뜻하게 다듬었습니다. 공용 테마는 `src/lib/genre-theme.ts`에 있습니다.
 - **히어로·판타지 영화 여아 프리셋 3종 (v9)** — 2번째 장르를 `🦸 히어로 · 판타지 영화`(짧은 이름 `영화 주인공`, 태그 `남아·여아 극장판`)로 넓혀 남아용 3종(`로봇 변신 합체`·`슈퍼맨 하늘 구조대`·`공룡 레인저 악당 물리치기`)에 여아용 3종 **`👑 별빛 왕국의 공주` · `🏰 구름 위 마법나라` · `🧚 꽃요정 비밀 정원`**을 추가했습니다(히어로 프리셋 총 6종). 각 프리셋은 생생한 16:9 영화 썸네일(`public/samples/genre-fantasy-princess.jpg` · `genre-fantasy-magic.jpg` · `genre-fantasy-fairy.jpg`)과 받침 조사가 자동 반영되는 스토리 미리보기(`이/가·은/는·아/야`)를 가집니다. `validate.ts`의 프리셋 조회(`findGenrePreset`)도 6종 모두를 허용합니다.
 - **관리자** `/admin` — PIN 잠금 대시보드 (주문 목록·검색·상태 필터, 아이 사진 미리보기/다운로드, 조연 실제 얼굴 사진 썸네일, 설문 전체 답변 확인, 제작 상태 5단계 변경, 관리자 메모)
-- **API** `/api/orders` — `POST` 주문 접수(사진 업로드 + 주문 저장), `GET` 관리자 주문 목록, `PATCH` 제작 상태/메모 수정
+- **아이 실제 목소리 업로드·클로닝 슬롯 (v10)** — `/order` Step 1 아이 사진 아래 **🎤 우리 아이 실제 목소리 넣기 (선택)** 섹션에서 아이폰 음성메모(.m4a)·짧은 녹음(10~30초, 최대 15MB, `accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg"`)을 올리고 브라우저 `<audio controls>`로 바로 미리듣기·삭제할 수 있습니다. 업로드 파일은 비공개 버킷 `order-photos/{주문번호}/child-voice.{ext}`(로컬 모드는 `local:` 데이터 URL)에 저장되고 `survey.childVoicePath`에 기록되며, `GET /api/orders`가 `childVoiceUrl`(최상위 및 `survey.childVoiceUrl`) 서명 URL을 반환해 `/admin`에 **🎤 아이 실제 목소리 녹음** 플레이어·다운로드 링크·**🎤 목소리 포함** 배지가 표시됩니다. `ELEVENLABS_API_KEY`가 있으면 `src/lib/voice-clone.ts`(Instant Voice Cloning `/v1/voices/add` → `/v1/text-to-speech/{voice_id}`)로 대사를 합성할 수 있고, 키가 없으면 `isVoiceCloningConfigured()`가 `false`로 안전하게 분기돼 기존 주문·빌드·배포에 영향이 없습니다.
+- **API** `/api/orders` — `POST` 주문 접수(사진·아이 목소리 업로드 + 주문 저장), `GET` 관리자 주문 목록, `PATCH` 제작 상태/메모 수정
 
 ---
 
@@ -49,6 +50,8 @@ npm run dev                  # http://localhost:3000
 | `SUPABASE_SERVICE_ROLE_KEY` | 운영 필수 | Supabase **service_role** 시크릿 키. 서버에서만 사용하며 절대 `NEXT_PUBLIC_` 접두사를 붙이지 마세요. |
 | `ADMIN_PIN` | 권장 | `/admin` 관리자 PIN. 미설정 시 테스트 기본값 **`7320`**. 운영 전에 반드시 바꾸세요. |
 | `NEXT_PUBLIC_SITE_URL` | 선택 | 카카오톡/OG 링크 미리보기에 쓰는 배포 URL. 예: `https://dreamworkshop-web.vercel.app` |
+| `ELEVENLABS_API_KEY` | 선택 | 아이 목소리 클로닝(ElevenLabs Instant Voice Cloning) API 키. 비워 두면 목소리 녹음 업로드·관리자 재생까지만 동작하고 클로닝은 꺼진 채로 안전하게 동작합니다. |
+| `ELEVENLABS_MODEL_ID` | 선택 | 클로닝 대사 합성 모델. 기본값 `eleven_multilingual_v2`(한국어 지원). |
 
 `.env.example` 파일을 복사해 값만 채우면 됩니다.
 
@@ -64,7 +67,8 @@ npm run dev                  # http://localhost:3000
    - `Project URL` → Vercel의 `NEXT_PUBLIC_SUPABASE_URL`
    - `service_role` secret → Vercel의 `SUPABASE_SERVICE_ROLE_KEY`
    를 각각 복사해 넣습니다.
-4. 끝! 주문 접수 시 사진은 `order-photos/{주문번호}/{uuid}.jpg` 로, 조연 실제 얼굴 사진(선택)은 `order-photos/{주문번호}/cast-{idx}.jpg` 로 업로드되고, 관리자 화면에서는 1시간짜리 서명 URL로만 열람됩니다.
+4. 끝! 주문 접수 시 사진은 `order-photos/{주문번호}/{uuid}.jpg` 로, 조연 실제 얼굴 사진(선택)은 `order-photos/{주문번호}/cast-{idx}.jpg` 로, 아이 실제 목소리 녹음(선택)은 `order-photos/{주문번호}/child-voice.{ext}` 로 업로드되고, 관리자 화면에서는 1시간짜리 서명 URL로만 열람됩니다.
+   - ⚠️ 기존 프로젝트에서 아이 목소리 업로드가 `mime type ... is not supported`로 실패하면, `supabase/schema.sql`의 `order-photos` 버킷 문장을 SQL Editor에서 다시 RUN 해 `allowed_mime_types`에 `audio/*`를 추가하세요. (목소리 업로드가 실패해도 주문은 목소리 없이 정상 접수됩니다.)
 
 ### 저장되는 데이터 구조 (`orders` 행)
 
@@ -73,7 +77,7 @@ npm run dev                  # http://localhost:3000
 | `id` / `order_no` / `created_at` | UUID / 주문번호(`DG-YYYYMMDD-XXXX`) / 접수 시각 |
 | `status` | `주문접수` → `캐릭터시트` → `영상제작` → `굿즈발주` → `배송완료` |
 | `child` (jsonb) | 이름·나이·성별 |
-| `survey` (jsonb) | 성격, 좋아하는 소재, 단짝 캐릭터 유형·이름, **조연(`supportCast`: `[{ role, name, emoji, photoPath? }]`, 최대 3명 · `photoPath`는 선택 업로드한 조연 실제 얼굴 사진 경로)**, 응원 습관, 꿈, 부모 편지, 화풍, 내레이션 목소리, **3대 장르(`genre`, `genreLabel`, `storyPreset`/`heroPreset`/`eduPreset`, `storyMode`) · 언어(`language`, `languageLabel`) · 선물 제작권(`giftMode`) · 추가 아이 사진 경로(`childPhotoPaths`, 최대 3장)** |
+| `survey` (jsonb) | 성격, 좋아하는 소재, 단짝 캐릭터 유형·이름, **조연(`supportCast`: `[{ role, name, emoji, photoPath? }]`, 최대 3명 · `photoPath`는 선택 업로드한 조연 실제 얼굴 사진 경로)**, 응원 습관, 꿈, 부모 편지, 화풍, 내레이션 목소리, **3대 장르(`genre`, `genreLabel`, `storyPreset`/`heroPreset`/`eduPreset`, `storyMode`) · 언어(`language`, `languageLabel`) · 선물 제작권(`giftMode`) · 추가 아이 사진 경로(`childPhotoPaths`, 최대 3장) · 아이 실제 목소리 녹음 경로(`childVoicePath`, 선택)** |
 
 > `supportCast`는 기존 `survey` jsonb 안에 추가되는 선택 필드로, `supabase/schema.sql`의 테이블 구조 변경·재실행 없이 기존 주문과 하위 호환됩니다. (기존 주문은 빈 배열 `[]`로, 조연 사진이 없던 주문은 `photoPath: null`로 안전하게 표시)
 | `pkg` (jsonb) | 패키지 id·이름, 추가 굿즈, 아크릴 유형(블럭/포스터), 지인 테스트 여부·코드, **서버 재계산 금액** |
