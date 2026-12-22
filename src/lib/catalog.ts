@@ -585,7 +585,7 @@ export function getLanguage(id: string): LanguageOption {
   return LANGUAGES.find((lang) => lang.id === id) ?? LANGUAGES[0];
 }
 
-// ---------- 만개동화 벤치마크: 사진 없이 먼저 선물하는 제작권 ----------
+// ---------- 선물 제작권: 사진 없이 먼저 선물하는 제작권 ----------
 
 export const GIFT_VOUCHER_BADGE = "선물 제작권";
 export const GIFT_VOUCHER_TITLE = "사진 없이 먼저 선물하는 제작권";

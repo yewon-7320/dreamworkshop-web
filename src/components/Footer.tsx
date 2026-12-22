@@ -31,7 +31,7 @@ export default function Footer() {
               <ul className="mt-3 space-y-2 text-sm text-ink-soft">
                 <li><Link href="/preview" className="font-semibold text-coral-dark hover:text-coral">무료 캐릭터 체험 (0원)</Link></li>
                 <li><a href="/#genres" className="hover:text-ink">3대 장르</a></li>
-                <li><a href="/#all-in-one" className="hover:text-ink">경쟁사 장점 총집합</a></li>
+                <li><a href="/#all-in-one" className="hover:text-ink">꿈결공방 4가지 특별함</a></li>
                 <li><a href="/#gift-voucher" className="hover:text-ink">선물 제작권</a></li>
                 <li><a href="/#sample" className="hover:text-ink">샘플 영화</a></li>
                 <li><a href="/#goods" className="hover:text-ink">동화 굿즈</a></li>

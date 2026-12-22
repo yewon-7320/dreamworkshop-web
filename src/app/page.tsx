@@ -187,12 +187,12 @@ const TICKER_ITEMS = [
   "0원 무료 캐릭터 체험",
 ];
 
-// 경쟁사 장점 총집합 (라라비 · 만개동화 · 테일코코 + 퐁퐁이 독점)
+// 꿈결공방 4가지 특별함 (0원 체험 · 선물 · 수정 보장 · 올모션)
 const ALL_IN_ONE = [
   {
-    id: "lalabe",
+    id: "free-trial",
     emoji: "🎁",
-    source: "라라비 벤치마킹",
+    source: "🎁 0원 체험",
     title: "0원 무료 체험 · 조사 자동 스토리 미리보기",
     points: [
       "3대 장르 중 골라 스토리 미리보기 확인",
@@ -202,9 +202,9 @@ const ALL_IN_ONE = [
     ],
   },
   {
-    id: "blooming",
+    id: "gift-language",
     emoji: "🌏",
-    source: "만개동화 벤치마킹",
+    source: "🌍 한·영 더블 & 선물",
     title: "한/영 언어 선택 · 선물 제작권",
     points: [
       "한국어 동화 / 영어 동화 / 한·영 더블",
@@ -214,9 +214,9 @@ const ALL_IN_ONE = [
     ],
   },
   {
-    id: "talecoco",
+    id: "revision-guarantee",
     emoji: "🛡️",
-    source: "테일코코 벤치마킹",
+    source: "✨ 10회 수정 보장",
     title: "수정 보장 · 모드 · 조연 · 단체 제작",
     points: [
       "얼굴·표정 10회 수정 + 대사·자막 무제한 수정",
@@ -226,9 +226,9 @@ const ALL_IN_ONE = [
     ],
   },
   {
-    id: "pongpongi",
+    id: "full-motion",
     emoji: "🎬",
-    source: "퐁퐁이 독점 강점",
+    source: "🎬 100% 올모션 영화",
     title: "정지화면 0초 100% 올모션 · 가성비 라인업",
     points: [
       "정지화면 0초 · 100% 올모션 영화",
@@ -485,7 +485,7 @@ export default function HomePage() {
           <div className="container-page">
             <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
               <div className="max-w-2xl">
-                <span className="eyebrow">3 Genres · All-in-One</span>
+                <span className="eyebrow">3 Genres</span>
                 <h2 className="mt-3 text-[31px] font-extrabold leading-[1.16] tracking-[-0.04em] sm:text-[44px]">
                   동화 · 히어로 액션 · 교육·훈육,
                   <br />
@@ -503,22 +503,22 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ================= ALL-IN-ONE · 경쟁사 장점 총집합 ================= */}
+        {/* ================= WHY DREAM WORKSHOP · 4가지 특별함 ================= */}
         <section
           id="all-in-one"
           className="scroll-mt-24 border-b border-ink/[0.06] bg-[#fffdf9] py-14 sm:py-24"
         >
           <div className="container-page">
             <div className="mx-auto mb-9 max-w-2xl text-center">
-              <span className="eyebrow justify-center">All-in-One</span>
+              <span className="eyebrow justify-center">Why Dream Workshop</span>
               <h2 className="mt-3 text-[31px] font-extrabold leading-[1.16] tracking-[-0.04em] sm:text-[44px]">
-                경쟁사 장점은 다 모으고,
+                사진 한 장으로 누리는
                 <br />
-                <span className="text-coral">퐁퐁이만의 독점 강점</span>까지
+                <span className="text-coral">4가지 특별함</span>
               </h2>
               <p className="mt-3 text-[15.5px] font-semibold leading-snug text-ink-soft sm:text-[17px]">
-                라라비 · 만개동화 · 테일코코의 강점에{" "}
-                <strong className="font-extrabold text-ink">퐁퐁이 독점</strong>까지, 전부 한곳에.
+                0원 무료 체험부터 선물 제작권,{" "}
+                <strong className="font-extrabold text-ink">100% 올모션 영화</strong>까지 한곳에서.
               </p>
             </div>
 
@@ -580,17 +580,12 @@ export default function HomePage() {
                         </li>
                       ))}
                     </ul>
-                    {index === 0 && (
-                      <span className="mt-4 inline-flex w-fit items-center gap-1 rounded-full bg-coral px-3 py-1.5 text-[12px] font-extrabold text-white shadow-pop">
-                        🎁 0원 체험
-                      </span>
-                    )}
                   </article>
                 );
               })}
             </div>
 
-            {/* 만개동화 벤치마크: 사진 없이 먼저 선물하는 제작권 */}
+            {/* 선물 제작권: 사진 없이 먼저 선물하는 제작권 */}
             <div
               id="gift-voucher"
               className="mt-6 scroll-mt-24 overflow-hidden rounded-[28px] border border-coral/25 bg-gradient-to-br from-coral/[0.08] via-amber-soft/20 to-white p-5 sm:p-8"

@@ -7,7 +7,7 @@ const NAV_ITEMS = [
   { href: "/preview", label: "무료 캐릭터 체험" },
   { href: "/#genres", label: "3대 장르" },
   { href: "/#sample", label: "샘플 영화" },
-  { href: "/#all-in-one", label: "경쟁사 강점" },
+  { href: "/#all-in-one", label: "4가지 특별함" },
   { href: "/#goods", label: "동화 굿즈" },
   { href: "/#pricing", label: "패키지" },
   { href: "/#faq", label: "자주 묻는 질문" },
