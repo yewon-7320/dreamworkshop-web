@@ -10,9 +10,46 @@ import type {
   CustomerInfo,
   OrderRecord,
   PackageChoice,
+  SupportCastMember,
   SurveyInfo,
 } from "./types";
 import type { NormalizedOrderInput } from "./validate";
+
+/** 조연별로 업로드된 실제 얼굴 사진 (선택) */
+export interface CastPhotoUpload {
+  index: number;
+  buffer: Buffer;
+  contentType: string;
+  ext: string;
+}
+
+/**
+ * 기존 주문(조연 사진 필드가 없던 주문 포함)을 안전하게 정규화합니다.
+ */
+function normalizeSupportCastMember(raw: unknown): SupportCastMember | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const rec = raw as Record<string, unknown>;
+  const role = typeof rec.role === "string" ? rec.role : "";
+  const name = typeof rec.name === "string" ? rec.name : "";
+  if (!role && !name) return null;
+  return {
+    role: role || "조연",
+    name,
+    emoji: typeof rec.emoji === "string" && rec.emoji ? rec.emoji : "✨",
+    photoPath:
+      typeof rec.photoPath === "string" && rec.photoPath ? rec.photoPath : null,
+  };
+}
+
+function normalizeSupportCast(raw: unknown): SupportCastMember[] {
+  if (!Array.isArray(raw)) return [];
+  const out: SupportCastMember[] = [];
+  for (const item of raw) {
+    const member = normalizeSupportCastMember(item);
+    if (member) out.push(member);
+  }
+  return out;
+}
 
 /**
  * 저장소 전략
@@ -91,10 +128,8 @@ function rowToRecord(row: OrderRow): OrderRecord {
       ? {
           ...emptySurvey(),
           ...row.survey,
-          // 기존 주문에는 없던 조연 필드도 안전하게 기본값으로 채웁니다.
-          supportCast: Array.isArray(row.survey.supportCast)
-            ? row.survey.supportCast
-            : [],
+          // 기존 주문에는 없던 조연 필드·조연 사진 필드도 안전하게 기본값으로 채웁니다.
+          supportCast: normalizeSupportCast(row.survey.supportCast),
         }
       : emptySurvey(),
     pkg: row.pkg ? { ...emptyPkg(), ...row.pkg } : emptyPkg(),
@@ -160,12 +195,25 @@ export async function createOrder(
   input: NormalizedOrderInput,
   photoBuffer: Buffer,
   photoType: string,
-  photoExt: string
+  photoExt: string,
+  castPhotos: CastPhotoUpload[] = []
 ): Promise<OrderRecord> {
   const id = randomUUID();
   const orderNo = generateOrderNo();
   const createdAt = new Date().toISOString();
   const supabase = getSupabaseAdmin();
+
+  // 조연 사진 경로(photoPath)를 채우기 위해 survey.supportCast 를 복사해 둡니다.
+  const survey: SurveyInfo = {
+    ...input.survey,
+    supportCast: input.survey.supportCast.map((member) => ({
+      ...member,
+      photoPath: null,
+    })),
+  };
+  const validCastPhotos = castPhotos.filter(
+    (photo) => photo.index >= 0 && photo.index < survey.supportCast.length
+  );
 
   if (supabase) {
     const photoPath = `${orderNo}/${id}.${photoExt}`;
@@ -180,13 +228,34 @@ export async function createOrder(
       throw new Error(`사진 업로드에 실패했어요: ${uploadError.message}`);
     }
 
+    // 조연 실제 얼굴 사진(선택): {주문번호}/cast-{idx}.{ext} 로 업로드
+    for (const castPhoto of validCastPhotos) {
+      const castPath = `${orderNo}/cast-${castPhoto.index}.${castPhoto.ext}`;
+      const { error: castUploadError } = await supabase.storage
+        .from(PHOTO_BUCKET)
+        .upload(castPath, castPhoto.buffer, {
+          contentType: castPhoto.contentType,
+          upsert: false,
+          cacheControl: "3600",
+        });
+      if (castUploadError) {
+        throw new Error(
+          `조연 얼굴 사진 업로드에 실패했어요: ${castUploadError.message}`
+        );
+      }
+      survey.supportCast[castPhoto.index] = {
+        ...survey.supportCast[castPhoto.index],
+        photoPath: castPath,
+      };
+    }
+
     const row = {
       id,
       order_no: orderNo,
       created_at: createdAt,
       status: "주문접수",
       child: input.child,
-      survey: input.survey,
+      survey,
       pkg: input.pkg,
       customer: input.customer,
       photo_path: photoPath,
@@ -209,13 +278,25 @@ export async function createOrder(
   const filename = `${id}.${photoExt}`;
   await fs.writeFile(path.join(paths.photosDir, filename), photoBuffer);
 
+  for (const castPhoto of validCastPhotos) {
+    const castFilename = `${id}-cast-${castPhoto.index}.${castPhoto.ext}`;
+    await fs.writeFile(
+      path.join(paths.photosDir, castFilename),
+      castPhoto.buffer
+    );
+    survey.supportCast[castPhoto.index] = {
+      ...survey.supportCast[castPhoto.index],
+      photoPath: `local:${castFilename}`,
+    };
+  }
+
   const record: OrderRecord = {
     id,
     orderNo,
     createdAt,
     status: "주문접수",
     child: input.child,
-    survey: input.survey,
+    survey,
     pkg: input.pkg,
     customer: input.customer,
     photoPath: `local:${filename}`,
@@ -253,9 +334,41 @@ export async function listAdminOrders(): Promise<{
     }
 
     const rows = (data ?? []) as OrderRow[];
+    const records = rows.map(rowToRecord);
+
+    // 조연 실제 얼굴 사진 경로를 모아 한 번에 서명 URL 을 발급합니다.
+    const castPaths = new Set<string>();
+    for (const record of records) {
+      for (const member of record.survey.supportCast) {
+        if (member.photoPath) castPaths.add(member.photoPath);
+      }
+    }
+    const castUrlMap = new Map<string, string>();
+    if (castPaths.size > 0) {
+      const pathList = [...castPaths];
+      const { data: signedList, error: bulkSignError } = await supabase.storage
+        .from(PHOTO_BUCKET)
+        .createSignedUrls(pathList, 60 * 60);
+      if (!bulkSignError && Array.isArray(signedList)) {
+        for (const signed of signedList) {
+          if (signed.path && signed.signedUrl && !signed.error) {
+            castUrlMap.set(signed.path, signed.signedUrl);
+          }
+        }
+      } else {
+        for (const castPath of pathList) {
+          const { data: signed, error: signError } = await supabase.storage
+            .from(PHOTO_BUCKET)
+            .createSignedUrl(castPath, 60 * 60);
+          if (!signError && signed?.signedUrl) {
+            castUrlMap.set(castPath, signed.signedUrl);
+          }
+        }
+      }
+    }
+
     const orders: AdminOrder[] = [];
-    for (const row of rows) {
-      const record = rowToRecord(row);
+    for (const record of records) {
       let photoUrl: string | null = null;
       let photoError: string | null = null;
 
@@ -269,7 +382,18 @@ export async function listAdminOrders(): Promise<{
           photoUrl = signed.signedUrl;
         }
       }
-      orders.push({ ...record, photoUrl, photoError });
+      const supportCast = record.survey.supportCast.map((member) => ({
+        ...member,
+        photoUrl: member.photoPath
+          ? castUrlMap.get(member.photoPath) ?? null
+          : null,
+      }));
+      orders.push({
+        ...record,
+        survey: { ...record.survey, supportCast },
+        photoUrl,
+        photoError,
+      });
     }
     return { orders, storage: "supabase" };
   }
@@ -293,7 +417,32 @@ export async function listAdminOrders(): Promise<{
         photoError = "저장된 사진 파일을 찾을 수 없어요.";
       }
     }
-    orders.push({ ...record, photoUrl, photoError });
+
+    const supportCast = normalizeSupportCast(record.survey?.supportCast);
+    for (const member of supportCast) {
+      let memberUrl: string | null = null;
+      if (member.photoPath && member.photoPath.startsWith("local:")) {
+        const castFilename = member.photoPath.slice("local:".length);
+        try {
+          const buffer = await fs.readFile(
+            path.join(paths.photosDir, castFilename)
+          );
+          memberUrl = `data:${mimeFromFilename(
+            castFilename
+          )};base64,${buffer.toString("base64")}`;
+        } catch {
+          memberUrl = null;
+        }
+      }
+      member.photoUrl = memberUrl;
+    }
+
+    orders.push({
+      ...record,
+      survey: { ...record.survey, supportCast },
+      photoUrl,
+      photoError,
+    });
   }
 
   return { orders, storage: "local" };

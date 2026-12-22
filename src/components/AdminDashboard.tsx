@@ -44,7 +44,7 @@ function InfoRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex gap-3 text-[13px] leading-relaxed">
       <span className="w-24 shrink-0 text-ink-muted">{label}</span>
-      <span className="min-w-0 flex-1 font-medium text-ink-soft">{children}</span>
+      <div className="min-w-0 flex-1 font-medium text-ink-soft">{children}</div>
     </div>
   );
 }
@@ -653,13 +653,65 @@ export default function AdminDashboard() {
                       </InfoRow>
                       <InfoRow label="단짝 이름">{selected.survey.companionName || "-"}</InfoRow>
                       <InfoRow label="함께 등장하는 조연">
-                        {(selected.survey.supportCast ?? []).length > 0
-                          ? (selected.survey.supportCast ?? [])
-                              .map((item) =>
-                                `${item.emoji} ${item.name ? `${item.role} ${item.name}` : item.role}`
-                              )
-                              .join(", ")
-                          : "-"}
+                        {(selected.survey.supportCast ?? []).length > 0 ? (
+                          <ul className="grid gap-2">
+                            {(selected.survey.supportCast ?? []).map((item, index) => {
+                              const castName = item.name
+                                ? `${item.role} ${item.name}`
+                                : item.role;
+                              return (
+                                <li
+                                  key={`${item.role}-${item.name}-${index}`}
+                                  className="flex items-center gap-2.5 rounded-xl bg-stone/60 p-2 ring-1 ring-black/5"
+                                >
+                                  {item.photoUrl ? (
+                                    <a
+                                      href={item.photoUrl}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      title="조연 얼굴 사진 크게 보기"
+                                      className="shrink-0"
+                                    >
+                                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                                      <img
+                                        src={item.photoUrl}
+                                        alt={`${castName} 조연 얼굴 사진`}
+                                        className="h-11 w-11 rounded-lg object-cover ring-1 ring-black/10"
+                                      />
+                                    </a>
+                                  ) : (
+                                    <span
+                                      aria-hidden="true"
+                                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white text-lg ring-1 ring-black/5"
+                                    >
+                                      {item.emoji}
+                                    </span>
+                                  )}
+                                  <span className="min-w-0">
+                                    <span className="block truncate text-[12.5px] font-semibold text-ink">
+                                      {item.emoji} {castName}
+                                    </span>
+                                    <span
+                                      className={`block text-[11px] ${
+                                        item.photoUrl
+                                          ? "font-semibold text-coral-dark"
+                                          : "text-ink-muted"
+                                      }`}
+                                    >
+                                      {item.photoUrl
+                                        ? "실제 얼굴 사진 첨부 ✓"
+                                        : item.photoPath
+                                        ? "조연 사진 URL 발급 실패"
+                                        : "사진 없음"}
+                                    </span>
+                                  </span>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        ) : (
+                          "-"
+                        )}
                       </InfoRow>
                     </div>
                   </div>

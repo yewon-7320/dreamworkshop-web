@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { FREE_PREVIEW_PACKAGE_ID, isOrderStatus } from "@/lib/catalog";
 import { createOrder, hasFreePreviewByPhone, listAdminOrders, updateOrder } from "@/lib/store";
+import type { CastPhotoUpload } from "@/lib/store";
 import type { OrderStatus } from "@/lib/catalog";
 import { validateOrderPayload } from "@/lib/validate";
 
@@ -20,6 +21,19 @@ function isAuthorized(request: Request): boolean {
   const provided = request.headers.get("x-admin-pin") ?? "";
   const expected = process.env.ADMIN_PIN || "7320";
   return provided.length > 0 && provided === expected;
+}
+
+function detectPhotoExt(photo: File, type: string): string {
+  const lowerName = (photo.name || "").toLowerCase();
+  if (type === "image/png" || lowerName.endsWith(".png")) return "png";
+  if (type === "image/webp" || lowerName.endsWith(".webp")) return "webp";
+  if (
+    type.includes("hei") ||
+    lowerName.endsWith(".heic") ||
+    lowerName.endsWith(".heif")
+  )
+    return "heic";
+  return "jpg";
 }
 
 function jsonError(error: string, status: number, errors?: string[]) {
@@ -100,9 +114,39 @@ export async function POST(request: Request) {
     let photoExt = "jpg";
     if (photoType === "image/png" || lowerName.endsWith(".png")) photoExt = "png";
     else if (photoType === "image/webp" || lowerName.endsWith(".webp")) photoExt = "webp";
-    else if (photoType.includes("hei")) photoExt = "heic";
+    else if (photoType.includes("hei") || lowerName.endsWith(".heic") || lowerName.endsWith(".heif"))
+      photoExt = "heic";
 
     const photoBuffer = Buffer.from(await photo.arrayBuffer());
+
+    // 조연(최대 3명) 실제 얼굴 사진은 선택 항목입니다. (supportCastPhoto_0..2)
+    const castPhotos: CastPhotoUpload[] = [];
+    const castCount = validated.value.survey.supportCast.length;
+    for (let index = 0; index < castCount; index += 1) {
+      const castEntry = form.get(`supportCastPhoto_${index}`);
+      if (!castEntry || typeof castEntry === "string") continue;
+      const castFile = castEntry as File;
+      if (castFile.size === 0) continue;
+      if (castFile.size > MAX_PHOTO_BYTES) {
+        return jsonError(
+          "조연 얼굴 사진 용량이 너무 커요. 12MB 이하 사진으로 올려 주세요.",
+          400
+        );
+      }
+      if (castFile.type && !ALLOWED_PHOTO_TYPES.includes(castFile.type)) {
+        return jsonError(
+          "조연 얼굴 사진은 JPG, PNG, WEBP, HEIC 이미지 파일만 올릴 수 있어요.",
+          400
+        );
+      }
+      const castType = castFile.type || "image/jpeg";
+      castPhotos.push({
+        index,
+        buffer: Buffer.from(await castFile.arrayBuffer()),
+        contentType: castType,
+        ext: detectPhotoExt(castFile, castType),
+      });
+    }
 
     // 무료 캐릭터 체험(free_preview)은 연락처당 1회만 접수합니다.
     if (validated.value.pkg.packageId === FREE_PREVIEW_PACKAGE_ID) {
@@ -120,7 +164,13 @@ export async function POST(request: Request) {
       }
     }
 
-    const record = await createOrder(validated.value, photoBuffer, photoType, photoExt);
+    const record = await createOrder(
+      validated.value,
+      photoBuffer,
+      photoType,
+      photoExt,
+      castPhotos
+    );
 
     return NextResponse.json(
       {

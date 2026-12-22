@@ -10,6 +10,10 @@ export interface SupportCastMember {
   role: string;
   name: string;
   emoji: string;
+  /** 업로드된 조연 실제 얼굴 사진의 비공개 버킷 내부 경로(없으면 null) */
+  photoPath?: string | null;
+  /** 관리자 조회 응답에서 서버가 생성해 주는 서명 URL(저장하지 않음) */
+  photoUrl?: string | null;
 }
 
 export interface SurveyInfo {

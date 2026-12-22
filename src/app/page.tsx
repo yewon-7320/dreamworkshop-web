@@ -135,7 +135,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "단짝 캐릭터는 어떻게 고르나요?",
-    a: "좋아하는 동물, 공주·왕자 친구, 애착 사물 의인화 중에서 골라요. 이름을 직접 지어 주면 영화 내내 아이 곁에 함께해요. 가족·형제·반려동물·친구 같은 조연도 최대 3명까지 함께 등장해요.",
+    a: "좋아하는 동물, 공주·왕자 친구, 애착 사물 의인화 중에서 골라요. 이름을 직접 지어 주면 영화 내내 아이 곁에 함께해요. 가족·형제·반려동물·친구 같은 조연도 최대 3명까지 함께 등장해요. 조연의 실제 얼굴 사진(엄마·아빠 등)까지 함께 넣으면 아이가 '우리 엄마 나왔다!' 하며 더 좋아해요.",
   },
   {
     q: "중간에 수정할 수 있나요?",
@@ -806,7 +806,9 @@ export default function HomePage() {
                 <p className="mt-4 text-[12.5px] leading-relaxed text-white/70">
                   👨‍👩‍👧 가족·형제·반려동물·친구 같은{" "}
                   <strong className="font-bold text-white">조연</strong>도 최대 3명까지 함께
-                  등장할 수 있어요.
+                  등장할 수 있어요. 엄마·아빠 실제 얼굴 사진까지 함께 넣으면 아이가{" "}
+                  <strong className="font-bold text-white">&lsquo;우리 엄마 나왔다!&rsquo;</strong>{" "}
+                  하며 더 좋아해요.
                 </p>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {SUPPORT_CAST_PRESETS.map((preset) => (

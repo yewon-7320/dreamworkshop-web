@@ -113,7 +113,8 @@ export function validateOrderPayload(
       const name = cleanString(rec.name, 20);
       const emoji = cleanString(rec.emoji, 8) || "✨";
       if (!role && !name) continue;
-      supportCast.push({ role: role || "조연", name, emoji });
+      // 사진 경로(photoPath)는 서버가 업로드 결과로만 채웁니다. (클라이언트 값 무시)
+      supportCast.push({ role: role || "조연", name, emoji, photoPath: null });
     }
   }
   const habit = cleanString(surveyRaw.habit, 40);

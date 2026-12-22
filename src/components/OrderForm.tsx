@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ChangeEvent,
   type DragEvent,
@@ -152,6 +153,21 @@ function supportCastLabel(item: SupportCastMember): string {
   return item.name ? `${item.role} ${item.name}` : item.role;
 }
 
+/** 조연 실제 얼굴 사진 초안(업로드 전 클라이언트 상태) */
+interface CastPhotoDraft {
+  file: File;
+  preview: string;
+}
+
+/** 조연 역할에 맞는 "OO 나왔다!" 연출 문구 */
+function castExclaim(role: string): string {
+  if (role.includes("엄마")) return "우리 엄마 나왔다!";
+  if (role.includes("아빠")) return "우리 아빠 나왔다!";
+  if (role.includes("할머니")) return "우리 할머니 나왔다!";
+  if (role.includes("할아버지")) return "우리 할아버지 나왔다!";
+  return `${role} 나왔다!`;
+}
+
 export default function OrderForm() {
   const [step, setStep] = useState(1);
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
@@ -166,6 +182,10 @@ export default function OrderForm() {
   const [castRole, setCastRole] = useState("");
   const [castName, setCastName] = useState("");
   const [castNotice, setCastNotice] = useState("");
+  // values.supportCast 와 같은 인덱스로 맞춘 조연별 실제 얼굴 사진 초안(선택)
+  const [castPhotos, setCastPhotos] = useState<(CastPhotoDraft | null)[]>([]);
+  const castPhotosRef = useRef<(CastPhotoDraft | null)[]>([]);
+  castPhotosRef.current = castPhotos;
 
   // URL 쿼리 (?package=...&test=1) 반영
   useEffect(() => {
@@ -184,6 +204,14 @@ export default function OrderForm() {
       if (photoPreview) URL.revokeObjectURL(photoPreview);
     };
   }, [photoPreview]);
+
+  useEffect(() => {
+    return () => {
+      for (const draft of castPhotosRef.current) {
+        if (draft) URL.revokeObjectURL(draft.preview);
+      }
+    };
+  }, []);
 
   const update = <K extends keyof FormValues>(key: K, value: FormValues[K]) => {
     setValues((prev) => ({ ...prev, [key]: value }));
@@ -221,17 +249,20 @@ export default function OrderForm() {
   );
   const selectedCompanion =
     COMPANION_TYPES.find((c) => c.id === values.companionType) ?? COMPANION_TYPES[0];
+  const castPhotoCount = castPhotos.filter(Boolean).length;
+  const supportCastSummary = values.supportCast
+    .map(
+      (item, index) =>
+        `${item.emoji} ${supportCastLabel(item)}${castPhotos[index] ? " 📷" : ""}`
+    )
+    .join(", ");
 
   const toggleCastPreset = (preset: SupportCastOption) => {
     const existing = values.supportCast.findIndex(
       (item) => item.role === preset.role && !item.name
     );
     if (existing !== -1) {
-      update(
-        "supportCast",
-        values.supportCast.filter((_, index) => index !== existing)
-      );
-      setCastNotice("");
+      removeCastAt(existing);
       return;
     }
     if (values.supportCast.length >= SUPPORT_CAST_MAX) {
@@ -240,11 +271,7 @@ export default function OrderForm() {
       );
       return;
     }
-    update("supportCast", [
-      ...values.supportCast,
-      { role: preset.role, name: "", emoji: preset.emoji },
-    ]);
-    setCastNotice("");
+    addCastMember({ role: preset.role, name: "", emoji: preset.emoji });
   };
 
   const addCustomCast = () => {
@@ -260,22 +287,67 @@ export default function OrderForm() {
       );
       return;
     }
-    update("supportCast", [
-      ...values.supportCast,
-      { role: role || "조연", name, emoji: "✨" },
-    ]);
+    addCastMember({ role: role || "조연", name, emoji: "✨" });
     setCastRole("");
     setCastName("");
-    setCastNotice("");
   };
 
-  const removeCastAt = (index: number) => {
+  function addCastMember(member: SupportCastMember) {
+    update("supportCast", [...values.supportCast, member]);
+    setCastPhotos((prev) => {
+      const next = prev.slice(0, values.supportCast.length);
+      while (next.length < values.supportCast.length) next.push(null);
+      next.push(null);
+      return next;
+    });
+    setCastNotice("");
+  }
+
+  function removeCastAt(index: number) {
+    setCastPhotos((prev) => {
+      const next = [...prev];
+      const removed = next[index];
+      if (removed) URL.revokeObjectURL(removed.preview);
+      next.splice(index, 1);
+      return next;
+    });
     update(
       "supportCast",
       values.supportCast.filter((_, i) => i !== index)
     );
     setCastNotice("");
-  };
+  }
+
+  function handleCastPhotoAt(index: number, file: File | null | undefined) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setCastNotice("이미지 파일(JPG, PNG, WEBP, HEIC)만 올릴 수 있어요.");
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      setCastNotice("사진 용량이 너무 커요. 15MB 이하 사진을 올려 주세요.");
+      return;
+    }
+    setCastNotice("");
+    setCastPhotos((prev) => {
+      const next = prev.slice(0, values.supportCast.length);
+      while (next.length < values.supportCast.length) next.push(null);
+      const old = next[index];
+      if (old) URL.revokeObjectURL(old.preview);
+      next[index] = { file, preview: URL.createObjectURL(file) };
+      return next;
+    });
+  }
+
+  function removeCastPhotoAt(index: number) {
+    setCastPhotos((prev) => {
+      const next = [...prev];
+      const old = next[index];
+      if (old) URL.revokeObjectURL(old.preview);
+      next[index] = null;
+      return next;
+    });
+  }
 
   function handlePhotoFile(file: File | null | undefined) {
     if (!file) return;
@@ -373,6 +445,21 @@ export default function OrderForm() {
 
     try {
       const compressed = await compressPhoto(photoFile);
+
+      // 조연 실제 얼굴 사진(선택)도 압축해서 supportCastPhoto_{index} 로 첨부
+      const castPayload = values.supportCast.map((item) => ({
+        role: item.role,
+        name: item.name,
+        emoji: item.emoji,
+      }));
+      const castPhotoEntries: { index: number; file: File }[] = [];
+      for (let index = 0; index < castPayload.length; index += 1) {
+        const draft = castPhotos[index];
+        if (!draft) continue;
+        const compressedCast = await compressPhoto(draft.file);
+        castPhotoEntries.push({ index, file: compressedCast });
+      }
+
       const payload = {
         child: {
           name: values.childName.trim(),
@@ -385,7 +472,7 @@ export default function OrderForm() {
           interestCustom: values.interestCustom.trim(),
           companionType: values.companionType,
           companionName: values.companionName.trim(),
-          supportCast: values.supportCast,
+          supportCast: castPayload,
           habit: values.habit,
           habitCustom: values.habitCustom.trim(),
           dream: values.dream.trim(),
@@ -414,6 +501,13 @@ export default function OrderForm() {
 
       const formData = new FormData();
       formData.append("photo", compressed, compressed.name || "child-photo.jpg");
+      for (const entry of castPhotoEntries) {
+        formData.append(
+          `supportCastPhoto_${entry.index}`,
+          entry.file,
+          entry.file.name || `cast-${entry.index}.jpg`
+        );
+      }
       formData.append("payload", JSON.stringify(payload));
 
       const response = await fetch("/api/orders", {
@@ -471,6 +565,10 @@ export default function OrderForm() {
     setCastRole("");
     setCastName("");
     setCastNotice("");
+    for (const draft of castPhotosRef.current) {
+      if (draft) URL.revokeObjectURL(draft.preview);
+    }
+    setCastPhotos([]);
   }
 
   // ======================= 완료 화면 =======================
@@ -1027,26 +1125,103 @@ export default function OrderForm() {
                   </div>
 
                   {values.supportCast.length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {values.supportCast.map((item, index) => (
-                        <span
-                          key={`${item.role}-${item.name}-${index}`}
-                          className="inline-flex items-center gap-1 rounded-full bg-ink py-1 pl-3.5 pr-1 text-[12.5px] font-semibold text-ivory"
-                        >
-                          <span>
-                            {item.emoji} {supportCastLabel(item)}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => removeCastAt(index)}
-                            aria-label={`${supportCastLabel(item)} 조연 빼기`}
-                            className="flex h-7 w-7 items-center justify-center rounded-full text-ivory/80 transition hover:bg-white/15 hover:text-white"
+                    <ul
+                      className="mt-3 grid gap-3 sm:grid-cols-2"
+                      aria-label="선택한 조연과 실제 얼굴 사진"
+                    >
+                      {values.supportCast.map((item, index) => {
+                        const draft = castPhotos[index] ?? null;
+                        const inputId = `castPhotoInput-${index}`;
+                        return (
+                          <li
+                            key={`${item.role}-${item.name}-${index}`}
+                            className="rounded-2xl border border-ink/10 bg-stone/40 p-3"
                           >
-                            ✕
-                          </button>
-                        </span>
-                      ))}
-                    </div>
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="inline-flex min-w-0 items-center gap-1 rounded-full bg-ink py-1 pl-3 pr-2.5 text-[12.5px] font-semibold text-ivory">
+                                <span className="truncate">
+                                  {item.emoji} {supportCastLabel(item)}
+                                </span>
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => removeCastAt(index)}
+                                aria-label={`${supportCastLabel(item)} 조연 빼기`}
+                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-ink-muted ring-1 ring-ink/10 transition hover:text-coral-dark"
+                              >
+                                ✕
+                              </button>
+                            </div>
+
+                            {draft ? (
+                              <div className="mt-3 flex items-center gap-2.5 rounded-xl border border-coral/25 bg-white p-2.5">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                  src={draft.preview}
+                                  alt={`${supportCastLabel(item)} 얼굴 사진 미리보기`}
+                                  className="h-14 w-14 shrink-0 rounded-xl object-cover ring-1 ring-black/10"
+                                />
+                                <div className="min-w-0 flex-1">
+                                  <p className="truncate text-[12px] font-semibold text-ink">
+                                    {draft.file.name || "조연 얼굴 사진"}
+                                  </p>
+                                  <p className="mt-0.5 text-[11px] leading-snug text-ink-muted">
+                                    {formatBytes(draft.file.size)} · &lsquo;{castExclaim(item.role)}&rsquo; 연출에 사용돼요.
+                                  </p>
+                                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                                    <label
+                                      htmlFor={inputId}
+                                      className="inline-flex cursor-pointer items-center rounded-full border border-ink/15 bg-white px-2.5 py-1 text-[11px] font-semibold text-ink hover:border-ink/40"
+                                    >
+                                      바꾸기
+                                    </label>
+                                    <button
+                                      type="button"
+                                      onClick={() => removeCastPhotoAt(index)}
+                                      className="inline-flex items-center rounded-full border border-coral/30 bg-white px-2.5 py-1 text-[11px] font-semibold text-coral-dark hover:bg-coral/5"
+                                    >
+                                      사진 빼기
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            ) : (
+                              <label
+                                htmlFor={inputId}
+                                className="mt-3 flex cursor-pointer items-center gap-2.5 rounded-xl border border-dashed border-ink/20 bg-white/70 px-3 py-2.5 transition hover:border-coral/60 hover:bg-coral/[0.03]"
+                              >
+                                <span
+                                  aria-hidden="true"
+                                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-coral/10 text-coral"
+                                >
+                                  📷
+                                </span>
+                                <span className="min-w-0">
+                                  <span className="block text-[12px] font-bold leading-snug text-ink">
+                                    실제 얼굴 사진 넣기 (선택 · &lsquo;{castExclaim(item.role)}&rsquo; 연출)
+                                  </span>
+                                  <span className="mt-0.5 block text-[11px] leading-snug text-ink-muted">
+                                    JPG · PNG · WEBP · HEIC · 15MB 이하 · 사진 없이도 주문돼요
+                                  </span>
+                                </span>
+                              </label>
+                            )}
+                            <input
+                              id={inputId}
+                              data-testid={`cast-photo-input-${index}`}
+                              type="file"
+                              accept="image/*"
+                              className="sr-only"
+                              aria-label={`${supportCastLabel(item)} 실제 얼굴 사진 업로드`}
+                              onChange={(event: ChangeEvent<HTMLInputElement>) => {
+                                handleCastPhotoAt(index, event.target.files?.[0]);
+                                event.target.value = "";
+                              }}
+                            />
+                          </li>
+                        );
+                      })}
+                    </ul>
                   )}
 
                   {castNotice && (
@@ -1059,12 +1234,14 @@ export default function OrderForm() {
                   )}
                   <p className="field-hint">
                     {values.supportCast.length > 0
-                      ? `${values.supportCast
-                          .map((item) => `${item.emoji} ${supportCastLabel(item)}`)
-                          .join(", ")} — ${
+                      ? `${supportCastSummary} — ${
                           values.childName.trim() || "아이"
-                        }의 동화 영화에 함께 등장해요.`
-                      : "조연을 추가하면 미리보기 출연진과 주문 요약에 함께 표시돼요."}
+                        }의 동화 영화에 함께 등장해요.${
+                          castPhotoCount > 0
+                            ? ` 실제 얼굴 사진 ${castPhotoCount}장이 함께 반영돼요.`
+                            : " 실제 얼굴 사진을 넣으면 아이가 '우리 엄마 나왔다!' 하며 더 좋아해요."
+                        }`
+                      : "조연을 추가하면 미리보기 출연진과 주문 요약에 함께 표시돼요. 실제 얼굴 사진은 선택이에요."}
                   </p>
                 </div>
 
@@ -1417,9 +1594,7 @@ export default function OrderForm() {
                       <div className="flex justify-between gap-3">
                         <dt className="shrink-0 text-ink-soft">함께 등장하는 조연</dt>
                         <dd className="text-right font-semibold text-ink">
-                          {values.supportCast
-                            .map((item) => `${item.emoji} ${supportCastLabel(item)}`)
-                            .join(", ")}
+                          {supportCastSummary}
                         </dd>
                       </div>
                     )}
@@ -1573,11 +1748,7 @@ export default function OrderForm() {
                     <div className="flex justify-between gap-3 sm:block">
                       <dt className="text-ink-muted">함께 등장하는 조연</dt>
                       <dd className="font-semibold text-ink">
-                        {values.supportCast.length > 0
-                          ? values.supportCast
-                              .map((item) => `${item.emoji} ${supportCastLabel(item)}`)
-                              .join(", ")
-                          : "없음"}
+                        {values.supportCast.length > 0 ? supportCastSummary : "없음"}
                       </dd>
                     </div>
                     <div className="flex justify-between gap-3 sm:block">
@@ -1607,7 +1778,7 @@ export default function OrderForm() {
                     />
                     <span>
                       <strong className="font-semibold text-ink">[필수]</strong> 주문 접수·영상 제작·굿즈 발주·배송을 위해
-                      아이 정보, 사진, 주문자 연락처·배송지를 수집·이용하는 것에 동의해요. 원본 사진은 제작 완료 후 자동 삭제돼요.
+                      아이 정보, 아이·조연 사진, 주문자 연락처·배송지를 수집·이용하는 것에 동의해요. 원본 사진은 제작 완료 후 자동 삭제돼요.
                     </span>
                   </label>
                   <p className="text-[12px] leading-relaxed text-ink-muted">
