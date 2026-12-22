@@ -19,6 +19,7 @@ import {
   getGenrePresets,
 } from "@/lib/catalog";
 import { compressPhoto, formatBytes } from "@/lib/client-image";
+import { GENRE_THEMES, getGenreTheme, getPresetVisual } from "@/lib/genre-theme";
 import { buildStoryPreview } from "@/lib/story-preview";
 
 const MAX_CHILD_PHOTOS = 4;
@@ -318,10 +319,10 @@ export default function PreviewForm({
                   <path d="M5 12.5l4.2 4.2L19 7" />
                 </svg>
               </span>
-              <h1 className="mt-5 font-serif text-3xl font-bold tracking-tight text-ink">
+              <h1 className="mt-5 text-[28px] font-extrabold tracking-[-0.03em] text-ink">
                 무료 캐릭터 체험 신청이 접수되었어요!
               </h1>
-              <p className="mt-2 text-[14px] leading-relaxed text-ink-muted">
+              <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">
                 {result.childName}의 캐릭터를 사진 {result.photoCount}장으로 {result.artStyleLabel} 화풍으로 그려,
                 워터마크가 포함된 캐릭터 포스터 1장을 준비해 드려요.
                 <br className="hidden sm:block" />
@@ -330,18 +331,18 @@ export default function PreviewForm({
               </p>
 
               <div className="mt-6 rounded-2xl border border-dashed border-coral/40 bg-coral/[0.04] px-4 py-5">
-                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-coral-dark">
+                <p className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-coral-dark">
                   신청번호
                 </p>
                 <p className="mt-1 font-mono text-2xl font-bold tracking-wider text-ink sm:text-3xl">
                   {result.orderNo}
                 </p>
-                <p className="mt-2 text-[12px] text-ink-muted">
+                <p className="mt-2 text-[13px] text-ink-muted">
                   신청번호를 캡처해 두시면 문의할 때 빠르게 확인돼요.
                 </p>
               </div>
 
-              <dl className="mt-6 divide-y divide-ink/[0.06] rounded-2xl bg-stone/60 px-4 text-left text-[13.5px]">
+              <dl className="mt-6 divide-y divide-ink/[0.06] rounded-2xl bg-stone/60 px-4 text-left text-[14.5px]">
                 <div className="flex items-center justify-between gap-4 py-3">
                   <dt className="text-ink-muted">체험 내용</dt>
                   <dd className="font-semibold text-ink">{FREE_PREVIEW_PACKAGE.name}</dd>
@@ -366,28 +367,28 @@ export default function PreviewForm({
                 </div>
                 <div className="flex items-center justify-between gap-4 py-3">
                   <dt className="text-ink-muted">체험 비용</dt>
-                  <dd className="font-serif text-lg font-bold text-coral-dark">{formatWon(result.amount)}</dd>
+                  <dd className="text-[19px] font-extrabold tracking-tight text-coral-dark">{formatWon(result.amount)}</dd>
                 </div>
               </dl>
 
               <div className="mt-7 rounded-2xl bg-ink px-5 py-6 text-left text-ivory sm:px-6">
-                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-soft">
+                <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-amber-soft">
                   Next Step
                 </p>
-                <h2 className="mt-1.5 font-serif text-xl font-bold">
+                <h2 className="mt-1.5 text-[22px] font-extrabold tracking-[-0.02em]">
                   캐릭터가 마음에 드셨나요? 이어서 영화로 만나 보세요
                 </h2>
-                <p className="mt-2 text-[12.5px] leading-relaxed text-white/70">
+                <p className="mt-2 text-[13.5px] leading-relaxed text-white/70">
                   모든 유료 상품은 {QUALITY_STANDARD_SUMMARY} 품질 기준을 똑같이 지켜요.
                 </p>
                 <div className="mt-4 flex flex-col gap-2.5">
                   <Link
                     href="/order?package=mini_movie"
-                    className="inline-flex w-full items-center justify-between gap-3 rounded-2xl bg-ivory px-5 py-4 text-[14px] font-bold text-ink transition hover:bg-white"
+                    className="inline-flex w-full items-center justify-between gap-3 rounded-2xl bg-ivory px-5 py-4 text-[15px] font-bold text-ink transition hover:bg-white"
                   >
                     <span>
                       {mini} 미니 동화 주문하기
-                      <span className="mt-0.5 block text-[11.5px] font-medium text-ink-muted">
+                      <span className="mt-0.5 block text-[12.5px] font-medium text-ink-muted">
                         올모션 1분 30초 완결편 · 캐릭터 시트 포함
                       </span>
                     </span>
@@ -395,11 +396,11 @@ export default function PreviewForm({
                   </Link>
                   <Link
                     href="/order?package=full_movie"
-                    className="inline-flex w-full items-center justify-between gap-3 rounded-2xl bg-coral px-5 py-4 text-[14px] font-bold text-white transition hover:bg-coral-dark"
+                    className="inline-flex w-full items-center justify-between gap-3 rounded-2xl bg-coral px-5 py-4 text-[15px] font-bold text-white transition hover:bg-coral-dark"
                   >
                     <span>
                       {full} 풀 장편 영화 주문하기
-                      <span className="mt-0.5 block text-[11.5px] font-medium text-white/80">
+                      <span className="mt-0.5 block text-[12.5px] font-medium text-white/80">
                         올모션 3분 30초 극장판 · 대사 무제한 수정 · 얼굴 10회 수정 보장
                       </span>
                     </span>
@@ -407,11 +408,11 @@ export default function PreviewForm({
                   </Link>
                   <Link
                     href="/order?package=gift_set"
-                    className="inline-flex w-full items-center justify-between gap-3 rounded-2xl border border-white/20 px-5 py-3 text-[12.5px] font-semibold text-ivory transition hover:bg-white/10"
+                    className="inline-flex w-full items-center justify-between gap-3 rounded-2xl border border-white/20 px-5 py-3 text-[13.5px] font-semibold text-ivory transition hover:bg-white/10"
                   >
                     <span>
                       {gift} 잠자리 무드등 선물 세트 보기
-                      <span className="mt-0.5 block text-[11px] font-medium text-white/60">
+                      <span className="mt-0.5 block text-[13px] font-medium text-white/75">
                         풀 장편 영화 + 아크릴 LED 무드등 + NFC 동화 영화 키링
                       </span>
                     </span>
@@ -442,29 +443,39 @@ export default function PreviewForm({
 
       <main>
         {/* hero */}
-        <section className="relative overflow-hidden border-b border-ink/[0.06] bg-white/50">
+        <section className="hero-mesh relative overflow-hidden border-b border-ink/[0.06]">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-32 top-0 h-[420px] w-[420px] rounded-full bg-amber-soft/25 blur-3xl"
+            className="pointer-events-none absolute -right-32 top-0 h-[420px] w-[420px] rounded-full bg-amber-soft/30 blur-3xl"
           />
-          <div className="container-page relative py-12 sm:py-16">
+          <div className="container-page relative py-10 sm:py-16">
             <div className="mx-auto max-w-3xl text-center">
               <span className="eyebrow justify-center">Free Character Preview · 0원</span>
-              <h1 className="mt-4 font-serif text-[32px] font-bold leading-[1.25] tracking-tight text-ink sm:text-[44px]">
+              <h1 className="mt-3 text-[32px] font-extrabold leading-[1.2] tracking-[-0.04em] text-ink sm:text-[46px]">
                 주문 전에, 우리 아이
                 <br />
                 <span className="text-coral">캐릭터 포스터</span>를 0원으로 먼저 만나 보세요
               </h1>
-              <p className="mx-auto mt-5 max-w-2xl text-[14.5px] leading-relaxed text-ink-soft sm:text-[15.5px]">
-                아이 사진 1~4장(정면·웃는 얼굴·다른 각도로 2~3장 권장)과 이름만 남기면{" "}
-                <strong className="font-semibold text-ink">3대 장르</strong> 중 고른 이야기를{" "}
-                <strong className="font-semibold text-ink">받침 조사까지 자동 적용된 스토리 미리보기</strong>와{" "}
-                <strong className="font-semibold text-ink">워터마크 포함 캐릭터 포스터 1장</strong>으로 먼저 보내드려요.
-                마음에 들면 9,900원 미니 동화부터 이어서 주문하세요.
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5 text-[13.5px] font-extrabold sm:text-[15px]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-story-soft px-3 py-1.5 text-story-deep">
+                  📷 사진 1~4장
+                </span>
+                <span aria-hidden="true" className="text-coral">→</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-hero-soft px-3 py-1.5 text-hero-deep">
+                  📖 스토리 미리보기
+                </span>
+                <span aria-hidden="true" className="text-coral">→</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-edu-soft px-3 py-1.5 text-edu-deep">
+                  🎁 0원 캐릭터 포스터
+                </span>
+              </div>
+              <p className="mx-auto mt-4 max-w-2xl text-[15.5px] font-semibold leading-snug text-ink-soft sm:text-[17px]">
+                <strong className="font-extrabold text-ink">우리 아이가 진짜 영화 주인공이 된다면?</strong>{" "}
+                사진과 이름만 남기면 스토리 미리보기와 캐릭터 포스터 1장을 0원으로 보내드려요.
               </p>
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
                 <span className="badge-soft">0원 · 1인 1회</span>
-                <span className="badge-soft">사진 1~4장 · 2~3장 권장</span>
+                <span className="badge-soft">사진 2~3장 권장 · 최대 4장</span>
                 <span className="badge-soft">3대 장르 스토리 미리보기</span>
                 <span className="badge-soft">원본 사진 제작 후 자동 삭제</span>
               </div>
@@ -478,7 +489,7 @@ export default function PreviewForm({
               {fromSsukssuki && (
                 <div
                   role="status"
-                  className="mb-4 flex items-center justify-center gap-2 rounded-full border border-coral/20 bg-coral/[0.06] px-4 py-2 text-center text-[12px] font-semibold text-coral-dark"
+                  className="mb-4 flex items-center justify-center gap-2 rounded-full border border-coral/20 bg-coral/[0.06] px-4 py-2 text-center text-[13px] font-semibold text-coral-dark"
                 >
                   <span aria-hidden="true">✨</span>
                   <span>쑥쑥이에서 바로 넘어왔어요 · 아이 이름이 자동 입력됐습니다</span>
@@ -487,7 +498,7 @@ export default function PreviewForm({
               {giftHint && (
                 <div
                   role="status"
-                  className="mb-4 rounded-2xl border border-coral/25 bg-coral/[0.05] px-4 py-3 text-center text-[12.5px] leading-relaxed text-ink-soft"
+                  className="mb-4 rounded-2xl border border-coral/25 bg-coral/[0.05] px-4 py-3 text-center text-[13.5px] leading-relaxed text-ink-soft"
                 >
                   <strong className="font-bold text-ink">🎁 선물 제작권</strong>으로 주문하면 사진 없이 먼저 접수하고 선물 쿠폰을 받을 수 있어요.
                   받는 분이 나중에 사진을 보내면 제작을 시작해요. 먼저 0원 체험으로 스토리 미리보기를 확인해 보세요.
@@ -497,14 +508,14 @@ export default function PreviewForm({
                 <div className="space-y-8">
                   {/* photo */}
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-coral-dark">
+                    <p className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-coral-dark">
                       Step 1 · 아이 얼굴 사진 (최대 4장)
                     </p>
-                    <h2 className="mt-1 font-serif text-2xl font-bold text-ink">
+                    <h2 className="mt-1 text-[26px] font-black tracking-[-0.03em] text-ink">
                       주인공이 될 아이 사진을 올려 주세요
                     </h2>
 
-                    <div className="mt-4 rounded-2xl border border-coral/25 bg-coral/[0.05] px-4 py-3 text-[12.5px] leading-relaxed text-ink-soft">
+                    <div className="mt-4 rounded-2xl border border-coral/25 bg-coral/[0.05] px-4 py-3 text-[13.5px] leading-relaxed text-ink-soft">
                       <strong className="font-bold text-ink">사진 2~3장을 올리면 실물과 훨씬 더 닮아요.</strong>{" "}
                       정면 · 웃는 얼굴 · 다른 각도의 사진을 함께 올려 주세요. (1장도 괜찮아요 · 최대 4장)
                     </div>
@@ -528,23 +539,23 @@ export default function PreviewForm({
                                 className="h-full w-full object-cover"
                               />
                               {index === 0 && (
-                                <span className="absolute left-1 top-1 rounded-full bg-ink/85 px-1.5 py-0.5 text-[9.5px] font-bold text-ivory">
+                                <span className="absolute left-1 top-1 rounded-full bg-ink/85 px-1.5 py-0.5 text-[10.5px] font-bold text-ivory">
                                   대표
                                 </span>
                               )}
                             </div>
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-[12.5px] font-semibold text-ink">
+                              <p className="truncate text-[13.5px] font-semibold text-ink">
                                 {photoFiles[index]?.name || `아이 사진 ${index + 1}`}
                               </p>
-                              <p className="mt-0.5 text-[11px] text-ink-muted">
+                              <p className="mt-0.5 text-[12px] text-ink-muted">
                                 {photoFiles[index] ? formatBytes(photoFiles[index].size) : ""}{" "}
                                 {index === 0 ? "· 대표 사진" : "· 추가 사진"}
                               </p>
                               <button
                                 type="button"
                                 onClick={() => removePhotoAt(index)}
-                                className="mt-1.5 inline-flex items-center rounded-full border border-coral/30 bg-white px-3 py-1 text-[11.5px] font-semibold text-coral-dark hover:bg-coral/5"
+                                className="mt-1.5 inline-flex items-center rounded-full border border-coral/30 bg-white px-3 py-1 text-[12.5px] font-semibold text-coral-dark hover:bg-coral/5"
                               >
                                 사진 빼기
                               </button>
@@ -587,7 +598,7 @@ export default function PreviewForm({
                             ? "사진을 여기로 끌어다 놓거나 눌러서 올리기"
                             : `사진 더 추가하기 (${photoPreviews.length}/${MAX_CHILD_PHOTOS})`}
                         </span>
-                        <span className="mt-1 text-[12px] text-ink-muted">
+                        <span className="mt-1 text-[13px] text-ink-muted">
                           JPG · PNG · WEBP · HEIC · 15MB 이하 · 최대 4장 (한 번에 여러 장 선택 OK)
                         </span>
                       </label>
@@ -605,7 +616,7 @@ export default function PreviewForm({
                       }}
                     />
 
-                    <ul className="mt-3 grid gap-1.5 text-[12px] leading-relaxed text-ink-muted sm:grid-cols-2">
+                    <ul className="mt-3 grid gap-1.5 text-[13px] leading-relaxed text-ink-muted sm:grid-cols-2">
                       <li>· 정면 · 웃는 얼굴 · 다른 각도로 2~3장을 올리면 실물과 훨씬 더 닮아요.</li>
                       <li>· 얼굴이 정면을 향하고 크게 나온 사진이 좋아요.</li>
                       <li>· 원본 사진은 제작 완료 후 자동 삭제돼요.</li>
@@ -650,20 +661,20 @@ export default function PreviewForm({
 
                   {/* 3대 장르 + 스토리 미리보기 */}
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-coral-dark">
+                    <p className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-coral-dark">
                       Step 2 · 3대 장르 &amp; 스토리 미리보기
                     </p>
-                    <h2 className="mt-1 font-serif text-2xl font-bold text-ink">
+                    <h2 className="mt-1 text-[24px] font-extrabold tracking-[-0.025em] text-ink">
                       어떤 이야기로 미리 보여 드릴까요?
                     </h2>
-                    <p className="mt-2 text-[12.5px] leading-relaxed text-ink-muted">
-                      3대 장르 중 하나를 고르고 원클릭 프리셋을 눌러 보세요. 아이 이름의 받침에 맞춰
-                      이/가 · 은/는 · 아/야 조사가 자동으로 바뀐 스토리 미리보기를 바로 확인할 수 있어요.
+                    <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">
+                      장르를 고르고 원클릭 프리셋을 누르면 아이 이름의 받침에 맞춘 스토리 미리보기가 바로 바뀌어요.
                     </p>
 
                     <div className="mt-4 grid gap-3 sm:grid-cols-3" role="group" aria-label="3대 장르 선택">
                       {GENRES.map((genre) => {
                         const active = genreId === genre.id;
+                        const theme = GENRE_THEMES[genre.id];
                         return (
                           <button
                             key={genre.id}
@@ -671,21 +682,40 @@ export default function PreviewForm({
                             aria-pressed={active}
                             data-testid={`preview-genre-${genre.id}`}
                             onClick={() => setGenreId(genre.id)}
-                            className={`rounded-2xl border p-4 text-left transition ${
+                            className={`group relative overflow-hidden rounded-[24px] border-2 p-2.5 text-left transition duration-200 active:scale-[0.97] ${
                               active
-                                ? "border-ink bg-ink text-ivory shadow-soft"
-                                : "border-ink/[0.12] bg-white text-ink hover:border-ink/35"
+                                ? `${theme.cardActive} ${theme.ring} ring-4 ${theme.shadow}`
+                                : `${theme.cardIdle} hover:-translate-y-0.5 hover:shadow-soft`
                             }`}
                           >
-                            <span className="text-[24px] leading-none" aria-hidden="true">
-                              {genre.emoji}
+                            <span className="relative block overflow-hidden rounded-2xl ring-1 ring-black/5">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={theme.image}
+                                alt={theme.imageAlt}
+                                loading="lazy"
+                                className="aspect-video w-full object-cover transition duration-500 group-hover:scale-105"
+                              />
+                              <span className="absolute left-2 top-2 rounded-full bg-white/95 px-2.5 py-1 text-[11.5px] font-extrabold text-ink shadow-soft">
+                                {theme.sticker}
+                              </span>
+                              {active && (
+                                <span
+                                  aria-hidden="true"
+                                  className={`absolute right-2 top-2 flex h-8 w-8 animate-pop items-center justify-center rounded-full ${theme.check} text-[15px] font-black text-white ring-2 ring-white shadow-lift`}
+                                >
+                                  ✓
+                                </span>
+                              )}
                             </span>
-                            <span className="mt-2 block text-[14px] font-bold">{genre.label}</span>
-                            <span
-                              className={`mt-1 block text-[11.5px] leading-snug ${
-                                active ? "text-white/65" : "text-ink-muted"
-                              }`}
-                            >
+                            <span className="mt-2.5 flex items-center gap-2 px-1 text-[16px] font-extrabold text-ink">
+                              <span aria-hidden="true">{genre.emoji}</span>
+                              {genre.label}
+                            </span>
+                            <span className={`mt-1 block px-1 text-[14.5px] font-extrabold leading-snug ${theme.accentText}`}>
+                              {theme.vivid}
+                            </span>
+                            <span className="mt-1 block px-1 pb-1 text-[13px] font-medium leading-snug text-ink-soft">
                               {genre.tagline}
                             </span>
                           </button>
@@ -694,10 +724,12 @@ export default function PreviewForm({
                     </div>
 
                     <div className="mt-4">
-                      <p className="mb-2 text-[12px] font-bold text-ink">원클릭 프리셋</p>
-                      <div className="flex flex-wrap gap-2" role="group" aria-label="장르 프리셋 선택">
+                      <p className="mb-2 text-[14px] font-extrabold text-ink">원클릭 프리셋</p>
+                      <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label="장르 프리셋 선택">
                         {genrePresets.map((preset) => {
                           const active = preset.id === selectedPresetId;
+                          const visual = getPresetVisual(preset.id);
+                          const theme = getGenreTheme(genreId);
                           return (
                             <button
                               key={preset.id}
@@ -705,13 +737,33 @@ export default function PreviewForm({
                               aria-pressed={active}
                               data-testid={`preview-preset-${preset.id}`}
                               onClick={() => setPresetForGenre(preset.id)}
-                              className={`chip ${active ? "chip-active" : ""}`}
+                              className={`group flex items-center gap-2.5 rounded-2xl border-2 p-2 text-left transition duration-150 active:scale-[0.97] ${
+                                active
+                                  ? `${theme.presetActive} ${theme.ring} ring-4 shadow-soft`
+                                  : "border-ink/[0.1] bg-white hover:-translate-y-0.5 hover:border-coral/40 hover:shadow-soft"
+                              }`}
                             >
-                              <span aria-hidden="true" className="mr-1">{preset.emoji}</span>
-                              {preset.label}
-                              {preset.subtitle && (
-                                <span className="ml-1 text-[11px] font-medium opacity-70">
-                                  ({preset.subtitle})
+                              {visual && (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={visual.image}
+                                  alt={visual.imageAlt}
+                                  loading="lazy"
+                                  className="h-14 w-20 shrink-0 rounded-xl object-cover ring-1 ring-black/5"
+                                />
+                              )}
+                              <span className="min-w-0 flex-1">
+                                <span className="flex items-center gap-1 text-[14px] font-extrabold text-ink">
+                                  <span aria-hidden="true">{preset.emoji}</span>
+                                  <span className="truncate">{preset.label}</span>
+                                </span>
+                                <span className="mt-0.5 block text-[12.5px] font-bold leading-snug text-coral-dark">
+                                  {visual?.copy ?? preset.subtitle}
+                                </span>
+                              </span>
+                              {active && (
+                                <span className="mr-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-coral text-[13px] font-black text-white shadow-soft">
+                                  ✓
                                 </span>
                               )}
                             </button>
@@ -722,7 +774,7 @@ export default function PreviewForm({
 
                     {genreId === "story" && (
                       <div className="mt-3 flex flex-wrap items-center gap-2">
-                        <span className="text-[12px] font-bold text-ink">재생 모드</span>
+                        <span className="text-[13px] font-bold text-ink">재생 모드</span>
                         {STORY_MODES.map((mode) => {
                           const active = storyMode === mode.id;
                           return (
@@ -731,7 +783,7 @@ export default function PreviewForm({
                               type="button"
                               aria-pressed={active}
                               onClick={() => setStoryMode(mode.id)}
-                              className={`rounded-full px-3 py-1.5 text-[12px] font-bold transition ${
+                              className={`rounded-full px-3 py-1.5 text-[13px] font-bold transition ${
                                 active
                                   ? "bg-ink text-ivory"
                                   : "border border-ink/15 bg-white text-ink-soft hover:border-ink/40"
@@ -749,11 +801,11 @@ export default function PreviewForm({
                       data-testid="preview-story-box"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-amber-soft">
+                        <p className="text-[11.5px] font-bold uppercase tracking-[0.18em] text-amber-soft">
                           Story Preview · {storyPreview.genreLabel}
                           {storyPreview.modeLabel ? ` · ${storyPreview.modeEmoji} ${storyPreview.modeLabel}` : ""}
                         </p>
-                        <span className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[10.5px] font-bold text-white/80">
+                        <span className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[11.5px] font-bold text-white/80">
                           {storyPreview.usingSampleName
                             ? "이름을 입력하면 바로 반영"
                             : `${storyPreview.name} 이름 적용`}
@@ -762,13 +814,13 @@ export default function PreviewForm({
                       <h3 className="mt-2 text-[19px] font-extrabold tracking-tight text-white sm:text-[22px]">
                         {storyPreview.presetEmoji} {storyPreview.title}
                       </h3>
-                      <div className="mt-3 space-y-2 rounded-2xl border border-white/10 bg-white/[0.05] p-3.5 text-[13px] leading-relaxed text-white/85">
+                      <div className="mt-3 space-y-2 rounded-2xl border border-white/10 bg-white/[0.05] p-3.5 text-[14px] leading-relaxed text-white/85">
                         {storyPreview.narration.map((line) => (
                           <p key={line}>{line}</p>
                         ))}
                         <p className="font-bold text-amber-soft">{storyPreview.dialogue}</p>
                       </div>
-                      <p className="mt-2.5 text-[11.5px] leading-relaxed text-white/55">
+                      <p className="mt-2.5 text-[13px] leading-relaxed text-white/75">
                         아이 이름의 받침에 맞춰{" "}
                         <strong className="font-semibold text-white/80">이/가 · 은/는 · 아/야</strong>{" "}
                         조사가 자동으로 붙어요.{" "}
@@ -778,8 +830,8 @@ export default function PreviewForm({
                       </p>
                     </div>
 
-                    <div className="mt-3 rounded-2xl border border-coral/20 bg-coral/[0.05] p-4 text-[12.5px] leading-relaxed text-ink-soft">
-                      <p className="text-[13px] font-bold text-ink">
+                    <div className="mt-3 rounded-2xl border border-coral/20 bg-coral/[0.05] p-4 text-[13.5px] leading-relaxed text-ink-soft">
+                      <p className="text-[14px] font-bold text-ink">
                         👨‍👩‍👧 엄마·아빠도 실제 사진으로 조연 출연!
                       </p>
                       <p className="mt-1">
@@ -791,10 +843,10 @@ export default function PreviewForm({
 
                   {/* art style */}
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-coral-dark">
+                    <p className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-coral-dark">
                       Step 3 · 화풍 선택
                     </p>
-                    <h3 className="mt-1 font-serif text-2xl font-bold text-ink">
+                    <h3 className="mt-1 text-[24px] font-extrabold tracking-[-0.025em] text-ink">
                       어떤 화풍으로 그려 볼까요?
                     </h3>
                     <div className="mt-5 grid gap-3 sm:grid-cols-2" role="group" aria-label="화풍 선택">
@@ -806,20 +858,30 @@ export default function PreviewForm({
                             type="button"
                             aria-pressed={active}
                             onClick={() => setArtStyle(style.id)}
-                            className={`overflow-hidden rounded-2xl border text-left transition ${
+                            className={`group relative overflow-hidden rounded-2xl border-2 text-left transition duration-200 active:scale-[0.98] ${
                               active
-                                ? "border-coral bg-coral/[0.06] ring-2 ring-coral/30"
-                                : "border-ink/[0.12] bg-white hover:border-ink/35"
+                                ? "border-coral bg-coral/[0.06] ring-4 ring-coral/30 shadow-soft"
+                                : "border-ink/[0.12] bg-white hover:-translate-y-0.5 hover:border-coral/50 hover:shadow-soft"
                             }`}
                           >
                             {style.sampleImage ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={style.sampleImage}
-                                alt={style.sampleAlt ?? `${style.label} 화풍 예시`}
-                                loading="lazy"
-                                className="aspect-[16/10] w-full object-cover"
-                              />
+                              <span className="relative block overflow-hidden">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                  src={style.sampleImage}
+                                  alt={style.sampleAlt ?? `${style.label} 화풍 예시`}
+                                  loading="lazy"
+                                  className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+                                />
+                                {active && (
+                                  <span
+                                    aria-hidden="true"
+                                    className="absolute right-3 top-3 flex h-8 w-8 animate-pop items-center justify-center rounded-full bg-coral text-[15px] font-black text-white ring-2 ring-white shadow-lift"
+                                  >
+                                    ✓
+                                  </span>
+                                )}
+                              </span>
                             ) : (
                               <div
                                 aria-hidden="true"
@@ -830,16 +892,16 @@ export default function PreviewForm({
                             )}
                             <span className="block p-4">
                               <span className="flex flex-wrap items-center gap-2">
-                                <span className="text-[14px] font-bold text-ink">{style.label}</span>
+                                <span className="text-[16px] font-extrabold text-ink">{style.label}</span>
                                 {active && (
-                                  <span className="rounded-full bg-coral px-2 py-0.5 text-[10.5px] font-bold text-white">
-                                    선택됨
+                                  <span className="rounded-full bg-coral px-2.5 py-0.5 text-[12px] font-extrabold text-white">
+                                    ✓ 선택됨
                                   </span>
                                 )}
                               </span>
-                              <span className="mt-1 block text-[12px] leading-relaxed text-ink-muted">{style.desc}</span>
+                              <span className="mt-1 block text-[14px] leading-relaxed text-ink-soft">{style.desc}</span>
                               {style.sampleAlt && (
-                                <span className="mt-1.5 block text-[11px] font-semibold text-coral-dark">{style.sampleAlt}</span>
+                                <span className="mt-1.5 block text-[12.5px] font-bold text-coral-dark">{style.sampleAlt}</span>
                               )}
                             </span>
                           </button>
@@ -850,10 +912,10 @@ export default function PreviewForm({
 
                   {/* phone + consent */}
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-coral-dark">
+                    <p className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-coral-dark">
                       Step 4 · 연락처
                     </p>
-                    <h3 className="mt-1 font-serif text-2xl font-bold text-ink">
+                    <h3 className="mt-1 text-[26px] font-black tracking-[-0.03em] text-ink">
                       어디로 미리보기를 보내 드릴까요?
                     </h3>
                     <div className="mt-5">
@@ -876,7 +938,7 @@ export default function PreviewForm({
                       </p>
                     </div>
 
-                    <label className="mt-5 flex cursor-pointer items-start gap-2.5 rounded-2xl bg-stone/60 px-4 py-3 text-[13px] leading-relaxed text-ink-soft">
+                    <label className="mt-5 flex cursor-pointer items-start gap-2.5 rounded-2xl bg-stone/60 px-4 py-3 text-[14px] leading-relaxed text-ink-soft">
                       <input
                         type="checkbox"
                         checked={consent}
@@ -893,7 +955,7 @@ export default function PreviewForm({
                   {error && (
                     <div
                       role="alert"
-                      className="flex items-start gap-2.5 rounded-2xl bg-coral/[0.08] px-4 py-3 text-[13px] font-medium leading-relaxed text-coral-dark"
+                      className="flex items-start gap-2.5 rounded-2xl bg-coral/[0.08] px-4 py-3 text-[14px] font-medium leading-relaxed text-coral-dark"
                     >
                       <svg viewBox="0 0 24 24" className="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                         <circle cx="12" cy="12" r="9" />
@@ -904,22 +966,28 @@ export default function PreviewForm({
                   )}
 
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-[12px] leading-relaxed text-ink-muted">
+                    <p className="text-[13px] leading-relaxed text-ink-muted">
                       체험 비용 <strong className="font-bold text-coral-dark">0원</strong> · 결제 정보를 입력할 필요가 없어요.
                     </p>
                     <button
                       type="button"
                       onClick={handleSubmit}
                       disabled={submitting}
-                      className="btn-coral !px-7 !py-4 !text-[15px]"
+                      className="btn-coral relative !px-8 !py-4 !text-[16px]"
                     >
-                      {submitting ? "신청 접수 중..." : "0원 무료 캐릭터 체험 신청하기"}
+                      <span
+                        aria-hidden="true"
+                        className="absolute -right-2 -top-2.5 rounded-full bg-amber-soft px-2 py-0.5 text-[11.5px] font-black text-ink ring-2 ring-white"
+                      >
+                        0원
+                      </span>
+                      {submitting ? "신청 접수 중..." : "0원 무료 캐릭터 체험 신청하기 →"}
                     </button>
                   </div>
                 </div>
               </div>
 
-              <p className="mt-5 text-center text-[12px] leading-relaxed text-ink-muted">
+              <p className="mt-5 text-center text-[13px] leading-relaxed text-ink-muted">
                 신청 내용은 안전하게 서버에 저장돼요 · 무료 체험은 연락처당 1회만 제공돼요
               </p>
             </div>
@@ -931,10 +999,10 @@ export default function PreviewForm({
           <div className="container-page">
             <div className="mx-auto mb-8 max-w-2xl text-center">
               <span className="eyebrow justify-center">Art Style Samples</span>
-              <h2 className="mt-3 font-serif text-3xl font-bold tracking-tight sm:text-4xl">
+              <h2 className="mt-3 text-[30px] font-extrabold tracking-[-0.03em] sm:text-[38px]">
                 화풍 예시를 먼저 비교해 보세요
               </h2>
-              <p className="mt-3 text-[14px] leading-relaxed text-ink-soft">
+              <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">
                 포근한 파스텔 · 입체 애니메이션풍 · 실사 판타지 · 클래식 동화, 네 가지 화풍의 익명화된 실제 샘플이에요.
               </p>
             </div>
@@ -949,13 +1017,13 @@ export default function PreviewForm({
                     className="aspect-[4/3] w-full rounded-[1.3rem] object-cover"
                   />
                   <figcaption className="px-3 pb-2 pt-3">
-                    <p className="text-[14px] font-bold text-ink">{style.sampleAlt ?? `${style.label} 화풍 예시`}</p>
-                    <p className="mt-1 text-[12.5px] leading-relaxed text-ink-muted">{style.desc}</p>
+                    <p className="text-[15px] font-bold text-ink">{style.sampleAlt ?? `${style.label} 화풍 예시`}</p>
+                    <p className="mt-1 text-[13.5px] leading-relaxed text-ink-muted">{style.desc}</p>
                   </figcaption>
                 </figure>
               ))}
             </div>
-            <p className="mt-5 text-center text-[12px] text-ink-muted">
+            <p className="mt-5 text-center text-[13px] text-ink-muted">
               * 화풍 예시 이미지는 익명화된 샘플이에요. 실제 주문은 우리 아이 사진으로 새로 제작돼요.
             </p>
           </div>
@@ -965,28 +1033,28 @@ export default function PreviewForm({
         <section className="py-14 sm:py-20">
           <div className="container-page">
             <div className="mx-auto max-w-4xl rounded-[2.2rem] bg-ink px-6 py-10 text-ivory sm:px-10">
-              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-amber-soft">After Preview</p>
-              <h2 className="mt-3 font-serif text-2xl font-bold sm:text-3xl">
+              <p className="text-[12px] font-extrabold uppercase tracking-[0.2em] text-amber-soft">After Preview</p>
+              <h2 className="mt-3 text-[26px] font-extrabold tracking-[-0.03em] sm:text-[32px]">
                 체험이 마음에 들면, 이어서 영화로 만나요
               </h2>
-              <p className="mt-3 text-[14px] leading-relaxed text-white/70">
+              <p className="mt-3 text-[15px] leading-relaxed text-white/70">
                 모든 유료 상품은 {QUALITY_STANDARD_SUMMARY} 품질 기준을 똑같이 지켜요. 러닝타임과 굿즈 구성만 다를 뿐이에요.
               </p>
               <div className="mt-6 grid gap-3 sm:grid-cols-3">
                 <Link href="/order?package=mini_movie" className="rounded-2xl bg-white/[0.08] p-4 transition hover:bg-white/[0.14]">
-                  <p className="text-[12px] font-semibold text-amber-soft">미니 동화 영화</p>
-                  <p className="mt-1 font-serif text-2xl font-bold">{formatWon(9900)}</p>
-                  <p className="mt-1.5 text-[12px] leading-relaxed text-white/60">올모션 1분 30초 완결편 · 캐릭터 시트 포함</p>
+                  <p className="text-[13px] font-semibold text-amber-soft">미니 동화 영화</p>
+                  <p className="mt-1 text-[26px] font-black tracking-[-0.03em]">{formatWon(9900)}</p>
+                  <p className="mt-1.5 text-[14px] leading-relaxed text-white/80">올모션 1분 30초 완결편 · 캐릭터 시트 포함</p>
                 </Link>
                 <Link href="/order?package=full_movie" className="rounded-2xl bg-white/[0.08] p-4 transition hover:bg-white/[0.14]">
-                  <p className="text-[12px] font-semibold text-amber-soft">풀 장편 영화 · 추천·인기</p>
-                  <p className="mt-1 font-serif text-2xl font-bold">{formatWon(19900)}</p>
-                  <p className="mt-1.5 text-[12px] leading-relaxed text-white/60">올모션 3분 30초 극장판 · 대사 무제한 수정 · 얼굴 10회 수정 보장</p>
+                  <p className="text-[13px] font-semibold text-amber-soft">풀 장편 영화 · 추천·인기</p>
+                  <p className="mt-1 text-[26px] font-black tracking-[-0.03em]">{formatWon(19900)}</p>
+                  <p className="mt-1.5 text-[14px] leading-relaxed text-white/80">올모션 3분 30초 극장판 · 대사 무제한 수정 · 얼굴 10회 수정 보장</p>
                 </Link>
                 <Link href="/order?package=gift_set" className="rounded-2xl bg-white/[0.08] p-4 transition hover:bg-white/[0.14]">
-                  <p className="text-[12px] font-semibold text-amber-soft">잠자리 무드등 선물 세트</p>
-                  <p className="mt-1 font-serif text-2xl font-bold">{formatWon(39000)}</p>
-                  <p className="mt-1.5 text-[12px] leading-relaxed text-white/60">풀 장편 영화 + {GOODS.find((g) => g.id === "led-lamp")?.name ?? "아크릴 LED 무드등"} + NFC 키링</p>
+                  <p className="text-[13px] font-semibold text-amber-soft">잠자리 무드등 선물 세트</p>
+                  <p className="mt-1 text-[26px] font-black tracking-[-0.03em]">{formatWon(39000)}</p>
+                  <p className="mt-1.5 text-[14px] leading-relaxed text-white/80">풀 장편 영화 + {GOODS.find((g) => g.id === "led-lamp")?.name ?? "아크릴 LED 무드등"} + NFC 키링</p>
                 </Link>
               </div>
             </div>
@@ -1012,13 +1080,13 @@ function PreviewTopBar() {
             </svg>
           </span>
           <span className="flex flex-col leading-none">
-            <span className="font-serif text-lg font-bold tracking-tight text-ink">꿈결공방</span>
-            <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.24em] text-ink-muted">
+            <span className="text-[19px] font-extrabold tracking-tight tracking-tight text-ink">꿈결공방</span>
+            <span className="mt-1 text-[10px] font-semibold uppercase tracking-[0.24em] text-ink-muted">
               Free Preview
             </span>
           </span>
         </Link>
-        <Link href="/order" className="text-[12.5px] font-semibold text-ink-soft underline underline-offset-4 hover:text-ink">
+        <Link href="/order" className="text-[13.5px] font-semibold text-ink-soft underline underline-offset-4 hover:text-ink">
           바로 주문하러 가기 →
         </Link>
       </div>

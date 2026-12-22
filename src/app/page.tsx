@@ -22,6 +22,7 @@ import {
   QUALITY_STANDARD,
   SUPPORT_CAST_PRESETS,
 } from "@/lib/catalog";
+import { GENRE_THEMES } from "@/lib/genre-theme";
 
 const SAMPLE_SUBTITLES: SubtitleCue[] = [
   {
@@ -84,20 +85,19 @@ const PROCESS_POINTS = [
   {
     number: "01",
     title: "얼굴만 추출해 한 화풍으로",
-    description:
-      "사진을 그대로 붙여 넣지 않아요. 얼굴 특징만 분석해 몸·옷차림·배경을 하나의 손그림 화풍으로 새로 그려요.",
+    description: "사진을 그대로 붙이지 않아요. 얼굴 특징만 분석해 한 화풍으로 새로 그려요.",
   },
   {
     number: "02",
     title: "단짝 캐릭터와 표정·옷차림 변화",
     description:
-      "동물, 공주·왕자 친구, 애착 사물 의인화 중 단짝을 정하고 영화 내내 곁을 지키게 해요. 장면마다 표정과 옷차림, 행동이 달라져요.",
+      "동물·공주왕자·애착 사물 중 단짝을 정하면 영화 내내 곁을 지키고, 장면마다 표정과 옷차림이 바뀌어요.",
   },
   {
     number: "03",
-    title: "1분 30초 미니부터 3분 30초 장편, 그리고 굿즈까지",
+    title: "미니부터 3분 30초 장편, 그리고 굿즈까지",
     description:
-      "정지화면 0 · 전진 트래킹 · 아이 얼굴 100% 반영 · 매번 새로운 오프닝. 9,900원 미니 동화로 가볍게 시작하거나, 19,900원 풀 장편·잠자리 무드등 선물 세트로 이어 가요.",
+      "정지화면 0 · 전진 트래킹 · 새 오프닝. 9,900원 미니 동화부터 19,900원 풀 장편·무드등 세트까지.",
   },
 ];
 
@@ -239,6 +239,41 @@ const ALL_IN_ONE = [
   },
 ] as const;
 
+const ALL_IN_ONE_THEME = [
+  {
+    card: "border-amber-200 bg-gradient-to-br from-amber-50 via-orange-50/60 to-white shadow-story",
+    icon: "bg-amber-100 text-amber-900",
+    source: "bg-amber-100 text-amber-900",
+    check: "text-amber-500",
+    image: "/assets/tale-cape.jpg",
+    imageAlt: "별빛 망토를 입은 아이와 단짝 공룡이 반달에게 손짓하는 감성 동화 샘플 장면",
+  },
+  {
+    card: "border-blue-200 bg-gradient-to-br from-blue-50 via-indigo-50/60 to-white shadow-hero",
+    icon: "bg-blue-100 text-blue-900",
+    source: "bg-blue-100 text-blue-900",
+    check: "text-blue-500",
+    image: "/samples/classic-storybook.jpg",
+    imageAlt: "달빛 아래 들꽃밭을 걷는 아이와 작은 공룡 친구 — 클래식 동화 샘플 장면",
+  },
+  {
+    card: "border-emerald-200 bg-gradient-to-br from-emerald-50 via-green-50/60 to-white shadow-edu",
+    icon: "bg-emerald-100 text-emerald-900",
+    source: "bg-emerald-100 text-emerald-900",
+    check: "text-emerald-500",
+    image: "/assets/tale-pajama.jpg",
+    imageAlt: "별무늬 잠옷을 입고 창밖 별을 바라보는 아이 — 잠자리 동화 샘플 장면",
+  },
+  {
+    card: "border-ink bg-gradient-to-br from-ink via-[#231F1B] to-[#3A2620] text-ivory shadow-lift",
+    icon: "bg-white/10",
+    source: "bg-amber-soft text-ink",
+    check: "text-amber-soft",
+    image: "/samples/pongpongi-v2-scene5.jpg",
+    imageAlt: "별이 내려앉은 숲길을 엄마와 아이, 작은 강아지가 손을 잡고 걷는 실사 판타지 샘플 장면",
+  },
+] as const;
+
 type StyleWithSample = (typeof ART_STYLES)[number] & { sampleImage: string };
 const STYLE_SAMPLES = ART_STYLES.filter(
   (style): style is StyleWithSample => Boolean(style.sampleImage)
@@ -318,21 +353,35 @@ export default function HomePage() {
       <main className="overflow-x-clip">
         {/* ================= HERO ================= */}
         <section className="hero-mesh relative overflow-hidden">
-          <div className="container-page relative grid items-center gap-5 pb-10 pt-5 sm:gap-10 sm:pb-14 sm:pt-10 lg:grid-cols-[1.04fr_1fr] lg:gap-12 lg:pb-20 lg:pt-14">
+          <div className="container-page relative grid items-center gap-4 pb-8 pt-4 sm:gap-10 sm:pb-14 sm:pt-10 lg:grid-cols-[1.04fr_1fr] lg:gap-12 lg:pb-20 lg:pt-14">
             <div className="animate-fade-up">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-white/70 px-3 py-1.5 text-[11px] font-bold tracking-tight text-ink-soft shadow-soft backdrop-blur">
-                <span className="h-1.5 w-1.5 rounded-full bg-coral" />
-                0원 무료 캐릭터 체험 · 3대 장르 · 미니 동화 9,900원~
+              <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-coral/20 bg-white/90 px-2.5 py-1.5 text-[12px] font-extrabold tracking-tight text-ink-soft shadow-soft backdrop-blur">
+                <span className="rounded-full bg-coral px-2 py-0.5 text-[11.5px] font-black text-white shadow-soft">
+                  0원 체험
+                </span>
+                3대 장르 · 미니 동화 9,900원~
               </span>
 
-              <h1 className="mt-3 text-[34px] font-extrabold leading-[1.13] tracking-[-0.05em] text-ink sm:mt-5 sm:text-[54px] lg:text-[64px]">
+              <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[13px] font-extrabold sm:mt-4 sm:text-[15px]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-story-soft px-3 py-1.5 text-story-deep">
+                  📷 우리 아이 사진
+                </span>
+                <span aria-hidden="true" className="text-coral">
+                  →
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-hero-soft px-3 py-1.5 text-hero-deep">
+                  🎬 3분 동화 영화
+                </span>
+              </div>
+
+              <h1 className="mt-2 text-[34px] font-extrabold leading-[1.12] tracking-[-0.05em] text-ink sm:mt-4 sm:text-[54px] lg:text-[64px]">
                 우리 아이가
                 <br />
                 <span className="relative inline-block">
                   <span className="relative z-10 text-coral">진짜 주인공</span>
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0.5 z-0 h-2.5 -rotate-1 rounded-full bg-amber-soft/65 sm:bottom-2 sm:h-4"
+                    className="absolute inset-x-0 bottom-0.5 z-0 h-3 -rotate-1 rounded-full bg-amber-soft/70 sm:bottom-2 sm:h-4"
                   />
                 </span>
                 인
@@ -340,19 +389,43 @@ export default function HomePage() {
                 동화 영화
               </h1>
 
-              <p className="mt-3 max-w-lg text-[14px] leading-relaxed text-ink-soft sm:mt-5 sm:text-[16px]">
-                사진 2~3장을 올리면 실물과 훨씬 더 닮아요. 아이 얼굴 그대로,{" "}
-                <strong className="font-bold text-ink">정지화면 0 · 올모션</strong>으로 흐르는{" "}
-                <strong className="font-bold text-ink">3대 장르</strong> 동화 영화를{" "}
-                <strong className="font-bold text-ink">9,900원부터</strong>.
+              <p className="mt-2.5 max-w-lg text-[15px] font-semibold leading-snug text-ink-soft sm:mt-4 sm:text-[17px]">
+                <strong className="font-extrabold text-ink">우리 아이가 진짜 영화 주인공이 된다면?</strong>{" "}
+                사진 1~4장이면 OK!{" "}
+                <strong className="font-extrabold text-coral-dark">0원 체험</strong>부터{" "}
+                <strong className="font-extrabold text-ink">9,900원</strong>까지.
               </p>
 
-              <div className="mt-4 flex flex-wrap gap-1.5">
+              <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-2 sm:mt-6">
+                <Link
+                  href="/preview"
+                  data-testid="hero-cta-preview"
+                  className="btn-coral relative !px-6 !py-4 !text-[15.5px] sm:!px-8 sm:!py-4 sm:!text-[17px]"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="absolute -right-2 -top-2.5 inline-flex animate-wiggle items-center rounded-full bg-amber-soft px-2 py-0.5 text-[11px] font-black text-ink shadow-soft ring-2 ring-white"
+                  >
+                    0원
+                  </span>
+                  0원 무료 캐릭터 체험
+                  <ArrowRight className="h-5 w-5" />
+                </Link>
+                <Link
+                  href="/order"
+                  className="inline-flex items-center gap-1 text-[14.5px] font-extrabold text-ink underline decoration-coral/50 decoration-2 underline-offset-4 transition hover:text-coral-dark"
+                >
+                  9,900원부터 주문
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+
+              <div className="mt-3 hidden flex-wrap gap-1.5 sm:flex">
                 {GENRES.map((genre) => (
                   <a
                     key={genre.id}
                     href="#genres"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-white/80 px-3 py-1.5 text-[12px] font-bold text-ink-soft shadow-soft transition hover:border-coral/50 hover:text-coral-dark"
+                    className={`inline-flex items-center gap-1.5 rounded-full border-2 px-3.5 py-1.5 text-[13px] font-extrabold transition duration-150 hover:-translate-y-0.5 active:scale-[0.96] ${GENRE_THEMES[genre.id].chip}`}
                   >
                     <span aria-hidden="true">{genre.emoji}</span>
                     {genre.label}
@@ -360,24 +433,7 @@ export default function HomePage() {
                 ))}
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2.5 sm:mt-7">
-                <Link
-                  href="/preview"
-                  className="btn-coral !px-6 !py-3.5 !text-[14px] shadow-lift sm:!px-7 sm:!py-4 sm:!text-[15px]"
-                >
-                  0원 무료 캐릭터 체험
-                  <ArrowRight />
-                </Link>
-                <Link
-                  href="/order"
-                  className="inline-flex items-center gap-1 text-[13px] font-bold text-ink underline decoration-ink/25 decoration-2 underline-offset-4 transition hover:text-coral-dark"
-                >
-                  9,900원부터 주문
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-
-              <ul className="mt-5 hidden flex-wrap gap-x-5 gap-y-1.5 text-[12.5px] font-medium text-ink-muted sm:flex">
+              <ul className="mt-5 hidden flex-wrap gap-x-5 gap-y-1.5 text-[13px] font-semibold text-ink-soft sm:flex">
                 <li className="flex items-center gap-1.5">
                   <span className="text-coral">✓</span> 사진 1~4장으로 더 닮게
                 </li>
@@ -410,7 +466,7 @@ export default function HomePage() {
                 {TICKER_ITEMS.map((item) => (
                   <span
                     key={`${dup}-${item}`}
-                    className="flex items-center gap-5 px-5 text-[11.5px] font-bold uppercase tracking-[0.1em] text-ivory/90"
+                    className="flex items-center gap-5 px-5 text-[12.5px] font-bold uppercase tracking-[0.08em] text-ivory/90"
                   >
                     {item}
                     <span className="text-amber-soft">✦</span>
@@ -424,23 +480,24 @@ export default function HomePage() {
         {/* ================= 3대 장르 ================= */}
         <section
           id="genres"
-          className="scroll-mt-24 border-b border-ink/[0.06] bg-ivory py-14 sm:py-24"
+          className="scroll-mt-24 border-b border-ink/[0.06] bg-gradient-to-b from-[#FFF6E6] via-ivory to-[#FFFDF9] py-14 sm:py-24"
         >
           <div className="container-page">
             <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
               <div className="max-w-2xl">
                 <span className="eyebrow">3 Genres · All-in-One</span>
-                <h2 className="mt-3 text-[30px] font-extrabold leading-[1.16] tracking-[-0.04em] sm:text-[42px]">
+                <h2 className="mt-3 text-[31px] font-extrabold leading-[1.16] tracking-[-0.04em] sm:text-[44px]">
                   동화 · 히어로 액션 · 교육·훈육,
                   <br />
                   <span className="text-coral">3대 장르 완전체</span>
                 </h2>
-                <p className="mt-4 text-[14.5px] leading-relaxed text-ink-soft">
-                  우리 아이에게 맞는 장르를 고르고 원클릭 프리셋만 누르면 스토리가 완성돼요.
-                  무료 체험에서 <strong className="font-bold text-ink">받침에 맞는 조사(이/가 · 은/는 · 아/야)</strong>까지 자동으로 붙은 스토리 미리보기를 먼저 확인해 보세요.
+                <p className="mt-3 text-[15.5px] font-semibold leading-snug text-ink-soft sm:text-[17px]">
+                  장르를 누르면{" "}
+                  <strong className="font-extrabold text-ink">받침 조사까지 맞춘 스토리 미리보기</strong>가
+                  바로 떠요.
                 </p>
               </div>
-              <span className="badge-soft w-fit">장르를 눌러 프리셋 · 미리보기 확인</span>
+              <span className="badge-soft w-fit animate-bob">👇 장르를 눌러 프리셋 · 미리보기 확인</span>
             </div>
             <GenreShowcase />
           </div>
@@ -454,68 +511,83 @@ export default function HomePage() {
           <div className="container-page">
             <div className="mx-auto mb-9 max-w-2xl text-center">
               <span className="eyebrow justify-center">All-in-One</span>
-              <h2 className="mt-3 text-[30px] font-extrabold leading-[1.16] tracking-[-0.04em] sm:text-[42px]">
+              <h2 className="mt-3 text-[31px] font-extrabold leading-[1.16] tracking-[-0.04em] sm:text-[44px]">
                 경쟁사 장점은 다 모으고,
                 <br />
                 <span className="text-coral">퐁퐁이만의 독점 강점</span>까지
               </h2>
-              <p className="mt-4 text-[14.5px] leading-relaxed text-ink-soft">
-                라라비의 육아 공감 · 만개동화의 언어 선택과 선물 제작권 · 테일코코의 수정 보장과 모드까지.
-                모든 강점을 한곳에 담았어요.
+              <p className="mt-3 text-[15.5px] font-semibold leading-snug text-ink-soft sm:text-[17px]">
+                라라비 · 만개동화 · 테일코코의 강점에{" "}
+                <strong className="font-extrabold text-ink">퐁퐁이 독점</strong>까지, 전부 한곳에.
               </p>
             </div>
 
             <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-              {ALL_IN_ONE.map((card, index) => (
-                <article
-                  key={card.id}
-                  className={`flex flex-col rounded-[26px] border p-5 shadow-soft ${
-                    index === 3
-                      ? "border-ink bg-ink text-ivory"
-                      : "border-ink/[0.06] bg-white"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[24px] leading-none" aria-hidden="true">
-                      {card.emoji}
-                    </span>
-                    <span
-                      className={`rounded-full px-2.5 py-1 text-[10.5px] font-bold ${
-                        index === 3
-                          ? "bg-white/10 text-amber-soft"
-                          : "bg-stone text-ink-muted"
+              {ALL_IN_ONE.map((card, index) => {
+                const theme = ALL_IN_ONE_THEME[index] ?? ALL_IN_ONE_THEME[0];
+                const dark = index === 3;
+                return (
+                  <article
+                    key={card.id}
+                    className={`group flex flex-col rounded-[28px] border-2 p-4 shadow-soft transition duration-200 hover:-translate-y-1 sm:p-5 ${theme.card}`}
+                  >
+                    <div className="relative mb-3.5 overflow-hidden rounded-2xl ring-1 ring-black/10">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={theme.image}
+                        alt={theme.imageAlt}
+                        loading="lazy"
+                        className="aspect-video w-full object-cover transition duration-500 group-hover:scale-105"
+                      />
+                      {dark && (
+                        <span className="absolute left-2.5 top-2.5 rounded-full bg-amber-soft px-2.5 py-1 text-[11.5px] font-black text-ink shadow-soft">
+                          ⭐ 인기 BEST
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        aria-hidden="true"
+                        className={`flex h-12 w-12 items-center justify-center rounded-2xl text-[26px] leading-none shadow-soft ${theme.icon}`}
+                      >
+                        {card.emoji}
+                      </span>
+                      <span
+                        className={`rounded-full px-2.5 py-1 text-[11.5px] font-extrabold ${theme.source}`}
+                      >
+                        {card.source}
+                      </span>
+                    </div>
+                    <h3
+                      className={`mt-3.5 text-[18px] font-extrabold leading-snug tracking-[-0.02em] ${
+                        dark ? "text-white" : "text-ink"
                       }`}
                     >
-                      {card.source}
-                    </span>
-                  </div>
-                  <h3
-                    className={`mt-3 text-[16.5px] font-extrabold leading-snug tracking-[-0.02em] ${
-                      index === 3 ? "text-white" : "text-ink"
-                    }`}
-                  >
-                    {card.title}
-                  </h3>
-                  <ul className="mt-3 flex-1 space-y-2">
-                    {card.points.map((point) => (
-                      <li
-                        key={point}
-                        className={`flex items-start gap-2 text-[12.5px] leading-relaxed ${
-                          index === 3 ? "text-white/75" : "text-ink-soft"
-                        }`}
-                      >
-                        <span
-                          aria-hidden="true"
-                          className={index === 3 ? "text-amber-soft" : "text-coral"}
+                      {card.title}
+                    </h3>
+                    <ul className="mt-3 flex-1 space-y-2">
+                      {card.points.map((point) => (
+                        <li
+                          key={point}
+                          className={`flex items-start gap-2 text-[14px] font-medium leading-relaxed ${
+                            dark ? "text-white/85" : "text-ink-soft"
+                          }`}
                         >
-                          ✓
-                        </span>
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              ))}
+                          <span aria-hidden="true" className={`font-black ${theme.check}`}>
+                            ✓
+                          </span>
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    {index === 0 && (
+                      <span className="mt-4 inline-flex w-fit items-center gap-1 rounded-full bg-coral px-3 py-1.5 text-[12px] font-extrabold text-white shadow-pop">
+                        🎁 0원 체험
+                      </span>
+                    )}
+                  </article>
+                );
+              })}
             </div>
 
             {/* 만개동화 벤치마크: 사진 없이 먼저 선물하는 제작권 */}
@@ -528,10 +600,10 @@ export default function HomePage() {
                   <span className="inline-flex items-center gap-2 rounded-full bg-ink px-3 py-1.5 text-[11px] font-bold text-amber-soft">
                     🎁 {GIFT_VOUCHER_BADGE}
                   </span>
-                  <h3 className="mt-3 text-[24px] font-extrabold tracking-[-0.03em] text-ink sm:text-[32px]">
+                  <h3 className="mt-3 text-[26px] font-extrabold tracking-[-0.03em] text-ink sm:text-[34px]">
                     {GIFT_VOUCHER_TITLE}
                   </h3>
-                  <p className="mt-2 text-[13.5px] leading-relaxed text-ink-soft sm:text-[14.5px]">
+                  <p className="mt-2 text-[15px] leading-relaxed text-ink-soft sm:text-[16px]">
                     {GIFT_VOUCHER_SUMMARY}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-1.5">
@@ -566,8 +638,8 @@ export default function HomePage() {
                       {step.number}
                     </span>
                     <div className="min-w-0">
-                      <p className="text-[13.5px] font-bold text-ink">{step.title}</p>
-                      <p className="mt-0.5 text-[12px] leading-snug text-ink-muted">
+                      <p className="text-[15px] font-extrabold text-ink">{step.title}</p>
+                      <p className="mt-1 text-[13.5px] leading-snug text-ink-soft">
                         {step.description}
                       </p>
                     </div>
@@ -575,11 +647,11 @@ export default function HomePage() {
                 ))}
               </ol>
               <div className="mt-4 flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] font-bold text-ink-muted">가능한 영화 언어</span>
+                <span className="text-[12.5px] font-bold text-ink-soft">가능한 영화 언어</span>
                 {LANGUAGES.map((lang) => (
                   <span
                     key={lang.id}
-                    className="rounded-full border border-ink/10 bg-white px-2.5 py-1 text-[11px] font-semibold text-ink-soft"
+                    className="rounded-full border border-ink/10 bg-white px-2.5 py-1 text-[12px] font-bold text-ink-soft"
                   >
                     {lang.label}
                   </span>
@@ -614,15 +686,15 @@ export default function HomePage() {
                       <span className="h-1.5 w-1.5 rounded-full bg-amber-soft" />
                       실제 제작 장면 · 실사 판타지
                     </span>
-                    <span className="hidden rounded-full bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-white/70 sm:inline-flex">
+                    <span className="hidden rounded-full bg-white/15 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-white/85 sm:inline-flex">
                       Dream Workshop
                     </span>
                   </div>
                   <div>
-                    <p className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-amber-soft">
+                    <p className="text-[12px] font-extrabold uppercase tracking-[0.18em] text-amber-soft">
                       Full Motion Tale
                     </p>
-                    <h2 className="mt-2 max-w-md text-[25px] font-extrabold leading-[1.16] tracking-[-0.035em] sm:text-[36px]">
+                    <h2 className="mt-2 max-w-md text-[28px] font-extrabold leading-[1.16] tracking-[-0.035em] sm:text-[38px]">
                       한 컷도 멈추지 않는,
                       <br />
                       영화처럼 흐르는 동화
@@ -639,77 +711,86 @@ export default function HomePage() {
               </article>
 
               {/* 0 정지화면 */}
-              <article className="col-span-1 flex flex-col justify-between rounded-[24px] border border-ink/[0.06] bg-white p-4 shadow-soft sm:p-5 lg:col-span-5">
-                <p className="text-[11.5px] font-bold text-ink-muted">정지화면</p>
+              <article className="col-span-1 flex flex-col justify-between rounded-[26px] border-2 border-ink/[0.07] bg-white p-4 shadow-soft sm:p-5 lg:col-span-5">
+                <p className="text-[12.5px] font-extrabold text-ink-muted">정지화면</p>
                 <div className="mt-1 flex items-end gap-2">
                   <span className="text-[48px] font-black leading-none tracking-[-0.05em] text-ink sm:text-[60px]">
                     0
                   </span>
-                  <span className="mb-1.5 rounded-full bg-ink px-2.5 py-1 text-[10.5px] font-bold text-amber-soft">
+                  <span className="mb-1.5 rounded-full bg-ink px-2.5 py-1 text-[11.5px] font-extrabold text-amber-soft">
                     올모션
                   </span>
                 </div>
-                <p className="mt-2 text-[12px] leading-snug text-ink-muted sm:text-[12.5px]">
+                <p className="mt-2 text-[13.5px] font-medium leading-snug text-ink-soft sm:text-[14px]">
                   모든 컷이 움직이고, 카메라가 앞으로 나아가요.
                 </p>
               </article>
 
               {/* 9,900원~ */}
-              <article className="col-span-1 flex flex-col justify-between rounded-[24px] border border-coral/20 bg-coral/[0.07] p-4 sm:p-5 lg:col-span-5">
-                <p className="text-[11.5px] font-bold text-coral-dark">가벼운 시작</p>
-                <div>
-                  <p className="mt-1 text-[26px] font-black leading-none tracking-[-0.045em] text-ink sm:text-[40px]">
-                    9,900<span className="text-[16px] font-extrabold sm:text-[22px]">원~</span>
+              <article className="relative col-span-1 flex flex-col justify-between overflow-hidden rounded-[26px] bg-gradient-to-br from-coral via-[#EE6A4E] to-[#F58A3C] p-4 text-white shadow-pop sm:p-5 lg:col-span-5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[12.5px] font-extrabold text-white/95">가벼운 시작</p>
+                  <span className="rounded-full bg-white px-2.5 py-1 text-[11.5px] font-black text-coral-dark shadow-soft">
+                    가성비 BEST
+                  </span>
+                </div>
+                <div className="mt-1">
+                  <p className="text-[32px] font-black leading-none tracking-[-0.045em] text-white sm:text-[44px]">
+                    9,900<span className="text-[17px] font-extrabold sm:text-[22px]">원~</span>
                   </p>
-                  <p className="mt-1.5 text-[12.5px] font-bold text-ink-soft">1분 30초 미니 동화</p>
+                  <p className="mt-2 text-[13.5px] font-bold text-white/95">1분 30초 미니 동화</p>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-1.5">
-                  <span className="rounded-full bg-white px-2.5 py-1 text-[10.5px] font-bold text-ink-soft ring-1 ring-ink/[0.06]">
+                  <span className="rounded-full bg-white/20 px-2.5 py-1 text-[11.5px] font-bold text-white ring-1 ring-white/30">
                     풀 장편 19,900원
                   </span>
-                  <span className="rounded-full bg-white px-2.5 py-1 text-[10.5px] font-bold text-ink-soft ring-1 ring-ink/[0.06]">
+                  <span className="rounded-full bg-white/20 px-2.5 py-1 text-[11.5px] font-bold text-white ring-1 ring-white/30">
                     선물 세트 39,000원
                   </span>
                 </div>
               </article>
 
               {/* 3:30 */}
-              <article className="col-span-1 rounded-[24px] border border-ink/[0.06] bg-white p-4 shadow-soft sm:p-5 lg:col-span-4">
-                <p className="text-[11.5px] font-bold text-ink-muted">극장판 풀 장편</p>
+              <article className="col-span-1 rounded-[26px] border-2 border-blue-200 bg-gradient-to-br from-blue-50 to-white p-4 shadow-hero sm:p-5 lg:col-span-4">
+                <p className="text-[12.5px] font-extrabold text-blue-700">극장판 풀 장편</p>
                 <p className="mt-1 text-[30px] font-black leading-none tracking-[-0.045em] text-ink sm:text-[38px]">
                   3<span className="text-[18px]">:</span>30
                 </p>
-                <p className="mt-2 text-[12px] leading-snug text-ink-muted">
+                <p className="mt-2 text-[13.5px] font-semibold leading-snug text-ink-soft">
                   성우 내레이션 · 자막 · BGM
                 </p>
               </article>
 
               {/* 10회 */}
-              <article className="col-span-1 rounded-[24px] border border-ink/[0.06] bg-white p-4 shadow-soft sm:p-5 lg:col-span-4">
-                <p className="text-[11.5px] font-bold text-ink-muted">수정 보장</p>
+              <article className="col-span-1 rounded-[26px] border-2 border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-4 shadow-edu sm:p-5 lg:col-span-4">
+                <p className="text-[12.5px] font-extrabold text-emerald-700">수정 보장</p>
                 <p className="mt-1 text-[30px] font-black leading-none tracking-[-0.045em] text-ink sm:text-[38px]">
                   10<span className="text-[16px] sm:text-[18px]">회</span>
                 </p>
-                <p className="mt-2 text-[12px] leading-snug text-ink-muted">
+                <p className="mt-2 text-[13.5px] font-semibold leading-snug text-ink-soft">
                   얼굴·표정 수정 보장 · 대사·자막 무제한
                 </p>
               </article>
 
               {/* 0원 체험 CTA */}
-              <article className="col-span-2 flex flex-col justify-between gap-3 rounded-[24px] bg-ink p-5 text-ivory sm:flex-row sm:items-center lg:col-span-4">
+              <article className="relative col-span-2 flex flex-col justify-between gap-3 overflow-hidden rounded-[26px] border-2 border-amber-300 bg-gradient-to-br from-[#FFE9B5] via-amber-soft to-[#FFB870] p-5 text-ink shadow-story sm:flex-row sm:items-center lg:col-span-4">
                 <div>
-                  <p className="text-[11.5px] font-bold text-amber-soft">먼저, 0원으로</p>
-                  <p className="mt-1 text-[18px] font-extrabold tracking-tight">무료 캐릭터 체험</p>
-                  <p className="mt-1 text-[11.5px] text-white/60">
+                  <p className="inline-flex items-center gap-1.5 rounded-full bg-ink px-2.5 py-1 text-[11.5px] font-extrabold text-amber-soft">
+                    🎁 먼저, 0원으로
+                  </p>
+                  <p className="mt-2 text-[20px] font-extrabold tracking-tight text-ink">
+                    무료 캐릭터 체험
+                  </p>
+                  <p className="mt-1 text-[13px] font-semibold text-ink/75">
                     우리 아이 캐릭터 포스터 1장 미리보기
                   </p>
                 </div>
                 <Link
                   href="/preview"
-                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-coral px-4 py-2.5 text-[12.5px] font-bold text-white transition hover:bg-coral-dark"
+                  className="inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-full bg-ink px-5 py-3 text-[13.5px] font-extrabold text-white shadow-lift transition duration-150 hover:-translate-y-0.5 hover:bg-ink-soft active:scale-[0.96] sm:self-auto"
                 >
-                  0원 체험
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  0원 체험 받기
+                  <ArrowRight className="h-4 w-4" />
                 </Link>
               </article>
             </div>
@@ -725,40 +806,52 @@ export default function HomePage() {
             <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
               <div className="max-w-2xl">
                 <span className="eyebrow">Free Character Preview · 0원</span>
-                <h2 className="mt-3 text-[30px] font-extrabold leading-[1.16] tracking-[-0.04em] sm:text-[42px]">
+                <h2 className="mt-3 text-[31px] font-extrabold leading-[1.16] tracking-[-0.04em] sm:text-[44px]">
                   주문 전에, 우리 아이
                   <br />
                   <span className="text-coral">캐릭터부터 0원으로</span>
                 </h2>
-                <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-ink-soft">
-                  아이 사진 1~4장(정면·웃는 얼굴·다른 각도로 2~3장 권장), 이름, 3대 장르, 화풍만 남기면{" "}
-                  <strong className="font-bold text-ink">워터마크 포함 캐릭터 포스터 1장</strong>과
-                  받침 조사까지 자동 적용된 스토리 미리보기를 보내드려요. 마음에 들면 9,900원 미니 동화로 바로 이어 가세요.
+                <p className="mt-3 max-w-xl text-[15.5px] font-semibold leading-snug text-ink-soft sm:text-[17px]">
+                  사진 1~4장과 이름만 남기면{" "}
+                  <strong className="font-extrabold text-ink">
+                    캐릭터 포스터 1장 + 스토리 미리보기
+                  </strong>
+                  를 0원으로 보내드려요.
                 </p>
               </div>
               <div className="flex shrink-0 flex-col items-start gap-2 md:items-end">
-                <Link href="/preview" className="btn-coral !px-6 !py-3.5 !text-[14px]">
+                <Link href="/preview" className="btn-coral relative !px-7 !py-4 !text-[15.5px]">
+                  <span
+                    aria-hidden="true"
+                    className="absolute -right-2 -top-2.5 rounded-full bg-amber-soft px-2 py-0.5 text-[11px] font-black text-ink ring-2 ring-white"
+                  >
+                    0원
+                  </span>
                   0원 무료 캐릭터 체험 시작하기
                   <ArrowRight />
                 </Link>
-                <span className="text-[11.5px] text-ink-muted">
+                <span className="text-[12.5px] font-medium text-ink-muted">
                   연락처당 1회 · 워터마크 포함 미리보기
                 </span>
               </div>
             </div>
 
             <ol className="mt-7 grid gap-2.5 sm:grid-cols-3">
-              {PREVIEW_STEPS.map((step) => (
+              {PREVIEW_STEPS.map((step, index) => (
                 <li
                   key={step.number}
-                  className="flex items-start gap-3 rounded-2xl border border-ink/[0.06] bg-white px-4 py-3.5 shadow-soft"
+                  className="flex items-start gap-3 rounded-2xl border-2 border-ink/[0.06] bg-white px-4 py-4 shadow-soft"
                 >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink text-[11px] font-black text-amber-soft">
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12px] font-black text-white shadow-soft ${
+                      index === 0 ? "bg-coral" : index === 1 ? "bg-story" : "bg-edu"
+                    }`}
+                  >
                     {step.number}
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[14px] font-bold text-ink">{step.title}</p>
-                    <p className="mt-0.5 text-[12.5px] leading-snug text-ink-muted">
+                    <p className="text-[15px] font-extrabold text-ink">{step.title}</p>
+                    <p className="mt-1 text-[13.5px] leading-snug text-ink-soft">
                       {step.description}
                     </p>
                   </div>
@@ -769,8 +862,8 @@ export default function HomePage() {
             <div className="mt-9">
               <div className="mb-3 flex items-end justify-between gap-3">
                 <div>
-                  <p className="text-[14px] font-extrabold tracking-tight text-ink">화풍 샘플</p>
-                  <p className="text-[11.5px] text-ink-muted">
+                  <p className="text-[16px] font-extrabold tracking-tight text-ink">화풍 샘플</p>
+                  <p className="text-[13.5px] text-ink-soft">
                     실제 제작 이미지로 네 가지 화풍을 비교해 보세요.
                   </p>
                 </div>
@@ -800,10 +893,10 @@ export default function HomePage() {
                       </span>
                     </div>
                     <figcaption className="p-4">
-                      <p className="text-[13.5px] font-extrabold tracking-tight text-ink">
+                      <p className="text-[15px] font-extrabold tracking-tight text-ink">
                         {style.sampleAlt ?? `${style.label} 화풍 예시`}
                       </p>
-                      <p className="mt-1 text-[12px] leading-relaxed text-ink-muted">
+                      <p className="mt-1 text-[13.5px] leading-relaxed text-ink-soft">
                         {style.desc}
                       </p>
                     </figcaption>
@@ -826,16 +919,15 @@ export default function HomePage() {
           <div className="container-page relative">
             <div className="mx-auto mb-9 max-w-2xl text-center">
               <span className="eyebrow-dark justify-center">Now Showing · 꿈결극장</span>
-              <h2 className="mt-3 text-[30px] font-extrabold tracking-[-0.04em] text-white sm:text-[44px]">
+              <h2 className="mt-3 text-[31px] font-extrabold tracking-[-0.04em] text-white sm:text-[44px]">
                 먼저, 샘플 영화를 <span className="text-amber-soft">극장에서처럼</span>
               </h2>
-              <p className="mt-4 text-[14.5px] leading-relaxed text-white/65">
-                실제 성우 내레이션과 배경음악이 들어간 14초 샘플이에요.{" "}
-                <strong className="font-bold text-white/90">CC 버튼</strong>으로 자막을 켜고 끌 수
-                있고, 진행 바를 눌러 원하는 장면부터 볼 수 있어요. 오른쪽 위에서{" "}
-                <strong className="font-bold text-white/90">☀️ 낮 놀이 모드</strong>와{" "}
-                <strong className="font-bold text-white/90">🌙 자장가 모드</strong>를 바로 바꿔 볼
-                수 있어요.
+              <p className="mt-3 text-[15.5px] font-semibold leading-snug text-white/85 sm:text-[17px]">
+                실제 성우 내레이션 · 자막 · BGM이 들어간 14초 샘플.{" "}
+                <strong className="font-extrabold text-amber-soft">
+                  ☀️ 낮 놀이 / 🌙 자장가 모드
+                </strong>
+                도 바로 바꿔 보세요.
               </p>
             </div>
 
@@ -861,7 +953,7 @@ export default function HomePage() {
                   </span>
                 ))}
               </div>
-              <p className="mt-4 text-center text-[12px] text-white/45">
+              <p className="mt-4 text-center text-[13.5px] text-white/70">
                 샘플 영상 속 주인공은 가상의 아이 &lsquo;서아&rsquo;와 단짝 공룡 &lsquo;별이&rsquo;예요.
                 실제 주문에서는 우리 아이 사진과 설문 내용으로 새로 제작돼요.
               </p>
@@ -871,14 +963,14 @@ export default function HomePage() {
             <div className="mt-14">
               <div className="mb-4 flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-soft">
+                  <p className="text-[12.5px] font-extrabold uppercase tracking-[0.18em] text-amber-soft">
                     Scene Cuts &amp; Subtitles
                   </p>
-                  <h3 className="mt-1.5 text-[22px] font-extrabold tracking-[-0.035em] text-white sm:text-[28px]">
+                  <h3 className="mt-1.5 text-[24px] font-extrabold tracking-[-0.035em] text-white sm:text-[30px]">
                     장면 컷 &amp; 자막 연출 미리보기
                   </h3>
                 </div>
-                <p className="text-[12px] text-white/45 sm:text-right">
+                <p className="text-[13.5px] text-white/70 sm:text-right">
                   실제 제작 장면 · 자막 위치와 표정을 그대로 확인해 보세요
                 </p>
               </div>
@@ -903,12 +995,12 @@ export default function HomePage() {
                         aria-hidden="true"
                         className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent"
                       />
-                      <span className="absolute left-3 top-3 rounded-full border border-white/20 bg-black/45 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white/85 backdrop-blur">
+                      <span className="absolute left-3 top-3 rounded-full border border-white/25 bg-black/55 px-2.5 py-1 text-[11.5px] font-extrabold uppercase tracking-[0.12em] text-white backdrop-blur">
                         {cut.label}
                       </span>
                       <figcaption className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
-                        <p className="text-[11px] font-semibold text-amber-soft">{cut.title}</p>
-                        <p className="mt-1.5 text-[14px] font-bold leading-snug tracking-tight text-white sm:text-[15.5px]">
+                        <p className="text-[13px] font-bold text-amber-soft">{cut.title}</p>
+                        <p className="mt-1.5 text-[15.5px] font-bold leading-snug tracking-tight text-white sm:text-[17px]">
                           <span className="text-white/40">&ldquo;</span>
                           {cut.subtitle}
                           <span className="text-white/40">&rdquo;</span>
@@ -918,7 +1010,7 @@ export default function HomePage() {
                   </figure>
                 ))}
               </div>
-              <p className="mt-3 text-center text-[11.5px] text-white/35 sm:hidden">
+              <p className="mt-3 text-center text-[13px] font-medium text-white/65 sm:hidden">
                 옆으로 넘겨 실제 장면 컷을 더 보세요
               </p>
             </div>
@@ -931,30 +1023,34 @@ export default function HomePage() {
             <div className="grid items-center gap-10 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16">
               <div>
                 <span className="eyebrow">Before &amp; After</span>
-                <h2 className="mt-3 text-[30px] font-extrabold leading-[1.16] tracking-[-0.04em] sm:text-[42px]">
+                <h2 className="mt-3 text-[31px] font-extrabold leading-[1.16] tracking-[-0.04em] sm:text-[44px]">
                   평범한 사진 한 장이,
                   <br />
                   <span className="text-coral">그림책 속 주인공</span>으로
                 </h2>
-                <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-ink-soft">
-                  사진을 그대로 붙여 넣지 않아요. 얼굴 특징만 분석해 몸·옷차림·배경을 하나의
-                  화풍으로 새로 그려요. 슬라이더를 움직여 원본 사진과 동화 주인공을 비교해 보세요.
+                <p className="mt-3 max-w-xl text-[15.5px] font-semibold leading-snug text-ink-soft sm:text-[17px]">
+                  <strong className="font-extrabold text-ink">우리 아이가 진짜 영화 주인공이 된다면?</strong>{" "}
+                  사진 한 장으로 먼저 확인해 보세요.
                 </p>
 
                 <div className="mt-7 space-y-3">
-                  {PROCESS_POINTS.map((point) => (
+                  {PROCESS_POINTS.map((point, index) => (
                     <div
                       key={point.number}
-                      className="flex gap-4 rounded-2xl border border-ink/[0.06] bg-white/80 px-4 py-3.5 shadow-soft sm:px-5"
+                      className="flex gap-4 rounded-2xl border-2 border-ink/[0.06] bg-white px-4 py-4 shadow-soft sm:px-5"
                     >
-                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-coral/10 text-[12px] font-black text-coral-dark">
+                      <span
+                        className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12px] font-black text-white shadow-soft ${
+                          index === 0 ? "bg-coral" : index === 1 ? "bg-story" : "bg-hero"
+                        }`}
+                      >
                         {point.number}
                       </span>
                       <div>
-                        <h3 className="text-[14.5px] font-extrabold tracking-tight text-ink">
+                        <h3 className="text-[16px] font-extrabold tracking-tight text-ink">
                           {point.title}
                         </h3>
-                        <p className="mt-1 text-[13px] leading-relaxed text-ink-muted">
+                        <p className="mt-1 text-[14.5px] leading-relaxed text-ink-soft">
                           {point.description}
                         </p>
                       </div>
@@ -968,7 +1064,7 @@ export default function HomePage() {
                   beforeSrc="/assets/before-sample.jpg"
                   afterSrc="/assets/after-character.jpg"
                 />
-                <p className="mt-3 text-center text-[12px] text-ink-muted">
+                <p className="mt-3 text-center text-[13px] font-medium text-ink-muted">
                   샘플 예시 이미지(가상 인물)로 제작한 비교 컷입니다.
                 </p>
               </div>
@@ -985,13 +1081,11 @@ export default function HomePage() {
             <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
               <div className="max-w-2xl">
                 <span className="eyebrow">Character Consistency</span>
-                <h2 className="mt-3 text-[30px] font-extrabold tracking-[-0.04em] sm:text-[42px]">
+                <h2 className="mt-3 text-[31px] font-extrabold tracking-[-0.04em] sm:text-[44px]">
                   하나의 아이, 네 가지 순간
                 </h2>
-                <p className="mt-4 text-[14.5px] leading-relaxed text-ink-soft">
-                  같은 아이, 네 벌의 옷과 네 가지 표정. 얼굴 특징은 일관되게 유지하고
-                  몸·옷차림·배경은 장면마다 새로 그려요. 단짝 공룡 &lsquo;별이&rsquo;도 영화 내내
-                  곁을 지켜요.
+                <p className="mt-3 text-[15.5px] font-semibold leading-snug text-ink-soft sm:text-[17px]">
+                  같은 아이, 네 벌의 옷과 네 가지 표정. 단짝도 영화 내내 곁을 지켜요.
                 </p>
               </div>
               <span className="badge-soft w-fit">수채화 화풍 · 샘플 장면</span>
@@ -1013,60 +1107,60 @@ export default function HomePage() {
                       loading="lazy"
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                     />
-                    <span className="absolute left-3 top-3 rounded-full bg-ink/80 px-2.5 py-1 text-[11px] font-semibold text-ivory backdrop-blur">
+                    <span className="absolute left-3 top-3 rounded-full bg-ink/85 px-2.5 py-1 text-[12px] font-bold text-ivory backdrop-blur">
                       {scene.label}
                     </span>
                   </div>
                   <div className="p-4">
-                    <h3 className="text-[16px] font-extrabold tracking-tight text-ink">
+                    <h3 className="text-[17.5px] font-extrabold tracking-tight text-ink">
                       {scene.title}
                     </h3>
-                    <dl className="mt-2.5 space-y-1 text-[12px]">
+                    <dl className="mt-2.5 space-y-1.5 text-[13.5px]">
                       <div className="flex gap-2">
-                        <dt className="w-12 shrink-0 text-ink-muted">표정</dt>
-                        <dd className="font-medium text-ink-soft">{scene.expression}</dd>
+                        <dt className="w-14 shrink-0 font-medium text-ink-muted">표정</dt>
+                        <dd className="font-semibold text-ink-soft">{scene.expression}</dd>
                       </div>
                       <div className="flex gap-2">
-                        <dt className="w-12 shrink-0 text-ink-muted">옷차림</dt>
-                        <dd className="font-medium text-ink-soft">{scene.outfit}</dd>
+                        <dt className="w-14 shrink-0 font-medium text-ink-muted">옷차림</dt>
+                        <dd className="font-semibold text-ink-soft">{scene.outfit}</dd>
                       </div>
                       <div className="flex gap-2">
-                        <dt className="w-12 shrink-0 text-ink-muted">행동</dt>
-                        <dd className="font-medium text-ink-soft">{scene.action}</dd>
+                        <dt className="w-14 shrink-0 font-medium text-ink-muted">행동</dt>
+                        <dd className="font-semibold text-ink-soft">{scene.action}</dd>
                       </div>
                     </dl>
                   </div>
                 </article>
               ))}
             </div>
-            <p className="mt-2 text-center text-[11.5px] text-ink-muted sm:hidden">
+            <p className="mt-2 text-center text-[13px] font-medium text-ink-muted sm:hidden">
               옆으로 넘겨 네 가지 장면을 모두 보세요
             </p>
 
             {/* companion + style band */}
             <div className="mt-8 grid gap-6 rounded-[28px] bg-ink p-5 text-ivory sm:p-8 lg:grid-cols-2">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-soft">
+                <p className="text-[12px] font-extrabold uppercase tracking-[0.18em] text-amber-soft">
                   Companion
                 </p>
-                <h3 className="mt-2 text-[22px] font-extrabold tracking-[-0.03em] sm:text-[26px]">
+                <h3 className="mt-2 text-[24px] font-extrabold tracking-[-0.03em] sm:text-[28px]">
                   영화 내내 곁에 있는 단짝 캐릭터
                 </h3>
                 <ul className="mt-4 grid gap-2.5 sm:grid-cols-3">
                   {COMPANION_TYPES.map((type) => (
-                    <li key={type.id} className="rounded-2xl bg-white/[0.06] p-3.5">
-                      <p className="text-[13px] font-bold text-white">{type.label}</p>
-                      <p className="mt-1 text-[11.5px] leading-relaxed text-white/60">
+                    <li key={type.id} className="rounded-2xl bg-white/[0.08] p-3.5">
+                      <p className="text-[15px] font-extrabold text-white">{type.label}</p>
+                      <p className="mt-1 text-[13px] leading-relaxed text-white/75">
                         {type.desc}
                       </p>
                     </li>
                   ))}
                 </ul>
-                <p className="mt-4 text-[12.5px] leading-relaxed text-white/70">
+                <p className="mt-4 text-[14.5px] leading-relaxed text-white/85">
                   👨‍👩‍👧 가족·형제·반려동물·친구 같은{" "}
-                  <strong className="font-bold text-white">조연</strong>도 최대 3명까지 함께
+                  <strong className="font-extrabold text-white">조연</strong>도 최대 3명까지 함께
                   등장할 수 있어요. 엄마·아빠 실제 얼굴 사진까지 함께 넣으면 아이가{" "}
-                  <strong className="font-bold text-white">&lsquo;우리 엄마 나왔다!&rsquo;</strong>{" "}
+                  <strong className="font-extrabold text-amber-soft">&lsquo;우리 엄마 나왔다!&rsquo;</strong>{" "}
                   하며 더 좋아해요.
                 </p>
                 <div className="mt-3 flex flex-wrap gap-1.5">
@@ -1087,16 +1181,16 @@ export default function HomePage() {
                     loading="lazy"
                     className="aspect-[16/7] w-full object-cover"
                   />
-                  <figcaption className="bg-white/[0.06] px-3.5 py-2.5 text-[11px] font-medium text-white/60">
+                  <figcaption className="bg-white/[0.08] px-3.5 py-2.5 text-[12.5px] font-medium text-white/80">
                     엄마도 조연으로 함께 — 실제 제작 장면 미리보기
                   </figcaption>
                 </figure>
               </div>
               <div className="border-t border-white/10 pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-soft">
+                <p className="text-[12px] font-extrabold uppercase tracking-[0.18em] text-amber-soft">
                   Art Style
                 </p>
-                <h3 className="mt-2 text-[22px] font-extrabold tracking-[-0.03em] sm:text-[26px]">
+                <h3 className="mt-2 text-[24px] font-extrabold tracking-[-0.03em] sm:text-[28px]">
                   마음에 끌리는 화풍으로 한 번 더
                 </h3>
                 <ul className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -1119,12 +1213,12 @@ export default function HomePage() {
                         </div>
                       )}
                       <div className="p-3.5">
-                        <p className="text-[13px] font-bold text-white">{style.label}</p>
-                        <p className="mt-1 text-[11.5px] leading-relaxed text-white/60">
+                        <p className="text-[15px] font-extrabold text-white">{style.label}</p>
+                        <p className="mt-1 text-[13px] leading-relaxed text-white/75">
                           {style.desc}
                         </p>
                         {style.sampleAlt && (
-                          <p className="mt-1.5 text-[10.5px] font-semibold text-amber-soft">
+                          <p className="mt-1.5 text-[12px] font-bold text-amber-soft">
                             {style.sampleAlt}
                           </p>
                         )}
@@ -1132,7 +1226,7 @@ export default function HomePage() {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3 text-[11.5px] leading-relaxed text-white/50">
+                <p className="mt-3 text-[12.5px] leading-relaxed text-white/65">
                   * 화풍 예시 이미지는 익명화된 샘플이에요. 실제 주문은 우리 아이 사진으로 새로
                   제작돼요.
                 </p>
@@ -1147,14 +1241,14 @@ export default function HomePage() {
             <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
               <div className="max-w-2xl">
                 <span className="eyebrow">Story Goods</span>
-                <h2 className="mt-3 text-[30px] font-extrabold leading-[1.16] tracking-[-0.04em] sm:text-[42px]">
+                <h2 className="mt-3 text-[31px] font-extrabold leading-[1.16] tracking-[-0.04em] sm:text-[44px]">
                   영상 속 주인공을,
                   <br />
                   매일 손 닿는 곳으로
                 </h2>
-                <p className="mt-4 text-[14.5px] leading-relaxed text-ink-soft">
-                  메인은 맞춤형 AI 동화 영화예요. 우리 아이 얼굴과 이름을 그대로 담은 굿즈 4종은
-                  원할 때만 더하는 <strong className="font-bold text-ink">선택 옵션</strong>이에요.
+                <p className="mt-3 text-[15.5px] font-semibold leading-snug text-ink-soft sm:text-[17px]">
+                  메인은 우리 아이 얼굴·이름을 담은 맞춤형 동화 영화! 굿즈 4종은 원할 때만 더하는{" "}
+                  <strong className="font-extrabold text-ink">선택 옵션</strong>이에요.
                 </p>
               </div>
               <span className="text-[11px] font-semibold text-ink-muted sm:hidden">
@@ -1184,7 +1278,7 @@ export default function HomePage() {
                       loading="lazy"
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                     />
-                    <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-bold text-ink shadow-soft backdrop-blur">
+                    <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-[12px] font-extrabold text-ink shadow-soft backdrop-blur">
                       {goods.priceNote}
                     </span>
                   </div>
@@ -1194,11 +1288,11 @@ export default function HomePage() {
                       <h3 className="text-[19px] font-extrabold tracking-[-0.02em] text-ink">
                         {goods.name}
                       </h3>
-                      <span className="shrink-0 rounded-full bg-stone px-2.5 py-1 text-[10.5px] font-semibold text-ink-muted">
+                      <span className="shrink-0 rounded-full bg-stone px-2.5 py-1 text-[11.5px] font-bold text-ink-soft">
                         선택 옵션
                       </span>
                     </div>
-                    <p className="mt-2 flex-1 text-[13.5px] leading-relaxed text-ink-soft">
+                    <p className="mt-2 flex-1 text-[14.5px] leading-relaxed text-ink-soft">
                       {goods.description}
                     </p>
 
@@ -1206,23 +1300,23 @@ export default function HomePage() {
                       {goods.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="rounded-full border border-ink/10 px-2.5 py-1 text-[11px] font-medium text-ink-muted"
+                          className="rounded-full border border-ink/15 bg-ivory px-2.5 py-1 text-[12px] font-semibold text-ink-soft"
                         >
                           {tag}
                         </span>
                       ))}
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between border-t border-ink/[0.06] pt-3.5">
-                      <span className="text-[17px] font-extrabold tracking-tight text-ink">
+                    <div className="mt-4 flex items-center justify-between border-t border-ink/[0.08] pt-3.5">
+                      <span className="text-[18px] font-extrabold tracking-tight text-ink">
                         {goods.priceNote}
                       </span>
                       <Link
                         href="/order"
-                        className="inline-flex items-center gap-1 text-[12.5px] font-bold text-coral-dark hover:text-coral"
+                        className="inline-flex items-center gap-1 text-[13.5px] font-extrabold text-coral-dark hover:text-coral"
                       >
                         주문하며 함께 고르기
-                        <ArrowRight className="h-3.5 w-3.5" />
+                        <ArrowRight className="h-4 w-4" />
                       </Link>
                     </div>
                   </div>
@@ -1240,18 +1334,14 @@ export default function HomePage() {
           <div className="container-page">
             <div className="mx-auto mb-10 max-w-2xl text-center">
               <span className="eyebrow justify-center">Package</span>
-              <h2 className="mt-3 text-[30px] font-extrabold tracking-[-0.04em] sm:text-[42px]">
+              <h2 className="mt-3 text-[31px] font-extrabold tracking-[-0.04em] sm:text-[44px]">
                 영상으로 시작하고, 원하면 더해요
               </h2>
-              <p className="mt-4 text-[14.5px] leading-relaxed text-ink-soft">
-                모든 유료 상품은{" "}
-                <strong className="font-semibold text-ink">
-                  정지화면 0 · 전진 트래킹 · 아이 얼굴 100% 반영 · 매번 새로운 오프닝
-                </strong>{" "}
-                품질 기준이 똑같아요. 러닝타임과 굿즈 구성만으로 고르세요.{" "}
+              <p className="mt-3 text-[15.5px] font-semibold leading-snug text-ink-soft sm:text-[17px]">
+                품질 기준은 모든 유료 상품이 똑같아요. 러닝타임과 굿즈 구성으로만 고르세요.{" "}
                 <Link
                   href="/preview"
-                  className="font-semibold text-coral-dark underline underline-offset-4 hover:text-coral"
+                  className="font-extrabold text-coral-dark underline decoration-coral/40 decoration-2 underline-offset-4 hover:text-coral"
                 >
                   0원 무료 캐릭터 체험
                 </Link>
@@ -1269,24 +1359,23 @@ export default function HomePage() {
             <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
               <div>
                 <span className="eyebrow">FAQ</span>
-                <h2 className="mt-3 text-[30px] font-extrabold tracking-[-0.04em] sm:text-[42px]">
+                <h2 className="mt-3 text-[31px] font-extrabold tracking-[-0.04em] sm:text-[44px]">
                   자주 묻는 질문
                 </h2>
-                <p className="mt-4 text-[14.5px] leading-relaxed text-ink-soft">
-                  더 궁금한 점이 있으면 주문서를 남겨 주세요. 담당자가 카카오톡으로 친절하게
-                  안내해 드려요.
+                <p className="mt-3 text-[15.5px] font-semibold leading-snug text-ink-soft sm:text-[17px]">
+                  더 궁금한 점은 주문서를 남겨 주세요. 담당자가 카카오톡으로 친절하게 안내해 드려요.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-2">
                   {GUARANTEE_PILLS.map((pill) => (
                     <span
                       key={pill.id}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-ink px-3.5 py-1.5 text-[12px] font-bold text-ivory"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-ink px-3.5 py-1.5 text-[12.5px] font-bold text-ivory"
                     >
                       <span aria-hidden="true">{pill.id === "face" ? "🎨" : "✏️"}</span>
                       {pill.label}
                     </span>
                   ))}
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-stone px-3.5 py-1.5 text-[12px] font-semibold text-ink-soft">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-stone px-3.5 py-1.5 text-[12.5px] font-semibold text-ink-soft">
                     <span aria-hidden="true">🏫</span>
                     {GROUP_ORDER_NOTE}
                   </span>
@@ -1296,30 +1385,30 @@ export default function HomePage() {
                 </Link>
               </div>
 
-              <div className="divide-y divide-ink/[0.08] rounded-[26px] border border-ink/[0.05] bg-white px-5 shadow-soft sm:px-7">
+              <div className="divide-y divide-ink/[0.08] rounded-[28px] border-2 border-ink/[0.06] bg-white px-5 shadow-soft sm:px-7">
                 {FAQ_ITEMS.map((item) => (
                   <details key={item.q} className="faq-item group py-5">
                     <summary className="flex items-start justify-between gap-4">
-                      <span className="text-[15px] font-bold leading-relaxed text-ink sm:text-base">
+                      <span className="text-[16px] font-extrabold leading-relaxed text-ink sm:text-[17px]">
                         {item.q}
                       </span>
                       <span
                         aria-hidden="true"
-                        className="faq-plus mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-stone text-ink transition-transform"
+                        className="faq-plus mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-story-soft text-story-deep transition-transform"
                       >
                         <svg
                           viewBox="0 0 24 24"
                           className="h-3.5 w-3.5"
                           fill="none"
                           stroke="currentColor"
-                          strokeWidth="2.2"
+                          strokeWidth="2.4"
                           strokeLinecap="round"
                         >
                           <path d="M12 5v14M5 12h14" />
                         </svg>
                       </span>
                     </summary>
-                    <p className="mt-3 pr-8 text-[14px] leading-relaxed text-ink-soft">
+                    <p className="mt-3 pr-8 text-[15px] leading-relaxed text-ink-soft">
                       {item.a}
                     </p>
                   </details>
@@ -1343,13 +1432,13 @@ export default function HomePage() {
               />
 
               <div className="relative mx-auto max-w-2xl">
-                <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-amber-soft">
+                <p className="text-[12px] font-extrabold uppercase tracking-[0.22em] text-amber-soft">
                   Dream Workshop
                 </p>
-                <h2 className="mt-4 text-[30px] font-extrabold leading-tight tracking-[-0.04em] sm:text-[42px]">
+                <h2 className="mt-4 text-[32px] font-extrabold leading-tight tracking-[-0.04em] sm:text-[44px]">
                   우리 아이의 첫 번째 주인공이 될 시간
                 </h2>
-                <p className="mt-5 text-[14.5px] leading-relaxed text-white/75">
+                <p className="mt-5 text-[15.5px] font-semibold leading-snug text-white/85 sm:text-[17px]">
                   이름과 사진 1~4장이면 시작할 수 있어요. 먼저 0원 무료 캐릭터 체험으로 우리 아이
                   캐릭터를 확인하고, 9,900원 미니 동화부터 가볍게 시작해 보세요.
                 </p>
@@ -1357,19 +1446,19 @@ export default function HomePage() {
                 <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                   <Link
                     href="/preview"
-                    className="inline-flex items-center justify-center rounded-full bg-coral px-7 py-4 text-[15px] font-bold text-white transition hover:bg-coral-dark"
+                    className="inline-flex items-center justify-center rounded-full bg-coral px-7 py-4 text-[16px] font-extrabold text-white shadow-pop transition duration-150 hover:-translate-y-0.5 hover:bg-coral-dark active:scale-[0.97]"
                   >
                     0원 무료 캐릭터 체험 받기
                   </Link>
                   <Link
                     href="/order"
-                    className="inline-flex items-center justify-center rounded-full bg-ivory px-7 py-4 text-[15px] font-bold text-ink transition hover:bg-white"
+                    className="inline-flex items-center justify-center rounded-full bg-ivory px-7 py-4 text-[16px] font-extrabold text-ink shadow-soft transition duration-150 hover:-translate-y-0.5 hover:bg-white active:scale-[0.97]"
                   >
                     9,900원부터 주문하기
                   </Link>
                 </div>
 
-                <p className="mt-4 text-[12px] text-white/50">
+                <p className="mt-4 text-[13px] text-white/65">
                   <Link
                     href="/order?test=1"
                     className="underline underline-offset-4 hover:text-amber-soft"
