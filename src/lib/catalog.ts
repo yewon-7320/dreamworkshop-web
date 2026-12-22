@@ -113,6 +113,17 @@ export const GOODS: GoodsItem[] = [
       "아이와 단짝 캐릭터를 방에 오래 세워 두는 소장 인테리어. 8T 입체 아크릴 블럭 또는 패브릭 포스터로 골라요.",
     tags: ["8T 입체 아크릴 블럭", "패브릭 포스터 선택"],
   },
+  {
+    id: "hardcover-book",
+    name: "하드커버 실물 동화책",
+    price: 24900,
+    priceNote: "24,900원",
+    image: "/assets/goods-hardcover-book.jpg",
+    alt: "따뜻한 원목 테이블 위에 동화 장면이 펼쳐진 정사각 하드커버 양장 동화책",
+    description:
+      "우리 아이 동화 영화의 핵심 장면과 이야기를 24쪽 튼튼한 양장 하드커버 책으로 엮어 드려요. 잠자리마다 손으로 넘겨 보는 평생 소장본이에요.",
+    tags: ["24쪽 정사각 양장본", "PDF 전자책 포함"],
+  },
 ];
 
 export interface PackageItem {

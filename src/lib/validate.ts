@@ -2,6 +2,7 @@ import {
   ART_STYLES,
   ACRYLIC_TYPES,
   COMPANION_TYPES,
+  EXTRA_GOOD_IDS,
   FREE_PREVIEW_PACKAGE_ID,
   GENRES,
   STORY_MODES,
@@ -178,7 +179,7 @@ export function validateOrderPayload(
   // 3) 패키지 & 추가 굿즈
   const extraGoods: string[] = [];
   if (!isFreePreview) {
-    for (const id of cleanStringArray(pkgRaw.extraGoods, 4, 30)) {
+    for (const id of cleanStringArray(pkgRaw.extraGoods, EXTRA_GOOD_IDS.length, 30)) {
       if (getGoods(id) && !extraGoods.includes(id)) extraGoods.push(id);
     }
   }

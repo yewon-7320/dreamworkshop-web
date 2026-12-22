@@ -317,15 +317,17 @@ const CINEMA_CUTS = [
 const GOODS_LAYOUT = [
   "sm:col-span-1 lg:col-span-7",
   "sm:col-span-1 lg:col-span-5",
-  "sm:col-span-1 lg:col-span-5",
-  "sm:col-span-1 lg:col-span-7",
+  "sm:col-span-1 lg:col-span-4",
+  "sm:col-span-1 lg:col-span-4",
+  "sm:col-span-2 lg:col-span-4",
 ];
 
 const GOODS_ASPECT = [
   "aspect-[4/3] lg:aspect-[16/9]",
   "aspect-[4/3]",
   "aspect-[4/3]",
-  "aspect-[4/3] lg:aspect-[16/9]",
+  "aspect-[4/3]",
+  "aspect-[4/3] sm:aspect-[16/9] lg:aspect-[4/3]",
 ];
 
 function ArrowRight({ className = "h-4 w-4" }: { className?: string }) {
@@ -1242,7 +1244,7 @@ export default function HomePage() {
                   매일 손 닿는 곳으로
                 </h2>
                 <p className="mt-3 text-[15.5px] font-semibold leading-snug text-ink-soft sm:text-[17px]">
-                  메인은 우리 아이 얼굴·이름을 담은 맞춤형 동화 영화! 굿즈 4종은 원할 때만 더하는{" "}
+                  메인은 우리 아이 얼굴·이름을 담은 맞춤형 동화 영화! 굿즈 5종은 원할 때만 더하는{" "}
                   <strong className="font-extrabold text-ink">선택 옵션</strong>이에요.
                 </p>
               </div>
