@@ -1342,9 +1342,31 @@ export default function OrderForm() {
                     )}
                   </FieldLabel>
 
-                  <div className="rounded-2xl border border-coral/25 bg-coral/[0.05] px-4 py-3 text-[13.5px] leading-relaxed text-ink-soft">
-                    <strong className="font-bold text-ink">사진 2~3장을 올리면 실물과 훨씬 더 닮아요.</strong>{" "}
-                    정면 · 웃는 얼굴 · 다른 각도의 사진을 함께 올려 주세요. (1장도 괜찮아요 · 최대 4장)
+                  {/* 사진 업로드 가이드 */}
+                  <div
+                    role="note"
+                    aria-label="닮게 나오는 사진 팁"
+                    data-testid="order-photo-guide"
+                    className="flex items-start gap-3 rounded-2xl border border-coral/20 border-l-4 border-l-coral bg-coral/[0.05] py-3 pl-4 pr-4"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-coral shadow-soft ring-1 ring-coral/15"
+                    >
+                      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3l1-1.7h6.4l1 1.7h1.3A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z" />
+                        <circle cx="12" cy="12.5" r="3.2" />
+                      </svg>
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[11.5px] font-extrabold uppercase tracking-[0.16em] text-coral-dark">
+                        닮게 나오는 사진 팁
+                      </p>
+                      <p className="mt-1 text-[13.5px] font-semibold leading-relaxed text-ink-soft sm:text-[14px]">
+                        모자·선글라스·간식이나 손으로 얼굴을 가리지 않은{" "}
+                        <strong className="font-extrabold text-ink">정면·웃는 사진</strong> 2~3장을 올려 주세요.
+                      </p>
+                    </div>
                   </div>
 
                   {photoPreviews.length > 0 && (
