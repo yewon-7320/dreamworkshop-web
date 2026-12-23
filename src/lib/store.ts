@@ -121,8 +121,8 @@ function emptySurvey(): SurveyInfo {
     habitCustom: "",
     dream: "",
     parentLetter: "",
-    artStyle: "pastel",
-    artStyleLabel: "포근한 파스텔",
+    artStyle: "realistic",
+    artStyleLabel: "실사 판타지",
     voice: "다정한 엄마 목소리",
     // 3대 장르가 도입되기 전 주문은 빈 값으로 두어 관리자에서 '미지정'으로 보여 줍니다.
     genre: "",
