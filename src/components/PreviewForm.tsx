@@ -22,7 +22,7 @@ import { compressPhoto, formatBytes } from "@/lib/client-image";
 import { GENRE_THEMES, getGenreTheme, getPresetVisual } from "@/lib/genre-theme";
 import { buildStoryPreview } from "@/lib/story-preview";
 
-const MAX_CHILD_PHOTOS = 4;
+const MAX_CHILD_PHOTOS = 2;
 
 interface PreviewResult {
   orderNo: string;
@@ -123,12 +123,12 @@ export default function PreviewForm({
     }
     const remaining = MAX_CHILD_PHOTOS - photoFiles.length;
     if (remaining <= 0) {
-      setError("아이 사진은 최대 4장까지 올릴 수 있어요.");
+      setError("아이 사진은 최대 2장까지 올릴 수 있어요.");
       return;
     }
     const toAdd = accepted.slice(0, remaining);
     if (accepted.length > remaining) {
-      notice = "아이 사진은 최대 4장까지 올릴 수 있어요. (앞의 사진만 추가됐어요)";
+      notice = "아이 사진은 최대 2장까지 올릴 수 있어요. (앞의 사진만 추가됐어요)";
     }
     setError(notice);
     setPhotoFiles((prev) => [...prev, ...toAdd]);
@@ -148,7 +148,7 @@ export default function PreviewForm({
   }
 
   function validate(): string {
-    if (photoFiles.length === 0) return "아이 얼굴 사진을 1장 이상 올려 주세요. (최대 4장)";
+    if (photoFiles.length === 0) return "아이 얼굴 사진을 1장 이상 올려 주세요. (최대 2장)";
     if (!childName.trim()) return "아이 이름(애칭)을 입력해 주세요.";
     if (!ART_STYLES.some((style) => style.id === artStyle)) return "화풍을 선택해 주세요.";
     if (!dream.trim()) return "아이의 꿈이나 좋아하는 소재를 적어 주세요.";
@@ -458,7 +458,7 @@ export default function PreviewForm({
               </h1>
               <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5 text-[13.5px] font-extrabold sm:text-[15px]">
                 <span className="inline-flex items-center gap-1 rounded-full bg-story-soft px-3 py-1.5 text-story-deep">
-                  📷 사진 1~4장
+                  📷 사진 최대 2장
                 </span>
                 <span aria-hidden="true" className="text-coral">→</span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-hero-soft px-3 py-1.5 text-hero-deep">
@@ -475,7 +475,7 @@ export default function PreviewForm({
               </p>
               <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
                 <span className="badge-soft">0원 · 1인 1회</span>
-                <span className="badge-soft">사진 2~3장 권장 · 최대 4장</span>
+                <span className="badge-soft">사진 최대 2장 · 정면·웃는 사진 2장 권장</span>
                 <span className="badge-soft">3대 장르 스토리 미리보기</span>
                 <span className="badge-soft">원본 사진 제작 후 자동 삭제</span>
               </div>
@@ -509,7 +509,7 @@ export default function PreviewForm({
                   {/* photo */}
                   <div>
                     <p className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-coral-dark">
-                      Step 1 · 아이 얼굴 사진 (최대 4장)
+                      Step 1 · 아이 얼굴 사진 (최대 2장)
                     </p>
                     <h2 className="mt-1 text-[26px] font-black tracking-[-0.03em] text-ink">
                       주인공이 될 아이 사진을 올려 주세요
@@ -537,13 +537,13 @@ export default function PreviewForm({
                         </p>
                         <p className="mt-1 text-[13.5px] font-semibold leading-relaxed text-ink-soft sm:text-[14px]">
                           모자·선글라스·간식이나 손으로 얼굴을 가리지 않은{" "}
-                          <strong className="font-extrabold text-ink">정면·웃는 사진</strong> 2~3장을 올려 주세요.
+                          <strong className="font-extrabold text-ink">정면·웃는 사진</strong> 2장을 올려 주세요.
                         </p>
                       </div>
                     </div>
 
                     <label htmlFor="previewPhotoInput" className="field-label mt-4">
-                      아이 얼굴 사진 <span className="text-coral">1~4장 · 2~3장 권장</span>
+                      아이 얼굴 사진 <span className="text-coral">최대 2장 · 정면·웃는 사진 2장 권장</span>
                     </label>
 
                     {photoPreviews.length > 0 && (
@@ -621,7 +621,7 @@ export default function PreviewForm({
                             : `사진 더 추가하기 (${photoPreviews.length}/${MAX_CHILD_PHOTOS})`}
                         </span>
                         <span className="mt-1 text-[13px] text-ink-muted">
-                          JPG · PNG · WEBP · HEIC · 15MB 이하 · 최대 4장 (한 번에 여러 장 선택 OK)
+                          JPG · PNG · WEBP · HEIC · 15MB 이하 · 최대 2장 (한 번에 2장까지 선택 OK)
                         </span>
                       </label>
                     )}
@@ -639,7 +639,7 @@ export default function PreviewForm({
                     />
 
                     <ul className="mt-3 grid gap-1.5 text-[13px] leading-relaxed text-ink-muted sm:grid-cols-2">
-                      <li>· 정면 · 웃는 얼굴 · 다른 각도로 2~3장을 올리면 실물과 훨씬 더 닮아요.</li>
+                      <li>· 가장 선명한 정면·웃는 사진 2장을 올리면 실물과 훨씬 더 닮아요.</li>
                       <li>· 얼굴이 정면을 향하고 크게 나온 사진이 좋아요.</li>
                       <li>· 원본 사진은 제작 완료 후 자동 삭제돼요.</li>
                       <li>· AI 학습에는 사용하지 않아요.</li>

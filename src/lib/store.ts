@@ -23,7 +23,7 @@ export interface CastPhotoUpload {
   ext: string;
 }
 
-/** 아이 추가 사진(2~4번째, 최대 3장) 업로드 */
+/** 아이 추가 사진(2번째, 최대 1장 · 대표 사진 포함 총 최대 2장) 업로드 */
 export interface ChildPhotoUpload {
   /** 0부터 시작하는 추가 사진 순서 (0 → 2번째 사진) */
   index: number;
@@ -50,7 +50,7 @@ function normalizeChildVoicePath(raw: unknown): string | null {
   return typeof raw === "string" && raw.length > 0 ? raw : null;
 }
 
-/** 기존 주문에 없던 아이 추가 사진 경로 배열을 안전하게 정리합니다. */
+/** 아이 추가 사진 경로 배열을 안전하게 정리합니다. (기존 주문 호환으로 최대 3장까지 보존, 신규 주문은 최대 1장) */
 function normalizeChildPhotoPaths(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
   return raw
@@ -257,7 +257,7 @@ export async function createOrder(
   const supabase = getSupabaseAdmin();
 
   // 조연 사진 경로(photoPath)를 채우기 위해 survey.supportCast 를 복사해 둡니다.
-  // 아이 추가 사진(2~4번째) 경로는 서버가 업로드 결과로만 채웁니다.
+  // 아이 추가 사진(2번째) 경로는 서버가 업로드 결과로만 채웁니다.
   const survey: SurveyInfo = {
     ...input.survey,
     supportCast: input.survey.supportCast.map((member) => ({
@@ -272,7 +272,7 @@ export async function createOrder(
     (photo) => photo.index >= 0 && photo.index < survey.supportCast.length
   );
   const validChildPhotos = childPhotos
-    .filter((photo) => photo.index >= 0 && photo.index < 3)
+    .filter((photo) => photo.index >= 0 && photo.index < 1)
     .sort((a, b) => a.index - b.index)
     .filter(
       (photo, position, list) =>
@@ -316,7 +316,7 @@ export async function createOrder(
       };
     }
 
-    // 아이 추가 사진(2~4번째): {주문번호}/child-{2..4}.{ext} 로 업로드
+    // 아이 추가 사진(2번째, 최대 1장): {주문번호}/child-2.{ext} 로 업로드
     for (const childPhoto of validChildPhotos) {
       const childPath = `${orderNo}/child-${childPhoto.index + 2}.${childPhoto.ext}`;
       const { error: childUploadError } = await supabase.storage
@@ -524,7 +524,7 @@ export async function listAdminOrders(): Promise<{
       }
     }
 
-    // 아이 추가 사진(2~4번째) 경로도 모아 한 번에 서명 URL 을 발급합니다.
+    // 아이 추가 사진 경로(기존 주문 포함)도 모아 한 번에 서명 URL 을 발급합니다.
     const childPaths = new Set<string>();
     for (const record of records) {
       for (const path of record.survey.childPhotoPaths ?? []) {
@@ -682,7 +682,7 @@ export async function listAdminOrders(): Promise<{
       member.photoUrl = memberUrl;
     }
 
-    // 아이 추가 사진(2~4번째)도 data URL 로 변환합니다.
+    // 아이 추가 사진(기존 주문 포함)도 data URL 로 변환합니다.
     const childPhotoPaths = normalizeChildPhotoPaths(
       record.survey?.childPhotoPaths
     );

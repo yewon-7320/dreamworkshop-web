@@ -45,7 +45,7 @@ export interface SurveyInfo {
   languageLabel: string;
   /** 사진 없이 먼저 선물하는 제작권(선물 쿠폰) 주문 여부 */
   giftMode: boolean;
-  /** 첫 번째(대표) 사진 외 추가 아이 사진 경로(최대 3장, 비공개 버킷 내부 경로 또는 local:파일명) */
+  /** 첫 번째(대표) 사진 외 추가 아이 사진 경로(신규 주문 최대 1장, 기존 주문 호환 최대 3장, 비공개 버킷 내부 경로 또는 local:파일명) */
   childPhotoPaths?: string[];
   /** 관리자 조회 응답에서 서버가 생성해 주는 추가 사진 서명 URL(저장하지 않음) */
   childPhotoUrls?: string[];
@@ -92,7 +92,7 @@ export interface OrderRecord {
 export interface AdminOrder extends OrderRecord {
   photoUrl: string | null;
   photoError?: string | null;
-  /** 추가 아이 사진(2~4번째) 서명 URL 배열 */
+  /** 추가 아이 사진(2번째 이후) 서명 URL 배열 */
   childPhotoUrls: string[];
   childPhotoErrors?: string[];
   /** 아이 실제 목소리 녹음 서명 URL(선택 업로드 시) */

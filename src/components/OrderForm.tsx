@@ -46,7 +46,7 @@ import { compressPhoto, formatBytes } from "@/lib/client-image";
 import { GENRE_THEMES, getPresetVisual } from "@/lib/genre-theme";
 import { buildStoryPreview } from "@/lib/story-preview";
 
-const MAX_CHILD_PHOTOS = 4;
+const MAX_CHILD_PHOTOS = 2;
 
 /** 아이 실제 목소리 녹음(선택) 규칙 */
 const MAX_VOICE_BYTES = 15 * 1024 * 1024;
@@ -488,12 +488,12 @@ export default function OrderForm() {
     }
     const remaining = MAX_CHILD_PHOTOS - photoFiles.length;
     if (remaining <= 0) {
-      setStepError("아이 사진은 최대 4장까지 올릴 수 있어요.");
+      setStepError("아이 사진은 최대 2장까지 올릴 수 있어요.");
       return;
     }
     const toAdd = accepted.slice(0, remaining);
     if (accepted.length > remaining) {
-      notice = "아이 사진은 최대 4장까지 올릴 수 있어요. (앞의 사진만 추가됐어요)";
+      notice = "아이 사진은 최대 2장까지 올릴 수 있어요. (앞의 사진만 추가됐어요)";
     }
     setStepError(notice);
     setPhotoFiles((prev) => [...prev, ...toAdd]);
@@ -544,7 +544,7 @@ export default function OrderForm() {
       if (!values.childName.trim()) return "아이 이름(애칭)을 입력해 주세요.";
       if (!values.childAge) return "아이 나이를 선택해 주세요.";
       if (!values.giftMode && photoFiles.length === 0)
-        return "아이 얼굴 사진을 1장 이상 올려 주세요. (최대 4장)";
+        return "아이 얼굴 사진을 1장 이상 올려 주세요. (최대 2장)";
       if (photoFiles.length > 0 && !photoConsent)
         return "사진 수집·이용 안내에 동의해 주세요.";
       return "";
@@ -605,7 +605,7 @@ export default function OrderForm() {
     }
     if (photoFiles.length === 0 && !values.giftMode) {
       setStep(1);
-      setStepError("아이 얼굴 사진을 1장 이상 올려 주세요. (최대 4장)");
+      setStepError("아이 얼굴 사진을 1장 이상 올려 주세요. (최대 2장)");
       return;
     }
 
@@ -1293,7 +1293,7 @@ export default function OrderForm() {
                   </div>
                 </div>
 
-                {/* photo upload (최대 4장) + 선물 제작권 */}
+                {/* photo upload (최대 2장) + 선물 제작권 */}
                 <div>
                   <div className="mb-4 rounded-2xl border border-coral/25 bg-coral/[0.05] p-4">
                     <div className="flex items-start justify-between gap-4">
@@ -1334,7 +1334,7 @@ export default function OrderForm() {
                   </div>
 
                   <FieldLabel htmlFor="photoInput">
-                    아이 얼굴 사진 <span className="text-coral">1~4장 · 2~3장 권장</span>
+                    아이 얼굴 사진 <span className="text-coral">최대 2장 · 정면·웃는 사진 2장 권장</span>
                     {values.giftMode && (
                       <span className="ml-1.5 text-[12px] font-medium text-ink-muted">
                         선물 제작권은 나중에 제출해도 OK
@@ -1364,7 +1364,7 @@ export default function OrderForm() {
                       </p>
                       <p className="mt-1 text-[13.5px] font-semibold leading-relaxed text-ink-soft sm:text-[14px]">
                         모자·선글라스·간식이나 손으로 얼굴을 가리지 않은{" "}
-                        <strong className="font-extrabold text-ink">정면·웃는 사진</strong> 2~3장을 올려 주세요.
+                        <strong className="font-extrabold text-ink">정면·웃는 사진</strong> 2장을 올려 주세요.
                       </p>
                     </div>
                   </div>
@@ -1446,7 +1446,7 @@ export default function OrderForm() {
                           : `사진 더 추가하기 (${photoPreviews.length}/${MAX_CHILD_PHOTOS})`}
                       </span>
                       <span className="mt-1 text-[13px] text-ink-muted">
-                        JPG · PNG · WEBP · HEIC · 15MB 이하 · 최대 4장 (한 번에 여러 장 선택 OK)
+                        JPG · PNG · WEBP · HEIC · 15MB 이하 · 최대 2장 (한 번에 2장까지 선택 OK)
                       </span>
                     </label>
                   )}
@@ -1464,7 +1464,7 @@ export default function OrderForm() {
                   />
 
                   <ul className="mt-3 grid gap-1.5 text-[13px] leading-relaxed text-ink-muted sm:grid-cols-2">
-                    <li>· 정면 · 웃는 얼굴 · 다른 각도로 2~3장을 올리면 실물과 훨씬 더 닮아요.</li>
+                    <li>· 가장 선명한 정면·웃는 사진 2장을 올리면 실물과 훨씬 더 닮아요.</li>
                     <li>· 여러 명이 나온 사진보다 아이 혼자 나온 사진을 권해요.</li>
                     <li>· 원본 사진은 제작 완료 후 자동 삭제돼요.</li>
                     <li>· AI 학습에는 사용하지 않아요.</li>

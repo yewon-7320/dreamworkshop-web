@@ -180,13 +180,20 @@ export async function POST(request: Request) {
       }
     }
 
-    // 아이 추가 사진(2~4번째, 최대 3장): childPhoto_1..3 (선택)
+    // 아이 추가 사진(2번째, 최대 1장): childPhoto_1 (선택) — 대표 사진 포함 총 최대 2장
     const childPhotos: ChildPhotoUpload[] = [];
     for (let index = 0; index < 3; index += 1) {
       const childEntry = form.get(`childPhoto_${index + 1}`);
       if (!childEntry || typeof childEntry === "string") continue;
       const childFile = childEntry as File;
       if (childFile.size === 0) continue;
+      if (index >= 1) {
+        // 대표 사진 1장 + 추가 1장 = 총 최대 2장. 세 번째 사진부터는 접수하지 않습니다.
+        return jsonError(
+          "아이 사진은 최대 2장까지 올릴 수 있어요. (대표 1장 + 추가 1장)",
+          400
+        );
+      }
       if (childFile.size > MAX_PHOTO_BYTES) {
         return jsonError(
           "아이 추가 사진 용량이 너무 커요. 12MB 이하 사진으로 올려 주세요.",

@@ -32,7 +32,7 @@ const PROCESS_STEPS = [
     number: "01",
     title: "아이 사진 올리기",
     description:
-      "얼굴이 또렷한 사진 1~4장을 올려 주세요. 정면과 웃는 얼굴을 2~3장 올리면 더 닮아요.",
+      "얼굴이 또렷한 정면·웃는 사진 2장을 올려 주세요. (최대 2장)",
   },
   {
     number: "02",
@@ -55,7 +55,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "무료 캐릭터 체험은 어떻게 받나요?",
-    a: "아이 사진 1~4장, 이름, 장르, 화풍, 좋아하는 것을 남기면 워터마크가 있는 캐릭터 포스터 1장과 스토리 미리보기를 보내 드려요. 0원이고 연락처당 1회 신청할 수 있어요.",
+    a: "아이 사진 최대 2장, 이름, 장르, 화풍, 좋아하는 것을 남기면 워터마크가 있는 캐릭터 포스터 1장과 스토리 미리보기를 보내 드려요. 0원이고 연락처당 1회 신청할 수 있어요.",
   },
   {
     q: "미니 동화와 풀 장편 영화는 무엇이 다른가요?",
@@ -71,7 +71,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "장면마다 아이 얼굴이 달라 보이지 않을까요?",
-    a: "사진에서 얼굴 특징만 추출해 하나의 화풍으로 새로 그리고, 옷과 배경이 바뀌어도 같은 아이로 알아볼 수 있게 일관되게 유지해요. 사진 2~3장을 함께 올리면 더 닮아요.",
+    a: "사진에서 얼굴 특징만 추출해 하나의 화풍으로 새로 그리고, 옷과 배경이 바뀌어도 같은 아이로 알아볼 수 있게 일관되게 유지해요. 정면·웃는 사진 2장을 함께 올리면 더 닮아요.",
   },
   {
     q: "영어 동화나 한·영 더블 버전도 만들 수 있나요?",
@@ -150,7 +150,7 @@ export default function HomePage() {
               </div>
 
               <ul className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] font-medium text-ink-muted">
-                <li>사진 1~4장</li>
+                <li>사진 최대 2장</li>
                 <li aria-hidden="true" className="text-ink-muted/40">
                   ·
                 </li>
@@ -507,7 +507,7 @@ export default function HomePage() {
                 오늘 밤, 우리 아이가 주인공인 이야기
               </h2>
               <p className="mx-auto mt-4 max-w-xl text-[15.5px] leading-relaxed text-white/80 sm:text-[17px]">
-                이름과 사진 1~4장이면 시작할 수 있어요. 무료로 우리 아이 캐릭터를 먼저
+                이름과 사진 최대 2장이면 시작할 수 있어요. 무료로 우리 아이 캐릭터를 먼저
                 확인해 보세요.
               </p>
               <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">

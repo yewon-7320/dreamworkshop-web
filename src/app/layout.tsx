@@ -60,7 +60,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: TITLE,
     description:
-      "사진 1~4장으로 시작하는 맞춤형 동화 영화와 동화 굿즈. 감성 동화 · 히어로·판타지 · 교육·훈육 세 가지 장르, 열세 편의 이야기와 무료 캐릭터 체험. 꿈결공방.",
+      "사진 최대 2장으로 시작하는 맞춤형 동화 영화와 동화 굿즈. 감성 동화 · 히어로·판타지 · 교육·훈육 세 가지 장르, 열세 편의 이야기와 무료 캐릭터 체험. 꿈결공방.",
     images: ["/assets/og-cover.jpg"],
   },
   robots: {
