@@ -26,6 +26,8 @@ export interface GoodsItem {
   image: string;
   alt: string;
   description: string;
+  /** 랜딩 굿즈 카드에 쓰는 한 줄 요약 */
+  summary?: string;
   tags: string[];
 }
 
@@ -78,6 +80,7 @@ export const GOODS: GoodsItem[] = [
     alt: "아이의 동화 장면이 담긴 NFC 동화 영화 키링",
     description:
       "휴대폰만 대면 우리 아이 동화 영화가 바로 재생돼요. 가방에 달고 다니는 작은 영화관, 할머니·할아버지 선물로 한 번에 통하는 인기 굿즈예요.",
+    summary: "휴대폰을 대면 동화 영화가 바로 재생돼요",
     tags: ["휴대폰 태그 즉시 재생", "얼굴·이름 담은 아크릴"],
   },
   {
@@ -89,6 +92,7 @@ export const GOODS: GoodsItem[] = [
     alt: "원목 받침 위에서 따뜻한 불빛이 켜진 아치형 LED 동화 무드등",
     description:
       "우리 아이 동화 장면이 잠자리마다 따뜻하게 켜지는 원목 받침 무드등. 낮에는 포토액자, 밤에는 잠자리 수면 무드등으로 가장 많이 찾아요.",
+    summary: "낮에는 포토액자, 밤에는 잠자리 무드등",
     tags: ["10×18.5cm 아치 아크릴", "원목 받침 · USB LED"],
   },
   {
@@ -100,6 +104,7 @@ export const GOODS: GoodsItem[] = [
     alt: "가죽 네임태그, 방수 압인 스티커, 각인 스테인리스 컵으로 구성된 등원 세트",
     description:
       "가죽·자수 네임태그, 방수 압인 스티커, 각인 스테인리스 컵까지 한 번에. 새 학기마다 다시 찾는 실용 구성이에요.",
+    summary: "네임태그 · 압인 스티커 · 각인 컵 한 세트",
     tags: ["3종 한 세트", "매 학기 재구매"],
   },
   {
@@ -111,6 +116,7 @@ export const GOODS: GoodsItem[] = [
     alt: "아이와 단짝 캐릭터가 담긴 8T 입체 아크릴 블럭",
     description:
       "아이와 단짝 캐릭터를 방에 오래 세워 두는 소장 인테리어. 8T 입체 아크릴 블럭 또는 패브릭 포스터로 골라요.",
+    summary: "아크릴 블럭 또는 패브릭 포스터",
     tags: ["8T 입체 아크릴 블럭", "패브릭 포스터 선택"],
   },
   {
@@ -122,6 +128,7 @@ export const GOODS: GoodsItem[] = [
     alt: "따뜻한 원목 테이블 위에 동화 장면이 펼쳐진 정사각 하드커버 양장 동화책",
     description:
       "우리 아이 동화 영화의 핵심 장면과 이야기를 24쪽 튼튼한 양장 하드커버 책으로 엮어 드려요. 잠자리마다 손으로 넘겨 보는 평생 소장본이에요.",
+    summary: "24쪽 양장 하드커버 · PDF 전자책 포함",
     tags: ["24쪽 정사각 양장본", "PDF 전자책 포함"],
   },
 ];

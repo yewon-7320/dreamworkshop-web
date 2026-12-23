@@ -4,12 +4,11 @@ import Link from "next/link";
 import { useState } from "react";
 
 const NAV_ITEMS = [
-  { href: "/preview", label: "무료 캐릭터 체험" },
-  { href: "/#genres", label: "3대 장르" },
-  { href: "/#sample", label: "샘플 영화" },
-  { href: "/#all-in-one", label: "4가지 특별함" },
-  { href: "/#goods", label: "동화 굿즈" },
-  { href: "/#pricing", label: "패키지" },
+  { href: "/#stories", label: "이야기" },
+  { href: "/#sample", label: "샘플 영상" },
+  { href: "/#process", label: "만드는 방법" },
+  { href: "/#pricing", label: "가격·구성" },
+  { href: "/#goods", label: "굿즈" },
   { href: "/#faq", label: "자주 묻는 질문" },
 ];
 
@@ -17,25 +16,15 @@ export default function Header() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-ink/[0.06] bg-ivory/85 backdrop-blur-xl">
-      {/* announcement */}
-      <div className="bg-ink text-ivory">
-        <div className="container-page flex h-7 items-center justify-center gap-1.5 text-[10.5px] font-medium tracking-tight sm:gap-2 sm:text-[11.5px]">
-          <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-amber-soft" />
-          <span className="truncate">
-            <span className="sm:hidden">3대 장르 · 0원 무료 체험 · 9,900원~</span>
-            <span className="hidden sm:inline">0원 무료 체험 · 3대 장르(동화·히어로·판타지·교육·훈육) · 미니 동화 9,900원~</span>
-          </span>
-          <span className="text-white/40">·</span>
-          <Link href="/preview" className="shrink-0 underline underline-offset-4 hover:text-amber-soft">
-            무료 체험 받기
-          </Link>
-        </div>
-      </div>
-
-      <div className="container-page flex h-14 items-center justify-between gap-3">
-        <Link href="/" className="flex items-center gap-2" onClick={() => setOpen(false)}>
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-ink">
+    <header className="sticky top-0 z-50 border-b border-ink/[0.07] bg-ivory/90 backdrop-blur-xl">
+      <div className="container-page flex h-16 items-center justify-between gap-3">
+        <Link
+          href="/"
+          className="flex items-center gap-2.5"
+          onClick={() => setOpen(false)}
+          aria-label="꿈결공방 홈"
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-ink">
             <svg viewBox="0 0 64 64" className="h-5 w-5" aria-hidden="true">
               <path
                 d="M41.2 43.6a17.5 17.5 0 0 1-20.4-23 17.5 17.5 0 1 0 24.3 23.3c.7-.4.4-1.5-.4-1.3-1.2.4-2.3.7-3.5 1z"
@@ -46,9 +35,11 @@ export default function Header() {
             </svg>
           </span>
           <span className="flex flex-col leading-none">
-            <span className="text-[17px] font-extrabold tracking-tight text-ink">꿈결공방</span>
-            <span className="mt-0.5 hidden text-[8.5px] font-bold uppercase tracking-[0.26em] text-ink-muted sm:block">
-              Dream Workshop
+            <span className="font-serif text-[19px] font-bold tracking-[-0.02em] text-ink">
+              꿈결공방
+            </span>
+            <span className="mt-1 hidden text-[10px] font-medium tracking-[0.04em] text-ink-muted sm:block">
+              우리 아이가 주인공인 동화 영화
             </span>
           </span>
         </Link>
@@ -58,19 +49,25 @@ export default function Header() {
             <a
               key={item.href}
               href={item.href}
-              className="text-sm font-medium text-ink-soft transition hover:text-ink"
+              className="text-[14px] font-medium text-ink-soft transition hover:text-ink"
             >
               {item.label}
             </a>
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
-          <Link href="/preview" className="btn-dark hidden !bg-coral !px-4 !py-2 !text-[12.5px] hover:!bg-coral-dark sm:inline-flex">
-            0원 무료 체험
-          </Link>
-          <Link href="/order" className="btn-dark hidden !px-4 !py-2 !text-[12.5px] md:inline-flex">
+        <div className="flex items-center gap-3">
+          <Link
+            href="/order"
+            className="hidden text-[13.5px] font-medium text-ink-soft transition hover:text-ink md:inline"
+          >
             주문하기
+          </Link>
+          <Link
+            href="/preview"
+            className="hidden rounded-full bg-ink px-4 py-2 text-[13px] font-semibold text-ivory transition hover:bg-ink-soft sm:inline-flex"
+          >
+            무료로 미리보기
           </Link>
           <button
             type="button"
@@ -79,7 +76,15 @@ export default function Header() {
             aria-expanded={open}
             onClick={() => setOpen((prev) => !prev)}
           >
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+            <svg
+              viewBox="0 0 24 24"
+              className="h-5 w-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
               {open ? (
                 <>
                   <path d="M6 6l12 12" />
@@ -98,14 +103,14 @@ export default function Header() {
       </div>
 
       {open && (
-        <div className="border-t border-ink/[0.06] bg-ivory/95 backdrop-blur-xl lg:hidden">
+        <div className="border-t border-ink/[0.07] bg-ivory/95 backdrop-blur-xl lg:hidden">
           <nav className="container-page flex flex-col py-3" aria-label="모바일 메뉴">
             {NAV_ITEMS.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className="border-b border-ink/[0.05] py-3 text-[15px] font-medium text-ink-soft last:border-b-0"
+                className="border-b border-ink/[0.06] py-3 text-[15px] font-medium text-ink-soft last:border-b-0"
               >
                 {item.label}
               </a>
@@ -113,16 +118,16 @@ export default function Header() {
             <Link
               href="/preview"
               onClick={() => setOpen(false)}
-              className="btn-coral mt-3 w-full"
+              className="mt-3 inline-flex w-full items-center justify-center rounded-full bg-ink px-5 py-3.5 text-[15px] font-semibold text-ivory"
             >
-              0원 무료 캐릭터 체험 받기
+              무료로 미리보기
             </Link>
             <Link
               href="/order"
               onClick={() => setOpen(false)}
-              className="btn-dark mt-2 w-full"
+              className="mt-2 inline-flex w-full items-center justify-center rounded-full border border-ink/15 bg-white px-5 py-3.5 text-[15px] font-semibold text-ink"
             >
-              동화 영화 주문하기
+              주문하기
             </Link>
           </nav>
         </div>

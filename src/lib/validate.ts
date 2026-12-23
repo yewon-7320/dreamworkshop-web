@@ -136,7 +136,7 @@ export function validateOrderPayload(
     VOICE_OPTIONS.find((v) => v === cleanString(surveyRaw.voice, 40)) ??
     VOICE_OPTIONS[0];
 
-  // 3대 장르 · 원클릭 프리셋 · 재생 모드 · 언어 · 선물 제작권
+  // 3대 장르 · 이야기 프리셋 · 재생 모드 · 언어 · 선물 제작권
   const genre =
     getGenre(cleanString(surveyRaw.genre, 20)) ?? GENRES[0];
   const genrePresetRaw = {

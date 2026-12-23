@@ -4,9 +4,9 @@ import "./globals.css";
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://dreamworkshop-web.vercel.app";
 
-const TITLE = "꿈결공방 | 3대 장르 맞춤형 AI 동화 영화 · 0원 무료 체험 · 9,900원부터";
+const TITLE = "꿈결공방 | 우리 아이가 주인공인 맞춤형 동화 영화";
 const DESCRIPTION =
-  "사진 1~4장이면 충분해요. 감성 동화 · 히어로·판타지 영화 · 재밌는 교육·훈육 3대 장르로 우리 아이가 진짜 주인공이 되는 맞춤형 AI 동화 영화. 0원 무료 캐릭터 체험 후 9,900원 미니 동화(1분 30초)부터 19,900원 풀 장편(3분 30초)·39,000원 선물 세트까지. 한/영 언어 선택, 사진 없이 먼저 선물하는 제작권, 정지화면 0 · 올모션.";
+  "사진 한 장과 아이 이름이면 충분해요. 감성 동화 · 히어로·판타지 · 교육·훈육 세 가지 장르, 열세 편의 이야기로 우리 아이가 진짜 주인공이 되는 맞춤형 동화 영화를 만들어 드려요. 무료 캐릭터 체험 후 9,900원 미니 동화(1분 30초)부터 19,900원 풀 장편(3분 30초), 39,000원 무드등 선물 세트까지. 한국어·영어·한·영 더블, 사진 없이 먼저 선물하는 제작권.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -18,10 +18,10 @@ export const metadata: Metadata = {
   applicationName: "꿈결공방",
   keywords: [
     "꿈결공방",
-    "무료 캐릭터 체험",
+    "맞춤형 동화 영화",
     "아이 동화 영상",
-    "맞춤형 AI 동화",
-    "히어로 액션 영화",
+    "무료 캐릭터 체험",
+    "히어로 판타지 동화",
     "판타지 공주 영화",
     "꽃요정 동화",
     "교육 훈육 동화",
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     "영어 동화",
     "NFC 키링",
     "LED 무드등",
-    "어린이집 네임태그",
+    "하드커버 동화책",
     "아크릴 블럭",
   ],
   authors: [{ name: "꿈결공방" }],
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     url: SITE_URL,
     title: TITLE,
     description:
-      "우리 아이가 진짜 주인공인 맞춤형 동화 영화. 0원 무료 캐릭터 체험 후 9,900원 미니 동화부터 시작하고, NFC 키링·LED 무드등으로 매일 꺼내 보세요.",
+      "우리 아이가 진짜 주인공인 맞춤형 동화 영화. 무료 캐릭터 체험 후 9,900원 미니 동화부터 시작하고, 하드커버 동화책·NFC 키링·LED 무드등으로 매일 꺼내 보세요.",
     images: [
       {
         url: "/assets/og-cover.jpg",
@@ -60,7 +60,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: TITLE,
     description:
-      "사진 1~4장으로 시작하는 맞춤형 AI 동화 영화와 고부가가치 굿즈. 3대 장르(감성 동화 · 히어로·판타지 · 교육·훈육) · 0원 캐릭터 체험 · 9,900원부터. 꿈결공방.",
+      "사진 1~4장으로 시작하는 맞춤형 동화 영화와 동화 굿즈. 감성 동화 · 히어로·판타지 · 교육·훈육 세 가지 장르, 열세 편의 이야기와 무료 캐릭터 체험. 꿈결공방.",
     images: ["/assets/og-cover.jpg"],
   },
   robots: {

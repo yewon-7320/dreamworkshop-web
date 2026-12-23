@@ -668,7 +668,7 @@ export default function PreviewForm({
                       어떤 이야기로 미리 보여 드릴까요?
                     </h2>
                     <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">
-                      장르를 고르고 원클릭 프리셋을 누르면 아이 이름의 받침에 맞춘 스토리 미리보기가 바로 바뀌어요.
+                      장르를 고르고 마음에 드는 이야기를 고르면 아이 이름의 받침에 맞춘 스토리 미리보기가 바로 바뀌어요.
                     </p>
 
                     <div className="mt-4 grid gap-3 sm:grid-cols-3" role="group" aria-label="3대 장르 선택">
@@ -724,7 +724,7 @@ export default function PreviewForm({
                     </div>
 
                     <div className="mt-4">
-                      <p className="mb-2 text-[14px] font-extrabold text-ink">원클릭 프리셋</p>
+                      <p className="mb-2 text-[14px] font-extrabold text-ink">이야기 선택</p>
                       <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label="장르 프리셋 선택">
                         {genrePresets.map((preset) => {
                           const active = preset.id === selectedPresetId;

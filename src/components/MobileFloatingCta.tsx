@@ -9,7 +9,7 @@ export default function MobileFloatingCta() {
   const [typing, setTyping] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setPastHero(window.scrollY > 420);
+    const onScroll = () => setPastHero(window.scrollY > 480);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -55,33 +55,20 @@ export default function MobileFloatingCta() {
           : "pointer-events-none translate-y-24 opacity-0"
       }`}
     >
-      <div className="mx-auto flex max-w-md items-center gap-2 rounded-full border-2 border-white bg-gradient-to-r from-coral via-[#EE6A4E] to-[#F58A3C] p-1.5 shadow-[0_16px_36px_-12px_rgba(224,90,71,0.75)]">
+      <div className="mx-auto flex max-w-md items-center gap-2 rounded-full border border-ink/10 bg-ivory/95 p-1.5 shadow-card backdrop-blur">
         <Link
           href="/preview"
           tabIndex={visible ? 0 : -1}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-white px-4 py-3 text-[13.5px] font-extrabold text-coral-dark shadow-soft transition duration-150 active:scale-[0.97]"
+          className="flex flex-1 items-center justify-center rounded-full bg-ink px-4 py-3 text-[13.5px] font-semibold text-ivory transition active:scale-[0.97]"
         >
-          <span aria-hidden="true">✨</span>
-          0원 무료 체험
-          <svg
-            viewBox="0 0 24 24"
-            className="h-4 w-4"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
+          무료로 미리보기
         </Link>
         <Link
           href="/order"
           tabIndex={visible ? 0 : -1}
-          className="flex shrink-0 items-center justify-center rounded-full px-4 py-3 text-[13px] font-extrabold text-white transition duration-150 active:scale-[0.97]"
+          className="flex shrink-0 items-center justify-center rounded-full border border-ink/20 bg-white px-4 py-3 text-[13.5px] font-semibold text-ink transition active:scale-[0.97]"
         >
-          9,900원~
+          주문하기
         </Link>
       </div>
     </div>

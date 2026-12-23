@@ -123,7 +123,7 @@ export interface PresetVisual {
   copy: string;
 }
 
-/** 원클릭 프리셋별 생생한 썸네일 + 카피 */
+/** 이야기(프리셋)별 썸네일 + 한 줄 카피 */
 export const PRESET_VISUALS: Record<string, PresetVisual> = {
   "attachment-magic": {
     image: "/assets/tale-cape.jpg",

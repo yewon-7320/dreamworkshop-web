@@ -34,7 +34,7 @@ export interface SurveyInfo {
   /** 3대 장르: story | hero | edu (기존 주문에는 없을 수 있어 빈 값 허용) */
   genre: string;
   genreLabel: string;
-  /** 선택한 장르의 원클릭 프리셋 (해당 장르일 때만 값이 있어요) */
+  /** 선택한 장르의 이야기 프리셋 (해당 장르일 때만 값이 있어요) */
   storyPreset: string;
   heroPreset: string;
   eduPreset: string;

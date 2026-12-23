@@ -1034,7 +1034,7 @@ export default function OrderForm() {
                     어떤 이야기로 만들어 볼까요?
                   </h2>
                   <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">
-                    장르를 고르고 원클릭 프리셋을 누르면 스토리가 완성돼요. 받침 조사(이/가 · 은/는 · 아/야)도 아이 이름에 맞게 자동으로 붙어요.
+                    장르를 고르고 마음에 드는 이야기를 고르면 스토리가 완성돼요. 받침 조사(이/가 · 은/는 · 아/야)도 아이 이름에 맞게 자동으로 붙어요.
                   </p>
 
                   <div className="mt-4 grid gap-3 sm:grid-cols-3" role="group" aria-label="3대 장르 선택">
@@ -1091,7 +1091,7 @@ export default function OrderForm() {
 
                   <div className="mt-4">
                     <p className="mb-2 text-[14px] font-extrabold text-ink">
-                      원클릭 프리셋{" "}
+                      이야기 선택{" "}
                       <span className="font-semibold text-ink-muted">— {selectedGenre.shortLabel}</span>
                     </p>
                     <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label="장르 프리셋 선택">

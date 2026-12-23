@@ -963,7 +963,7 @@ export default function AdminDashboard() {
                           "미지정 (장르 도입 전 주문)"
                         )}
                       </InfoRow>
-                      <InfoRow label="원클릭 프리셋">
+                      <InfoRow label="선택한 이야기">
                         {[selected.survey.heroPreset, selected.survey.eduPreset, selected.survey.storyPreset]
                           .filter(Boolean)
                           .join(" / ") || "-"}
