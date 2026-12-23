@@ -350,7 +350,7 @@ export const ART_STYLES: StyleOption[] = [
     id: "realistic",
     label: "실사 판타지",
     desc: "실제 사진처럼 섬세한 빛과 질감, 영화 같은 장면을 만들어요.",
-    sampleImage: "/samples/pongpongi-v2-scene6.png",
+    sampleImage: "/samples/pongpongi-v2-scene6.jpg",
     sampleAlt: "실사 판타지 장면 예시",
   },
   {

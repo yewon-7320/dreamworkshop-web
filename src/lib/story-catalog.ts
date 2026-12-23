@@ -52,12 +52,15 @@ export function storiesByGenre(tab: "all" | GenreId): StoryCatalogItem[] {
   return STORY_CATALOG.filter((story) => story.genre === tab);
 }
 
-/** 첫 화면 갤러리에서 크게 보여 줄 대표 이야기 4편 (장르·남아·여아 고르게) */
+/**
+ * 첫 화면 갤러리에서 크게 보여 줄 대표 이야기 4편 — 꿈결공방 오리지널 시그니처 4종.
+ * 0번은 "우리 아이만의 동화가 영상이 되는" 대표컷(실제 아이 얼굴이 들어간 실사 판타지 장면).
+ */
 export const FEATURED_STORY_IDS = [
+  "starlight-dream",
   "princess-star",
   "superman-rescue",
   "forest-friends",
-  "mom-dragon",
 ] as const;
 
 export const FEATURED_STORIES: StoryCatalogItem[] = FEATURED_STORY_IDS.flatMap((id) => {

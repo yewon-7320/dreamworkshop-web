@@ -131,7 +131,7 @@ export const PRESET_VISUALS: Record<string, PresetVisual> = {
     copy: "내 애착인형이 살아 움직인다면?",
   },
   "starlight-dream": {
-    image: "/samples/pongpongi-v2-scene6.png",
+    image: "/samples/pongpongi-v2-scene6.jpg",
     imageAlt: "숲속에서 반짝이는 요정들 사이에 선 아이와 하얀 강아지 샘플 장면",
     copy: "잠자리에서 별빛 꿈나라로 출발!",
   },
