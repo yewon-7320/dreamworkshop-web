@@ -12,6 +12,8 @@ interface VideoPlayerProps {
   src: string;
   poster: string;
   subtitles: SubtitleCue[];
+  /** 메타데이터 로드 전에도 "0:00 / 0:14"처럼 보여 줄 예상 길이(초) */
+  fallbackDuration?: number;
   className?: string;
 }
 
@@ -29,6 +31,7 @@ export default function VideoPlayer({
   src,
   poster,
   subtitles,
+  fallbackDuration = 0,
   className = "",
 }: VideoPlayerProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -42,6 +45,31 @@ export default function VideoPlayer({
   const [duration, setDuration] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [mode, setMode] = useState<CinemaMode>("play");
+
+  // 메타데이터가 이미 로드된 뒤(캐시 등)에도 duration을 즉시 반영합니다.
+  const syncDuration = useCallback(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const value = video.duration;
+    if (Number.isFinite(value) && value > 0) {
+      setDuration(value);
+    }
+  }, []);
+
+  // mount 시점에 readyState>=1 이면 바로 duration 반영 + 각종 이벤트 구독
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.readyState >= 1) syncDuration();
+    const events = ["loadedmetadata", "loadeddata", "durationchange", "canplay", "canplaythrough"];
+    events.forEach((name) => video.addEventListener(name, syncDuration));
+    // 일부 브라우저는 이미 로드가 끝난 상태라 다음 틱에도 한 번 더 확인합니다.
+    const raf = window.setTimeout(syncDuration, 60);
+    return () => {
+      events.forEach((name) => video.removeEventListener(name, syncDuration));
+      window.clearTimeout(raf);
+    };
+  }, [syncDuration]);
 
   // 영상 모드(낮 놀이 / 자장가)에 따라 재생 속도·음량·화면 분위기를 바꿉니다.
   useEffect(() => {
@@ -57,6 +85,9 @@ export default function VideoPlayer({
     }
   }, [mode, muted]);
 
+  const shownDuration = duration > 0 ? duration : fallbackDuration;
+  const sliderMax = shownDuration > 0 ? shownDuration : 1;
+
   const togglePlay = useCallback(() => {
     const video = videoRef.current;
     if (!video) return;
@@ -64,6 +95,7 @@ export default function VideoPlayer({
       if (video.ended) {
         video.currentTime = 0;
       }
+      syncDuration();
       const promise = video.play();
       if (promise && typeof promise.catch === "function") {
         promise.catch(() => {
@@ -73,15 +105,25 @@ export default function VideoPlayer({
     } else {
       video.pause();
     }
-  }, []);
+  }, [syncDuration]);
 
-  const seekTo = useCallback((time: number) => {
-    const video = videoRef.current;
-    if (!video) return;
-    const next = Math.min(Math.max(time, 0), video.duration || time);
-    video.currentTime = next;
-    setCurrentTime(next);
-  }, []);
+  const seekTo = useCallback(
+    (time: number) => {
+      const video = videoRef.current;
+      if (!video) return;
+      const limit = duration > 0 ? duration : fallbackDuration || time;
+      const next = Math.min(Math.max(time, 0), limit);
+      try {
+        if (video.readyState >= 1) {
+          video.currentTime = next;
+        }
+      } catch {
+        /* 메타데이터 전 탐색 요청은 무시 */
+      }
+      setCurrentTime(next);
+    },
+    [duration, fallbackDuration]
+  );
 
   const toggleMute = useCallback(() => {
     const video = videoRef.current;
@@ -123,11 +165,13 @@ export default function VideoPlayer({
     );
   }, [currentTime, showSubtitles, subtitles]);
 
-  const progressPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
+  const progressPct =
+    shownDuration > 0 ? Math.min(100, (currentTime / shownDuration) * 100) : 0;
 
   return (
     <div
       ref={containerRef}
+      data-testid="video-player"
       className={`group relative overflow-hidden rounded-3xl bg-night shadow-lift ring-1 ring-black/10 ${className}`}
     >
       <div className="relative aspect-video w-full">
@@ -142,6 +186,7 @@ export default function VideoPlayer({
           onPlay={() => {
             setPlaying(true);
             setEnded(false);
+            syncDuration();
           }}
           onPause={() => setPlaying(false)}
           onEnded={() => {
@@ -152,7 +197,8 @@ export default function VideoPlayer({
             setCurrentTime(event.currentTarget.currentTime);
           }}
           onLoadedMetadata={(event) => {
-            setDuration(event.currentTarget.duration || 0);
+            const value = event.currentTarget.duration;
+            if (Number.isFinite(value) && value > 0) setDuration(value);
           }}
         />
 
@@ -165,22 +211,22 @@ export default function VideoPlayer({
         )}
 
         {/* top badge + cinema mode toggle */}
-        <div className="pointer-events-none absolute inset-x-4 top-4 z-20 flex flex-wrap items-start justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur">
+        <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex flex-wrap items-start justify-between gap-2 sm:inset-x-4 sm:top-4">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-1.5 text-[12px] font-semibold text-white backdrop-blur">
             <span className="h-1.5 w-1.5 rounded-full bg-coral" />
             샘플 동화 영화
           </span>
           <div
             role="group"
             aria-label="영상 분위기 모드"
-            className="pointer-events-auto flex items-center gap-1 rounded-full bg-black/45 p-1 backdrop-blur"
+            className="pointer-events-auto flex items-center gap-1 rounded-full bg-black/50 p-1 backdrop-blur"
           >
             <button
               type="button"
               aria-pressed={mode === "play"}
               onClick={() => setMode("play")}
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-2 text-[12px] font-bold transition ${
-                mode === "play" ? "bg-white text-ink" : "text-white/80 hover:bg-white/15"
+              className={`inline-flex min-h-[44px] items-center gap-1 rounded-full px-2.5 text-[12px] font-bold transition ${
+                mode === "play" ? "bg-white text-ink" : "text-white/85 hover:bg-white/15"
               }`}
             >
               ☀️ 낮 놀이 모드
@@ -189,8 +235,8 @@ export default function VideoPlayer({
               type="button"
               aria-pressed={mode === "lullaby"}
               onClick={() => setMode("lullaby")}
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-2 text-[12px] font-bold transition ${
-                mode === "lullaby" ? "bg-white text-ink" : "text-white/80 hover:bg-white/15"
+              className={`inline-flex min-h-[44px] items-center gap-1 rounded-full px-2.5 text-[12px] font-bold transition ${
+                mode === "lullaby" ? "bg-white text-ink" : "text-white/85 hover:bg-white/15"
               }`}
             >
               🌙 자장가 모드
@@ -200,20 +246,21 @@ export default function VideoPlayer({
 
         {/* subtitles */}
         {activeCue && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-20 flex justify-center px-6 sm:bottom-24">
-            <p className="max-w-xl rounded-2xl bg-black/55 px-4 py-2 text-center text-[13px] font-medium leading-relaxed text-white backdrop-blur-sm sm:text-[15px]">
+          <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center px-4 sm:bottom-4 sm:px-6">
+            <p className="max-w-xl rounded-xl bg-black/65 px-3 py-1.5 text-center text-[12.5px] font-medium leading-snug text-white backdrop-blur-sm sm:rounded-2xl sm:px-4 sm:py-2 sm:text-[15px]">
               {activeCue.text}
             </p>
           </div>
         )}
 
-        {/* big play button */}
+        {/* big play button — 하단 컨트롤보다 위(z-30)에 두어 중앙 클릭이 항상 재생되도록 */}
         {!playing && (
           <button
             type="button"
+            data-testid="vp-bigplay"
             onClick={togglePlay}
             aria-label={ended ? "다시 재생" : "샘플 영화 재생"}
-            className="absolute inset-0 flex items-center justify-center bg-gradient-to-t from-black/45 via-black/10 to-transparent transition hover:from-black/55"
+            className="absolute inset-0 z-30 flex items-center justify-center bg-gradient-to-t from-black/45 via-black/10 to-transparent transition hover:from-black/55"
           >
             <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/95 text-ink shadow-lift transition group-hover:scale-105 sm:h-20 sm:w-20">
               {ended ? (
@@ -230,31 +277,34 @@ export default function VideoPlayer({
           </button>
         )}
 
-        {/* bottom controls */}
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-4 pb-3 pt-10 sm:px-5 sm:pb-4">
-          <div className="mb-2 flex items-center gap-3">
+      </div>
+
+      {/* controls bar — 영상 아래에 두어 오버레이·중앙 재생버튼과 겹치지 않아요 */}
+      <div className="border-t border-white/10 bg-night px-2 pb-2 pt-1 text-white sm:px-4">
+          <div className="mb-1 flex items-center px-1.5 sm:px-0">
             <input
               type="range"
+              data-testid="vp-range"
               min={0}
-              max={duration > 0 ? duration : 0}
+              max={sliderMax}
               step={0.05}
-              value={Math.min(currentTime, duration || 0)}
+              value={Math.min(currentTime, sliderMax)}
               onChange={(event) => seekTo(Number(event.target.value))}
               aria-label="재생 위치"
-              className="vp-range w-full"
+              className="vp-range -my-[11px] w-full"
               style={{
-                background: `linear-gradient(to right, #E05A47 ${progressPct}%, rgba(255,255,255,0.3) ${progressPct}%)`,
+                backgroundImage: `linear-gradient(to right, #E05A47 ${progressPct}%, rgba(255,255,255,0.35) ${progressPct}%)`,
               }}
             />
           </div>
 
-          <div className="flex items-center justify-between gap-2 text-white">
-            <div className="flex items-center gap-1">
+          <div className="flex items-center justify-between gap-1 text-white sm:gap-2">
+            <div className="flex items-center gap-0.5 sm:gap-1">
               <button
                 type="button"
                 onClick={togglePlay}
                 aria-label={playing ? "일시정지" : "재생"}
-                className="flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-white/15"
+                className="flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-white/15"
               >
                 {playing ? (
                   <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
@@ -272,7 +322,7 @@ export default function VideoPlayer({
                 type="button"
                 onClick={toggleMute}
                 aria-label={muted ? "소리 켜기" : "소리 끄기"}
-                className="flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-white/15"
+                className="flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-white/15"
               >
                 {muted ? (
                   <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -292,15 +342,18 @@ export default function VideoPlayer({
                 onClick={() => setShowSubtitles((prev) => !prev)}
                 aria-label={showSubtitles ? "자막 끄기" : "자막 켜기"}
                 aria-pressed={showSubtitles}
-                className={`flex h-9 items-center justify-center rounded-full px-2.5 text-[11px] font-bold tracking-wide transition hover:bg-white/15 ${
-                  showSubtitles ? "bg-white/20 text-white" : "text-white/60"
+                className={`flex h-11 min-w-[44px] items-center justify-center rounded-full px-2 text-[12px] font-bold tracking-wide transition hover:bg-white/15 ${
+                  showSubtitles ? "bg-white/20 text-white" : "text-white/65"
                 }`}
               >
                 CC
               </button>
 
-              <span className="ml-1 text-[12px] font-medium tabular-nums text-white/85">
-                {formatTime(currentTime)} / {formatTime(duration)}
+              <span
+                data-testid="vp-time"
+                className="ml-1 whitespace-nowrap text-[12px] font-medium tabular-nums text-white/90"
+              >
+                {formatTime(currentTime)} / {formatTime(shownDuration)}
               </span>
             </div>
 
@@ -308,7 +361,7 @@ export default function VideoPlayer({
               type="button"
               onClick={toggleFullscreen}
               aria-label={isFullscreen ? "전체 화면 끄기" : "전체 화면"}
-              className="flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-white/15"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition hover:bg-white/15"
             >
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 {isFullscreen ? (
@@ -323,17 +376,16 @@ export default function VideoPlayer({
               </svg>
             </button>
           </div>
-        </div>
       </div>
 
       {/* cinema mode note */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-night px-4 py-3 sm:px-5">
-        <p className="text-[12px] font-semibold leading-relaxed text-white/85" aria-live="polite">
+        <p className="text-[12.5px] font-semibold leading-relaxed text-white/85" aria-live="polite">
           {mode === "lullaby"
             ? "🌙 자장가 모드 · 낮고 조용한 목소리의 내레이션과 포근한 자장가 톤 · 은은하게 어두워진 영화관 화면"
             : "☀️ 낮 놀이 모드 · 밝고 신나는 내레이션과 경쾌한 배경음악"}
         </p>
-        <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/70">
+        <span className="rounded-full bg-white/10 px-2.5 py-1 text-[12px] font-semibold text-white/75">
           {mode === "lullaby" ? "재생 속도 0.88× · 음량 65%" : "기본 재생 속도 1×"}
         </span>
       </div>

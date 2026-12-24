@@ -59,14 +59,14 @@ export default function MobileFloatingCta() {
         <Link
           href="/preview"
           tabIndex={visible ? 0 : -1}
-          className="flex flex-1 items-center justify-center rounded-full bg-ink px-4 py-3 text-[13.5px] font-semibold text-ivory transition active:scale-[0.97]"
+          className="flex min-h-[44px] flex-1 items-center justify-center rounded-full bg-ink px-4 py-3 text-[14px] font-semibold text-ivory transition active:scale-[0.97]"
         >
           무료로 미리보기
         </Link>
         <Link
           href="/order"
           tabIndex={visible ? 0 : -1}
-          className="flex shrink-0 items-center justify-center rounded-full border border-ink/20 bg-white px-4 py-3 text-[13.5px] font-semibold text-ink transition active:scale-[0.97]"
+          className="flex min-h-[44px] shrink-0 items-center justify-center rounded-full border border-ink/20 bg-white px-4 py-3 text-[14px] font-semibold text-ink transition active:scale-[0.97]"
         >
           주문하기
         </Link>

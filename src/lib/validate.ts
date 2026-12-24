@@ -209,7 +209,12 @@ export function validateOrderPayload(
   if (!isValidKoreanMobile(phone)) {
     errors.push("연락처를 정확히 입력해 주세요. (예: 010-1234-5678)");
   }
-  if (!isFreePreview && !address) {
+  // 굿즈 실물이 포함된 주문(gift_set 또는 추가 굿즈)에만 배송지 주소가 필요해요.
+  // 디지털 상품(영상)·선물 제작권만 주문하면 주소 없이 접수됩니다.
+  const needsShipping =
+    !isFreePreview &&
+    (pkgDef?.id === "gift_set" || extraGoods.length > 0);
+  if (needsShipping && !address) {
     errors.push("배송지 주소를 입력해 주세요.");
   }
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {

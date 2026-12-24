@@ -51,14 +51,14 @@ export const GENRE_THEMES: Record<GenreId, GenreTheme> = {
     tag: "bg-amber-100 text-amber-900",
     image: "/assets/tale-cape.jpg",
     imageAlt: "포근한 파스텔 샘플 장면 — 별빛 망토를 입은 아이와 단짝 공룡이 반달에게 손짓해요",
-    sticker: "✨ 감성 · 인기 BEST",
+    sticker: "✨ 감성 동화",
     iconBubble: "bg-amber-100 text-amber-900",
     accentText: "text-amber-700",
     chip: "border-amber-300 bg-amber-50 text-amber-900",
     presetActive: "border-amber-400 bg-amber-50",
     presetRing: "ring-amber-300/70",
     panel: "bg-gradient-to-br from-amber-50 via-orange-50/50 to-white",
-    check: "bg-amber-500",
+    check: "bg-amber-700",
     vivid: "우리 아이가 진짜 영화 주인공이 된다면?",
   },
   hero: {
@@ -79,7 +79,7 @@ export const GENRE_THEMES: Record<GenreId, GenreTheme> = {
     presetActive: "border-blue-400 bg-blue-50",
     presetRing: "ring-blue-300/70",
     panel: "bg-gradient-to-br from-blue-50 via-indigo-50/50 to-white",
-    check: "bg-blue-500",
+    check: "bg-blue-700",
     vivid: "우리 집 슈퍼 히어로부터 판타지 공주님까지!",
   },
   edu: {
@@ -92,7 +92,7 @@ export const GENRE_THEMES: Record<GenreId, GenreTheme> = {
     shadow: "shadow-edu",
     tag: "bg-emerald-100 text-emerald-900",
     image: "/samples/genre-edu-dragon.jpg",
-    imageAlt: "핑크빛 엄마 용과 아이가 거실에서 함께 웃는 훈육 동화 샘플 장면",
+    imageAlt: "핑크빛 꼬마 용과 아이가 거실에서 함께 웃는 훈육 동화 샘플 장면",
     sticker: "🦖 교육·훈육",
     iconBubble: "bg-emerald-100 text-emerald-900",
     accentText: "text-emerald-700",
@@ -100,8 +100,8 @@ export const GENRE_THEMES: Record<GenreId, GenreTheme> = {
     presetActive: "border-emerald-400 bg-emerald-50",
     presetRing: "ring-emerald-300/70",
     panel: "bg-gradient-to-br from-emerald-50 via-green-50/50 to-white",
-    check: "bg-emerald-500",
-    vivid: "엄마가 용이 된 날 — 훈육도 동화처럼",
+    check: "bg-emerald-700",
+    vivid: "토라진 마음도 편지로 화해 — 훈육도 동화처럼",
   },
 };
 
@@ -172,8 +172,8 @@ export const PRESET_VISUALS: Record<string, PresetVisual> = {
   },
   "mom-dragon": {
     image: "/samples/genre-edu-dragon.jpg",
-    imageAlt: "핑크빛 엄마 용과 아이가 거실에서 함께 웃는 훈육 동화 샘플 장면",
-    copy: "엄마가 용이 된 날 — 훈육도 동화처럼",
+    imageAlt: "핑크빛 꼬마 용과 아이가 거실에서 함께 웃는 훈육 동화 샘플 장면",
+    copy: "토라진 마음, 꼬마 용과 편지로 화해해요",
   },
   "tooth-germ": {
     image: "/samples/genre-edu-tooth.jpg",

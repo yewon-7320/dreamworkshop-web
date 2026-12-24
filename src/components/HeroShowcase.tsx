@@ -1,152 +1,95 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { FEATURED_STORIES } from "@/lib/story-catalog";
+import { useEffect, useRef, useState } from "react";
 
-const AUTO_MS = 5600;
-
+/**
+ * 첫 화면 히어로 — 7.6초 무음 자동재생 루프 영상(≈700KB, 960×540)으로
+ * "사진 → 살아 움직이는 동화 영상"을 첫 3초 안에 보여 줍니다.
+ * prefers-reduced-motion 환경에서는 정지 포스터 이미지를 보여 줍니다.
+ */
 export default function HeroShowcase() {
-  const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const touchX = useRef<number | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [motionOk, setMotionOk] = useState(false);
 
   useEffect(() => {
-    if (paused) return;
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const apply = () => setMotionOk(!mq.matches);
+    apply();
+    mq.addEventListener?.("change", apply);
+    return () => mq.removeEventListener?.("change", apply);
+  }, []);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!motionOk || !video) return;
+    video.muted = true;
+    const promise = video.play();
+    if (promise && typeof promise.catch === "function") {
+      promise.catch(() => {
+        /* 자동재생이 막힌 환경에서는 포스터가 그대로 보입니다 */
+      });
     }
-    const timer = window.setTimeout(() => {
-      setActive((prev) => (prev + 1) % FEATURED_STORIES.length);
-    }, AUTO_MS);
-    return () => window.clearTimeout(timer);
-  }, [active, paused]);
-
-  const goTo = useCallback((index: number) => {
-    setActive((index + FEATURED_STORIES.length) % FEATURED_STORIES.length);
-  }, []);
-
-  const onTouchStart = useCallback((event: React.TouchEvent<HTMLDivElement>) => {
-    touchX.current = event.touches[0]?.clientX ?? null;
-  }, []);
-
-  const onTouchEnd = useCallback((event: React.TouchEvent<HTMLDivElement>) => {
-    if (touchX.current === null) return;
-    const endX = event.changedTouches[0]?.clientX ?? touchX.current;
-    const delta = endX - touchX.current;
-    touchX.current = null;
-    if (Math.abs(delta) < 36) return;
-    setActive((prev) =>
-      (prev + (delta < 0 ? 1 : -1) + FEATURED_STORIES.length) % FEATURED_STORIES.length
-    );
-  }, []);
-
-  const story = FEATURED_STORIES[active];
-  const previewHref = `/preview?genre=${story.genre}&preset=${story.id}`;
+  }, [motionOk]);
 
   return (
-    <div
-      className="relative"
-      role="region"
-      aria-roledescription="carousel"
-      aria-label="대표 이야기 미리보기"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-    >
-      {/* 큰 16:9 작품 비주얼 — 배지·문구 없이 그림만 */}
-      <div className="overflow-hidden rounded-[28px] bg-stone shadow-card ring-1 ring-ink/[0.06]">
-        <div
-          className="relative aspect-video w-full sm:aspect-[16/9.4]"
-          onTouchStart={onTouchStart}
-          onTouchEnd={onTouchEnd}
-        >
-          {FEATURED_STORIES.map((item, index) => (
-            <img
-              key={item.id}
-              src={item.image}
-              alt={item.alt}
-              width={1344}
-              height={756}
-              loading={index === 0 ? "eager" : "lazy"}
-              fetchPriority={index === 0 ? "high" : "auto"}
-              draggable={false}
-              aria-hidden={index !== active}
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-out ${
-                index === active ? "opacity-100" : "opacity-0"
-              }`}
-            />
-          ))}
-        </div>
-      </div>
+    <div className="relative" data-testid="hero-showcase">
+      <div className="relative overflow-hidden rounded-[24px] bg-stone shadow-card ring-1 ring-ink/[0.06] sm:rounded-[28px]">
+        {motionOk ? (
+          <video
+            ref={videoRef}
+            data-testid="hero-video"
+            poster="/assets/hero-loop-poster.jpg"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            aria-label="별빛 꿈나라 모험 — 실제 아이 사진으로 만든 동화 영상 샘플"
+            className="aspect-video w-full object-cover"
+          >
+            <source src="/assets/hero-loop.webm" type="video/webm" />
+            <source src="/assets/hero-loop.mp4" type="video/mp4" />
+          </video>
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            data-testid="hero-poster"
+            src="/assets/hero-loop-poster.jpg"
+            alt="별빛 꿈나라 모험 — 별빛 망토를 입은 아이와 단짝 공룡이 반달에 손짓하는 동화 영상 샘플"
+            width={960}
+            height={540}
+            className="aspect-video w-full object-cover"
+          />
+        )}
 
-      {/* 선택한 이야기 캡션 */}
-      <div className="mt-4 flex items-end justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[12.5px] font-medium text-ink-muted">
-            {story.genreLabel}
-          </p>
-          <p className="mt-0.5 truncate text-[17px] font-bold tracking-[-0.02em] text-ink sm:text-[19px]">
-            {story.title}
-          </p>
-        </div>
         <Link
-          href={previewHref}
-          data-testid="hero-active-preview"
-          className="shrink-0 text-[13.5px] font-semibold text-coral-dark underline decoration-coral/40 decoration-2 underline-offset-4 transition hover:text-coral"
+          href="#sample"
+          data-testid="hero-more-video"
+          className="absolute bottom-3 right-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-black/65 px-4 py-2 text-[13px] font-semibold text-white backdrop-blur transition hover:bg-black/80"
         >
-          이 이야기로 미리보기 →
+          실제 14초 영상 보기
+          <span aria-hidden="true">▶</span>
         </Link>
       </div>
 
-      {/* 대표 이야기 4편 썸네일 선택 */}
-      <div
-        role="tablist"
-        aria-label="대표 이야기 선택"
-        className="mt-3.5 grid grid-cols-4 gap-2 sm:gap-3"
-      >
-        {FEATURED_STORIES.map((item, index) => {
-          const selected = index === active;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              aria-label={`${item.title} 보기`}
-              data-testid={`hero-thumb-${item.id}`}
-              onClick={() => goTo(index)}
-              className="group text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
-            >
-              <span
-                className={`block overflow-hidden rounded-xl ring-2 transition duration-200 ${
-                  selected
-                    ? "ring-coral"
-                    : "ring-transparent group-hover:ring-ink/20"
-                }`}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={item.image}
-                  alt=""
-                  loading="lazy"
-                  className={`aspect-video w-full object-cover transition duration-300 ${
-                    selected ? "opacity-100" : "opacity-60 group-hover:opacity-100"
-                  }`}
-                />
-              </span>
-              <span
-                className={`mt-1.5 block truncate text-[11.5px] leading-tight sm:text-[12.5px] ${
-                  selected ? "font-bold text-ink" : "font-medium text-ink-muted"
-                }`}
-              >
-                {item.title}
-              </span>
-            </button>
-          );
-        })}
+      {/* 캡션 + 선택한 대표 이야기 링크 */}
+      <div className="mt-3.5 flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[13px] font-medium text-ink-muted">
+            샘플 동화 영화 · 감성 동화
+          </p>
+          <p className="mt-0.5 truncate font-serif text-[18px] font-bold tracking-[-0.02em] text-ink sm:text-[20px]">
+            별빛 꿈나라 모험
+          </p>
+        </div>
+        <Link
+          href="/preview?genre=story&preset=starlight-dream"
+          data-testid="hero-active-preview"
+          className="inline-flex min-h-[44px] shrink-0 items-center text-[13.5px] font-semibold text-coral-dark underline decoration-coral/40 decoration-2 underline-offset-4 transition hover:text-coral-dark/80"
+        >
+          이 이야기로 미리보기 →
+        </Link>
       </div>
     </div>
   );

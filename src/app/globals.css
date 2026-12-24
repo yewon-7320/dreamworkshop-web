@@ -50,19 +50,19 @@ body {
   }
 
   .eyebrow {
-    @apply inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.2em] text-coral-dark;
+    @apply inline-flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.1em] text-coral-dark;
   }
 
   .btn-dark {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink px-6 py-3.5 text-[15px] font-bold text-ivory shadow-soft transition duration-150 hover:-translate-y-0.5 hover:bg-ink-soft active:translate-y-0 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 focus-visible:ring-offset-ivory disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-ink px-6 py-3.5 text-[15px] font-bold text-ivory shadow-soft transition duration-150 hover:-translate-y-0.5 hover:bg-ink-soft active:translate-y-0 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 focus-visible:ring-offset-ivory disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-coral {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-coral px-6 py-3.5 text-[15px] font-bold text-white shadow-pop transition duration-150 hover:-translate-y-0.5 hover:bg-coral-dark active:translate-y-0 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 focus-visible:ring-offset-ivory disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-coral-dark px-6 py-3.5 text-[15px] font-bold text-white shadow-pop transition duration-150 hover:-translate-y-0.5 hover:bg-[#A63829] active:translate-y-0 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 focus-visible:ring-offset-ivory disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-ink/15 bg-white/80 px-6 py-3.5 text-[15px] font-bold text-ink transition duration-150 hover:-translate-y-0.5 hover:border-ink/40 hover:bg-white active:translate-y-0 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 focus-visible:ring-offset-ivory;
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border-2 border-ink/15 bg-white/80 px-6 py-3.5 text-[15px] font-bold text-ink transition duration-150 hover:-translate-y-0.5 hover:border-ink/40 hover:bg-white active:translate-y-0 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 focus-visible:ring-offset-ivory;
   }
 
   .card-surface {
@@ -74,7 +74,7 @@ body {
   }
 
   .field-hint {
-    @apply mt-1.5 text-xs leading-relaxed text-ink-muted;
+    @apply mt-1.5 text-[13px] leading-relaxed text-ink-muted;
   }
 
   .input-field {
@@ -82,19 +82,19 @@ body {
   }
 
   .chip {
-    @apply inline-flex items-center justify-center rounded-full border-2 border-ink/15 bg-white px-4 py-2.5 text-[14px] font-bold text-ink-soft transition duration-150 hover:-translate-y-0.5 hover:border-coral/50 hover:text-ink active:translate-y-0 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-coral;
+    @apply inline-flex min-h-[44px] items-center justify-center rounded-full border-2 border-ink/15 bg-white px-4 py-2.5 text-[14px] font-bold text-ink-soft transition duration-150 hover:-translate-y-0.5 hover:border-coral/50 hover:text-ink active:translate-y-0 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-coral;
   }
 
   .chip-active {
-    @apply border-coral bg-coral text-white shadow-pop hover:border-coral-dark hover:bg-coral-dark hover:text-white;
+    @apply border-coral-dark bg-coral-dark text-white shadow-pop hover:border-coral-dark hover:bg-[#A63829] hover:text-white;
   }
 
   .badge-soft {
-    @apply inline-flex items-center gap-1.5 rounded-full bg-stone px-3.5 py-1.5 text-[12px] font-bold text-ink-soft;
+    @apply inline-flex items-center gap-1.5 rounded-full bg-stone px-3.5 py-1.5 text-[12.5px] font-bold text-ink-soft;
   }
 
   .eyebrow-dark {
-    @apply inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.2em] text-amber-soft;
+    @apply inline-flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.1em] text-amber-soft;
   }
 
   .chip-glass {
@@ -149,25 +149,29 @@ body {
 .vp-range {
   -webkit-appearance: none;
   appearance: none;
-  height: 4px;
-  border-radius: 9999px;
+  height: 44px;
+  border-radius: 0;
   outline: none;
   cursor: pointer;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 6px;
 }
 
 .vp-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 12px;
-  height: 12px;
+  width: 16px;
+  height: 16px;
   border-radius: 9999px;
   background: #ffffff;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
 }
 
 .vp-range::-moz-range-thumb {
-  width: 12px;
-  height: 12px;
+  width: 16px;
+  height: 16px;
   border: 0;
   border-radius: 9999px;
   background: #ffffff;

@@ -13,7 +13,7 @@ export default function OrderPage() {
   return (
     <>
       <OrderForm />
-      <Footer />
+      <Footer compact />
     </>
   );
 }

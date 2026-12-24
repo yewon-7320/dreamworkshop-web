@@ -34,7 +34,7 @@ export default async function PreviewPage({ searchParams }: PreviewPageProps) {
         initialPreset={initialPreset}
         giftHint={giftHint}
       />
-      <Footer />
+      <Footer compact />
     </>
   );
 }

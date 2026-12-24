@@ -184,7 +184,7 @@ export const PACKAGES: PackageItem[] = [
     tagline: "3분 30초 극장판 장편",
     price: 19900,
     recommended: true,
-    badgeLabel: "추천 · 인기",
+    badgeLabel: "3분 30초 기본 극장판",
     includes: [
       "올모션 3분 30초 극장판 장편",
       "고화질 캐릭터 시트",
@@ -404,7 +404,7 @@ export const GENRES: GenreOption[] = [
     id: "hero",
     emoji: "🦸",
     label: "히어로 · 판타지 영화",
-    shortLabel: "영화 주인공",
+    shortLabel: "히어로",
     tagline: "슈퍼맨·로보트부터 판타지 공주·마법나라·요정까지 극장판 주인공!",
     description:
       "남아·여아 모두 열광하는 극장판 판타지. 우리 아이가 슈퍼 히어로로 변신해 악당을 물리치거나, 별빛 공주·요정이 되어 마법 왕국을 지켜요.",
@@ -424,7 +424,7 @@ export const GENRES: GenreOption[] = [
     tagline: "육아 공감 훈육·생활습관 스토리!",
     description:
       "화해·양치·수면독립·양보처럼 매일의 육아 고민을 웃음 나는 이야기로 풀어 줘요. 엄마가 공감하는 훈육 스토리예요.",
-    highlights: ["엄마가 용이 됐어요", "치카치카 세균 대작전", "혼자 자는 밤의 용기", "동생과 나누는 마음"],
+    highlights: ["꼬마 용의 화해 편지", "치카치카 세균 대작전", "혼자 자는 밤의 용기", "동생과 나누는 마음"],
   },
 ];
 
@@ -515,7 +515,7 @@ export const EDU_PRESETS: GenrePreset[] = [
     id: "mom-dragon",
     genre: "edu",
     emoji: "🐉",
-    label: "엄마가 용이 됐어요",
+    label: "꼬마 용의 화해 편지",
     subtitle: "화해·감정조절",
   },
   {

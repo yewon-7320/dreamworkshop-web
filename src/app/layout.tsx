@@ -97,8 +97,13 @@ export default function RootLayout({
           href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
         />
         <link
+          rel="preload"
+          as="style"
+          href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&display=swap"
+        />
+        <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700;900&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&display=swap"
         />
       </head>
       <body className="min-h-screen bg-ivory text-ink antialiased">

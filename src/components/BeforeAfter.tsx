@@ -57,10 +57,10 @@ export default function BeforeAfter({
         </div>
 
         {/* labels */}
-        <span className="absolute left-4 top-4 rounded-full bg-black/55 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur">
+        <span className="absolute left-4 top-4 rounded-full bg-black/60 px-3 py-1.5 text-[12px] font-semibold text-white backdrop-blur">
           {beforeLabel}
         </span>
-        <span className="absolute right-4 top-4 rounded-full bg-coral px-3 py-1.5 text-[11px] font-semibold text-white shadow-soft">
+        <span className="absolute right-4 top-4 rounded-full bg-coral-dark px-3 py-1.5 text-[12px] font-semibold text-white shadow-soft">
           {afterLabel}
         </span>
 
@@ -77,7 +77,7 @@ export default function BeforeAfter({
         />
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-ink/[0.06] bg-white px-5 py-3 text-xs text-ink-muted">
+      <div className="flex items-center justify-between gap-3 border-t border-ink/[0.06] bg-white px-5 py-3 text-[13px] text-ink-muted">
         <span>슬라이더를 좌우로 움직여 전후를 비교해 보세요.</span>
         <span className="font-semibold text-ink">{Math.round(position)}%</span>
       </div>

@@ -26,6 +26,8 @@ import {
   ORDER_STATUSES,
   PACKAGES,
   PERSONALITY_OPTIONS,
+  QUALITY_STANDARD,
+  QUALITY_STANDARD_SUMMARY,
   STORY_MODES,
   SUPPORT_CAST_MAX,
   SUPPORT_CAST_PRESETS,
@@ -238,6 +240,7 @@ const ORDER_PACKAGE_STYLE: Record<
 
 export default function OrderForm() {
   const [step, setStep] = useState(1);
+  const [isTestUrl, setIsTestUrl] = useState(false);
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
   const [photoFiles, setPhotoFiles] = useState<File[]>([]);
   const [photoPreviews, setPhotoPreviews] = useState<string[]>([]);
@@ -277,7 +280,10 @@ export default function OrderForm() {
     setValues((prev) => {
       const next: FormValues = { ...prev };
       if (pkg && getPackage(pkg)) next.packageId = pkg;
-      if (isTest) next.testMode = true;
+      if (isTest) {
+        next.testMode = true;
+        setIsTestUrl(true);
+      }
       if (giftParam) next.giftMode = true;
       if (languageParam) next.language = languageParam;
       if (genreParam) {
@@ -337,6 +343,9 @@ export default function OrderForm() {
   const selectedPackage = getPackage(values.packageId);
   const includedGoods = selectedPackage?.includesGoods ?? [];
   const showAcrylicChoice = needsAcrylicChoice(values.packageId, values.extraGoods);
+  // 굿즈 실물이 포함될 때만 배송지 주소를 받아요. (디지털 상품·선물 제작권은 주소 입력 없이 접수)
+  const needsShipping =
+    values.packageId === "gift_set" || values.extraGoods.length > 0;
   const total = useMemo(
     () => priceOrder(values.packageId, values.extraGoods) ?? 0,
     [values.packageId, values.extraGoods]
@@ -568,7 +577,8 @@ export default function OrderForm() {
       const digits = values.phone.replace(/[^0-9]/g, "");
       if (!/^01[016789]\d{7,8}$/.test(digits))
         return "연락처를 정확히 입력해 주세요. (예: 010-1234-5678)";
-      if (!values.address.trim()) return "배송지 주소를 입력해 주세요.";
+      if (needsShipping && !values.address.trim())
+        return "굿즈 배송을 위해 배송지 주소를 입력해 주세요.";
       if (
         values.email.trim() &&
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())
@@ -672,9 +682,9 @@ export default function OrderForm() {
           phone: values.phone.trim(),
           kakaoId: values.kakaoId.trim(),
           email: values.email.trim(),
-          postcode: values.postcode.trim(),
-          address: values.address.trim(),
-          deliveryMemo: values.deliveryMemo.trim(),
+          postcode: needsShipping ? values.postcode.trim() : "",
+          address: needsShipping ? values.address.trim() : "",
+          deliveryMemo: needsShipping ? values.deliveryMemo.trim() : "",
         },
         consent: values.consent,
       };
@@ -794,17 +804,17 @@ export default function OrderForm() {
         <main className="container-page py-12 sm:py-20">
           <div className="mx-auto max-w-2xl">
             <div className="rounded-3xl bg-white p-6 text-center shadow-card ring-1 ring-black/5 sm:p-10">
-              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-coral/10 text-coral">
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-coral/10 text-coral-dark">
                 <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12.5l4.2 4.2L19 7" />
                 </svg>
               </span>
-              <h1 className="mt-5 text-[28px] font-extrabold tracking-[-0.03em] text-ink">
+              <h1 className="mt-4 font-serif text-[25px] font-bold leading-[1.25] tracking-[-0.03em] text-ink sm:text-[30px]">
                 주문이 접수되었어요!
               </h1>
-              <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">
+              <p className="mt-2 text-[14.5px] leading-relaxed text-ink-muted">
                 {result.childName}의 맞춤형 동화 영화 주문서가 꿈결공방에 도착했어요.
-                담당자가 카카오톡으로 입금·제작 안내를 보내드려요.
+                담당자가 카카오톡/문자로 입금 계좌와 제작 안내를 보내드려요.
               </p>
 
               {result.giftMode && (
@@ -825,6 +835,36 @@ export default function OrderForm() {
                 <p className="mt-2 text-[13px] text-ink-muted">
                   주문번호를 캡처해 두시면 문의할 때 빠르게 확인돼요.
                 </p>
+              </div>
+
+              {/* 무통장 입금 안내 */}
+              <div
+                data-testid="deposit-guide"
+                className="mt-4 rounded-2xl border border-coral/25 bg-coral/[0.05] px-4 py-4 text-left text-[14px] leading-relaxed text-ink-soft"
+              >
+                <p className="text-[13px] font-extrabold uppercase tracking-[0.1em] text-coral-dark">
+                  무통장 입금 안내
+                </p>
+                <div className="mt-2 flex items-end justify-between gap-3">
+                  <span className="font-semibold text-ink">결제 예정 금액</span>
+                  <span className="text-[26px] font-extrabold leading-none tracking-tight text-ink">
+                    {formatWon(result.amount)}
+                  </span>
+                </div>
+                <ul className="mt-2.5 space-y-1.5 text-[13.5px]">
+                  <li>· 입금 계좌는 담당자가 카카오톡/문자로 보내 드려요.</li>
+                  <li>
+                    · 입금자명은{" "}
+                    <strong className="font-bold text-ink">
+                      주문번호 뒤 4자리({result.orderNo.slice(-4)})
+                    </strong>
+                    또는 주문자 성함으로 적어 주세요.
+                  </li>
+                  <li>
+                    · <strong className="font-bold text-ink">입금 안내를 확인하고 입금이 완료된 뒤</strong>{" "}
+                    제작을 시작해요. 포스터 확인 전·제작 시작 전에는 언제든 100% 취소·환불돼요.
+                  </li>
+                </ul>
               </div>
 
               {result.testMode && (
@@ -876,7 +916,7 @@ export default function OrderForm() {
                 </div>
                 <div className="flex items-center justify-between gap-4 py-3">
                   <dt className="text-ink-muted">결제 방법</dt>
-                  <dd className="font-medium text-ink-soft">무통장 입금 (카카오톡 안내)</dd>
+                  <dd className="font-medium text-ink-soft">무통장 입금 (카카오톡/문자 안내)</dd>
                 </div>
               </dl>
 
@@ -927,48 +967,59 @@ export default function OrderForm() {
     <div className="min-h-screen bg-ivory">
       <OrderTopBar />
 
-      <main className="container-page py-8 sm:py-14">
+      <main className="container-page pb-28 pt-6 sm:pt-10 md:pb-14">
         <div className="mx-auto max-w-3xl">
-          <div className="mb-6">
+          <div className="mb-4 sm:mb-6">
             <span className="eyebrow">Order &amp; Survey</span>
-            <h1 className="mt-2 text-[30px] font-extrabold tracking-[-0.035em] text-ink sm:text-[38px]">
+            <h1 className="mt-2 font-serif text-[28px] font-bold leading-[1.2] tracking-[-0.03em] text-ink sm:text-[38px]">
               우리 아이 맞춤형 동화 영화 주문서
             </h1>
-            <p className="mt-2 text-[15px] font-semibold leading-snug text-ink-soft sm:text-[16px]">
-              <strong className="font-extrabold text-ink">4단계면 끝나요.</strong> 장르·프리셋을 고르고 사진을 올리면 우리 아이만의 동화 영화가 완성돼요.
+            <p className="mt-2 text-[14.5px] font-semibold leading-snug text-ink-soft sm:text-[16px]">
+              <strong className="font-extrabold text-ink">4단계 · 약 1분이면 끝나요.</strong> 장르·프리셋을 고르고 사진을 올리면 우리 아이만의 동화 영화가 완성돼요.
             </p>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
               {GUARANTEE_PILLS.map((pill) => (
                 <span
                   key={pill.id}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-ink px-3.5 py-1.5 text-[12.5px] font-extrabold text-ivory"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-1 text-[12.5px] font-extrabold text-ivory"
                 >
                   <span aria-hidden="true">{pill.id === "face" ? "🎨" : "✏️"}</span>
                   {pill.label}
                 </span>
               ))}
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-stone px-3.5 py-1.5 text-[12.5px] font-bold text-ink-soft">
+              <span className="hidden items-center gap-1.5 rounded-full bg-stone px-3 py-1 text-[12.5px] font-bold text-ink-soft sm:inline-flex">
                 <span aria-hidden="true">🏫</span>
                 {GROUP_ORDER_NOTE}
               </span>
             </div>
             <Link
               href="/preview"
-              className="mt-5 flex items-center justify-between gap-3 rounded-2xl border-2 border-coral/30 bg-gradient-to-r from-[#FFE7D2] to-white px-4 py-3.5 text-[14.5px] font-bold text-ink shadow-soft transition duration-150 hover:-translate-y-0.5 hover:border-coral/60 active:scale-[0.99]"
+              className="mt-2.5 flex items-center justify-between gap-3 rounded-2xl border-2 border-coral/30 bg-gradient-to-r from-[#FFE7D2] to-white px-3.5 py-2 text-[13.5px] font-bold text-ink shadow-soft transition duration-150 hover:-translate-y-0.5 hover:border-coral/60 active:scale-[0.99]"
             >
               <span className="flex items-start gap-2.5">
                 <span aria-hidden="true" className="text-lg leading-none">🎁</span>
                 <span>
                   처음이신가요? <strong className="font-extrabold text-coral-dark">0원 무료 캐릭터 체험</strong>으로 우리 아이 캐릭터 포스터를 먼저 받아 보세요.
-                  <span className="mt-0.5 block text-[13px] font-medium text-ink-soft">연락처당 1회 · 워터마크 포함 캐릭터 포스터 1장 미리보기</span>
+                  <span className="mt-0.5 hidden text-[13px] font-medium text-ink-soft sm:block">
+                    캐릭터 포스터 OK 후에만 영상 제작 · 안 닮으면 재제작 · 포스터 확인 전 100% 취소·환불
+                  </span>
                 </span>
               </span>
               <span className="shrink-0 text-[13.5px] font-extrabold text-coral-dark">무료 체험 →</span>
             </Link>
           </div>
 
-          {/* step indicator */}
-          <div className="mb-8">
+          {/* 진행률 + step indicator */}
+          <div className="mb-4 sm:mb-6">
+            <p
+              data-testid="order-progress"
+              className="mb-2 flex items-center justify-between gap-2 text-[13px] font-bold text-ink-soft"
+            >
+              <span>
+                <span className="text-coral-dark">{step}/4</span> 단계 · 약 1분 소요
+              </span>
+              <span className="font-medium text-ink-muted">{STEP_LABELS[step - 1]}</span>
+            </p>
             <ol className="grid grid-cols-4 gap-2">
               {STEP_LABELS.map((label, index) => {
                 const stepNumber = index + 1;
@@ -982,7 +1033,7 @@ export default function OrderForm() {
                       }`}
                     />
                     <span
-                      className={`flex items-start gap-1.5 text-[11px] font-bold leading-tight sm:text-[13px] ${
+                      className={`flex items-start gap-1.5 text-[12.5px] font-bold leading-tight sm:text-[13px] ${
                         active
                           ? "text-ink"
                           : done
@@ -991,11 +1042,11 @@ export default function OrderForm() {
                       }`}
                     >
                       <span
-                        className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10.5px] ${
+                        className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11.5px] ${
                           active
                             ? "bg-ink text-ivory"
                             : done
-                            ? "bg-coral text-white"
+                            ? "bg-coral-dark text-white"
                             : "bg-stone text-ink-muted"
                         }`}
                       >
@@ -1009,9 +1060,9 @@ export default function OrderForm() {
             </ol>
           </div>
 
-          {values.testMode && (
-            <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-soft/60 bg-amber-soft/20 px-4 py-3.5 text-[14px] leading-relaxed text-ink-soft">
-              <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-coral text-[12px] font-bold text-white">
+          {isTestUrl && values.testMode && (
+            <div className="mb-4 flex items-start gap-3 rounded-2xl border border-amber-soft/60 bg-amber-soft/20 px-4 py-3 text-[13.5px] leading-relaxed text-ink-soft">
+              <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-coral-dark text-[12px] font-bold text-white">
                 ✓
               </span>
               <p>
@@ -1024,20 +1075,20 @@ export default function OrderForm() {
           <div className="rounded-3xl bg-white p-5 shadow-card ring-1 ring-black/5 sm:p-8">
             {/* ================= STEP 1 ================= */}
             {step === 1 && (
-              <div className="space-y-7">
+              <div className="space-y-5">
                 {/* 3대 장르 선택 */}
                 <div>
-                  <p className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-coral-dark">
+                  <p className="text-[13px] font-extrabold uppercase tracking-[0.1em] text-coral-dark">
                     Step 1 · 3대 장르 선택
                   </p>
-                  <h2 className="mt-1 text-[24px] font-extrabold tracking-[-0.025em] text-ink">
+                  <h2 className="mt-1 font-serif text-[22px] font-bold tracking-[-0.02em] text-ink sm:text-[26px]">
                     어떤 이야기로 만들어 볼까요?
                   </h2>
-                  <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">
-                    장르를 고르고 마음에 드는 이야기를 고르면 스토리가 완성돼요. 받침 조사(이/가 · 은/는 · 아/야)도 아이 이름에 맞게 자동으로 붙어요.
+                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-soft">
+                    장르와 이야기를 고르면 받침 조사(이/가 · 은/는 · 아/야)까지 아이 이름에 맞게 자동으로 붙어요.
                   </p>
 
-                  <div className="mt-4 grid gap-3 sm:grid-cols-3" role="group" aria-label="3대 장르 선택">
+                  <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="3대 장르 선택">
                     {GENRES.map((genre) => {
                       const active = values.genre === genre.id;
                       const theme = GENRE_THEMES[genre.id];
@@ -1048,13 +1099,13 @@ export default function OrderForm() {
                           aria-pressed={active}
                           data-testid={`order-genre-${genre.id}`}
                           onClick={() => update("genre", genre.id)}
-                          className={`group relative overflow-hidden rounded-[24px] border-2 p-2.5 text-left transition duration-200 active:scale-[0.97] ${
+                          className={`group relative overflow-hidden rounded-2xl border-2 p-1.5 text-left transition duration-200 active:scale-[0.97] ${
                             active
-                              ? `${theme.cardActive} ${theme.ring} ring-4 ${theme.shadow}`
+                              ? `${theme.cardActive} ${theme.ring} ring-2 ${theme.shadow}`
                               : `${theme.cardIdle} hover:-translate-y-0.5 hover:shadow-soft`
                           }`}
                         >
-                          <span className="relative block overflow-hidden rounded-2xl ring-1 ring-black/5">
+                          <span className="relative block overflow-hidden rounded-xl ring-1 ring-black/5">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                               src={theme.image}
@@ -1062,42 +1113,38 @@ export default function OrderForm() {
                               loading="lazy"
                               className="aspect-video w-full object-cover transition duration-500 group-hover:scale-105"
                             />
-                            <span className="absolute left-2 top-2 rounded-full bg-white/95 px-2.5 py-1 text-[11.5px] font-extrabold text-ink shadow-soft">
+                            <span className="absolute left-1.5 top-1.5 hidden rounded-full bg-white/95 px-2 py-0.5 text-[12px] font-extrabold text-ink shadow-soft sm:block">
                               {theme.sticker}
                             </span>
                             {active && (
                               <span
                                 aria-hidden="true"
-                                className={`absolute right-2 top-2 flex h-8 w-8 animate-pop items-center justify-center rounded-full ${theme.check} text-[15px] font-black text-white ring-2 ring-white shadow-lift`}
+                                className={`absolute right-1.5 top-1.5 flex h-6 w-6 animate-pop items-center justify-center rounded-full ${theme.check} text-[12px] font-black text-white ring-2 ring-white shadow-lift`}
                               >
                                 ✓
                               </span>
                             )}
                           </span>
-                          <span className="mt-2.5 flex items-center gap-2 px-1 text-[16px] font-extrabold text-ink">
+                          <span className="mt-1.5 flex items-center gap-1 px-0.5 text-[13px] font-extrabold leading-tight text-ink sm:text-[14.5px]">
                             <span aria-hidden="true">{genre.emoji}</span>
-                            {genre.label}
-                          </span>
-                          <span className={`mt-1 block px-1 text-[14.5px] font-extrabold leading-snug ${theme.accentText}`}>
-                            {theme.vivid}
-                          </span>
-                          <span className="mt-1 block px-1 pb-1 text-[13px] font-medium leading-snug text-ink-soft">
-                            {genre.highlights.slice(0, 2).join(" · ")}
+                            <span className="truncate">
+                              <span className="sm:hidden">{genre.shortLabel}</span>
+                              <span className="hidden sm:inline">{genre.label}</span>
+                            </span>
                           </span>
                         </button>
                       );
                     })}
                   </div>
 
-                  <div className="mt-4">
-                    <p className="mb-2 text-[14px] font-extrabold text-ink">
+                  <div className="mt-3">
+                    <p className="mb-1.5 text-[13.5px] font-extrabold text-ink">
                       이야기 선택{" "}
                       <span className="font-semibold text-ink-muted">— {selectedGenre.shortLabel}</span>
                     </p>
-                    <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label="장르 프리셋 선택">
+                    <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="장르 프리셋 선택">
                       {genrePresets.map((preset) => {
                         const active = activePreset?.id === preset.id;
-                        const visual = getPresetVisual(preset.id);
                         const theme = GENRE_THEMES[selectedGenre.id];
                         return (
                           <button
@@ -1106,32 +1153,18 @@ export default function OrderForm() {
                             aria-pressed={active}
                             data-testid={`order-preset-${preset.id}`}
                             onClick={() => selectGenrePreset(preset.id)}
-                            className={`group flex items-center gap-2.5 rounded-2xl border-2 p-2 text-left transition duration-150 active:scale-[0.97] ${
+                            className={`flex min-h-[44px] items-center gap-2 rounded-xl border-2 px-2.5 py-1.5 text-left transition duration-150 active:scale-[0.98] ${
                               active
-                                ? `${theme.presetActive} ${theme.ring} ring-4 shadow-soft`
-                                : "border-ink/[0.1] bg-white hover:-translate-y-0.5 hover:border-coral/40 hover:shadow-soft"
+                                ? `${theme.presetActive} ${theme.ring} ring-2 shadow-soft`
+                                : "border-ink/[0.1] bg-white hover:border-coral/40 hover:shadow-soft"
                             }`}
                           >
-                            {visual && (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={visual.image}
-                                alt={visual.imageAlt}
-                                loading="lazy"
-                                className="h-14 w-20 shrink-0 rounded-xl object-cover ring-1 ring-black/5"
-                              />
-                            )}
-                            <span className="min-w-0 flex-1">
-                              <span className="flex items-center gap-1 text-[14px] font-extrabold text-ink">
-                                <span aria-hidden="true">{preset.emoji}</span>
-                                <span className="truncate">{preset.label}</span>
-                              </span>
-                              <span className="mt-0.5 block text-[12.5px] font-bold leading-snug text-coral-dark">
-                                {visual?.copy ?? preset.subtitle}
-                              </span>
+                            <span className="min-w-0 flex-1 text-[13.5px] font-extrabold leading-snug text-ink">
+                              <span aria-hidden="true">{preset.emoji}</span>{" "}
+                              <span className="truncate">{preset.label}</span>
                             </span>
                             {active && (
-                              <span className="mr-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-coral text-[13px] font-black text-white shadow-soft">
+                              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-coral-dark text-[11px] font-black text-white shadow-soft">
                                 ✓
                               </span>
                             )}
@@ -1152,7 +1185,7 @@ export default function OrderForm() {
                             type="button"
                             aria-pressed={active}
                             onClick={() => update("storyMode", mode.id)}
-                            className={`rounded-full px-3 py-1.5 text-[13px] font-bold transition ${
+                            className={`inline-flex min-h-[44px] items-center rounded-full px-3.5 text-[13px] font-bold transition ${
                               active
                                 ? "bg-ink text-ivory"
                                 : "border border-ink/15 bg-white text-ink-soft hover:border-ink/40"
@@ -1165,45 +1198,45 @@ export default function OrderForm() {
                     </div>
                   )}
 
-                  <div
-                    className="mt-4 rounded-3xl bg-night p-4 text-ivory sm:p-5"
+                  <details
+                    className="group mt-3 rounded-2xl bg-night text-ivory"
                     data-testid="order-story-preview"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-[11.5px] font-bold uppercase tracking-[0.18em] text-amber-soft">
+                    <summary className="flex min-h-[48px] cursor-pointer items-center justify-between gap-2 px-3.5 py-2.5 sm:px-4">
+                      <span className="min-w-0 text-[13.5px] font-bold text-white sm:text-[14.5px]">
+                        📖 스토리 미리보기 · {storyPreview.presetEmoji} {storyPreview.title}
+                      </span>
+                      <span className="shrink-0 text-[12.5px] font-semibold text-amber-soft">
+                        펼쳐 보기
+                      </span>
+                    </summary>
+                    <div className="px-3.5 pb-3.5 sm:px-4 sm:pb-4">
+                      <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-amber-soft">
                         Story Preview · {storyPreview.genreLabel}
                         {storyPreview.modeLabel ? ` · ${storyPreview.modeEmoji} ${storyPreview.modeLabel}` : ""}
-                      </p>
-                      <span className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[11.5px] font-bold text-white/80">
                         {storyPreview.usingSampleName
-                          ? "이름을 입력하면 바로 반영"
-                          : `${storyPreview.name} 이름 적용`}
-                      </span>
+                          ? " · 이름을 입력하면 바로 반영"
+                          : ` · ${storyPreview.name} 이름 적용`}
+                      </p>
+                      <div className="mt-2 space-y-1.5 rounded-xl border border-white/10 bg-white/[0.05] p-3 text-[13.5px] leading-relaxed text-white/90">
+                        {storyPreview.narration.map((line) => (
+                          <p key={line}>{line}</p>
+                        ))}
+                        <p className="font-bold text-amber-soft">{storyPreview.dialogue}</p>
+                      </div>
+                      <p className="mt-2 text-[12.5px] leading-relaxed text-white/80">
+                        받침에 맞춰{" "}
+                        <strong className="font-semibold text-white">이/가 · 은/는 · 아/야</strong>{" "}
+                        조사가 자동으로 붙어요.
+                      </p>
                     </div>
-                    <h3 className="mt-2 text-[19px] font-extrabold tracking-tight text-white sm:text-[22px]">
-                      {storyPreview.presetEmoji} {storyPreview.title}
-                    </h3>
-                    <div className="mt-3 space-y-2 rounded-2xl border border-white/10 bg-white/[0.05] p-3.5 text-[14px] leading-relaxed text-white/85">
-                      {storyPreview.narration.map((line) => (
-                        <p key={line}>{line}</p>
-                      ))}
-                      <p className="font-bold text-amber-soft">{storyPreview.dialogue}</p>
-                    </div>
-                    <p className="mt-2.5 text-[13px] leading-relaxed text-white/75">
-                      아이 이름의 받침에 맞춰{" "}
-                      <strong className="font-semibold text-white/80">이/가 · 은/는 · 아/야</strong>{" "}
-                      조사가 자동으로 붙어요.{" "}
-                      {storyPreview.usingSampleName
-                        ? `지금은 '${storyPreview.name}'(으)로 샘플을 보여 드리고 있어요.`
-                        : `지금은 '${storyPreview.name}' 이름으로 미리보기 중이에요.`}
-                    </p>
-                  </div>
+                  </details>
                 </div>
 
-                {/* 영화 언어 (한/영 선택) */}
+                {/* 영화 언어 (한/영 선택) — 컴팩트 칩 */}
                 <div>
                   <FieldLabel>영화 언어 · 한/영 선택</FieldLabel>
-                  <div className="grid gap-2.5 sm:grid-cols-3" role="group" aria-label="영화 언어 선택">
+                  <div className="flex flex-wrap gap-2" role="group" aria-label="영화 언어 선택">
                     {LANGUAGES.map((lang) => {
                       const active = values.language === lang.id;
                       return (
@@ -1213,39 +1246,26 @@ export default function OrderForm() {
                           aria-pressed={active}
                           data-testid={`order-language-${lang.id}`}
                           onClick={() => update("language", lang.id)}
-                          className={`rounded-2xl border-2 p-3.5 text-left transition duration-150 active:scale-[0.98] ${
-                            active
-                              ? "border-coral bg-coral/[0.07] ring-4 ring-coral/25 shadow-soft"
-                              : "border-ink/[0.12] bg-white hover:-translate-y-0.5 hover:border-coral/40"
-                          }`}
+                          className={`chip ${active ? "chip-active" : ""} !text-[13.5px]`}
                         >
-                          <span className="flex items-center gap-2 text-[15px] font-extrabold text-ink">
-                            {lang.label}
-                            {active && (
-                              <span className="ml-auto flex h-6 w-6 items-center justify-center rounded-full bg-coral text-[13px] font-black text-white">
-                                ✓
-                              </span>
-                            )}
-                          </span>
-                          <span className="mt-1 block text-[13.5px] leading-snug text-ink-soft">
-                            {lang.description}
-                          </span>
+                          {lang.label}
                         </button>
                       );
                     })}
                   </div>
+                  <p className="field-hint">{selectedLanguage.description}</p>
                 </div>
 
                 <div>
-                  <p className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-coral-dark">
+                  <p className="text-[13px] font-extrabold uppercase tracking-[0.1em] text-coral-dark">
                     Step 1 · 아이 기본정보
                   </p>
-                  <h2 className="mt-1 text-[26px] font-black tracking-[-0.03em] text-ink">
+                  <h2 className="mt-1 font-serif text-[22px] font-bold tracking-[-0.02em] text-ink sm:text-[26px]">
                     누구의 동화 영화를 만들어 볼까요?
                   </h2>
                 </div>
 
-                <div className="grid gap-5 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-2">
                   <div className="sm:col-span-2">
                     <FieldLabel htmlFor="childName">아이 이름 또는 애칭</FieldLabel>
                     <input
@@ -1295,16 +1315,16 @@ export default function OrderForm() {
 
                 {/* photo upload (최대 2장) + 선물 제작권 */}
                 <div>
-                  <div className="mb-4 rounded-2xl border border-coral/25 bg-coral/[0.05] p-4">
+                  <div className="mb-3 rounded-2xl border border-coral/25 bg-coral/[0.05] p-3">
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-ink">
+                        <p className="flex flex-wrap items-center gap-2 text-[14px] font-bold text-ink">
                           🎁 사진 없이 먼저 선물하기
-                          <span className="rounded-full bg-ink px-2 py-0.5 text-[11.5px] font-bold text-amber-soft">
+                          <span className="rounded-full bg-ink px-2 py-0.5 text-[12px] font-bold text-amber-soft">
                             선물 제작권
                           </span>
                         </p>
-                        <p className="mt-1 text-[13.5px] leading-relaxed text-ink-soft">
+                        <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">
                           사진이 아직 없어도 먼저 접수하고 선물 쿠폰을 받아요. 받는 분이 나중에 아이 사진을 보내면 제작을 시작해요.
                         </p>
                       </div>
@@ -1315,26 +1335,26 @@ export default function OrderForm() {
                         aria-label="사진 없이 선물 제작권으로 주문"
                         data-testid="order-gift-toggle"
                         onClick={() => update("giftMode", !values.giftMode)}
-                        className={`relative mt-0.5 inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
-                          values.giftMode ? "bg-coral" : "bg-ink/15"
+                        className={`relative mt-0.5 inline-flex h-11 w-14 shrink-0 items-center rounded-full transition-colors ${
+                          values.giftMode ? "bg-coral-dark" : "bg-ink/15"
                         }`}
                       >
                         <span
-                          className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
-                            values.giftMode ? "translate-x-6" : "translate-x-1"
+                          className={`ml-1 inline-block h-7 w-7 transform rounded-full bg-white shadow transition-transform ${
+                            values.giftMode ? "translate-x-6" : "translate-x-0"
                           }`}
                         />
                       </button>
                     </div>
                     {values.giftMode && (
-                      <p className="mt-3 rounded-xl bg-white/80 px-3 py-2 text-[13px] font-semibold text-coral-dark">
+                      <p className="mt-2 rounded-xl bg-white/80 px-3 py-2 text-[13px] font-semibold text-coral-dark">
                         ✓ 선물 제작권으로 접수돼요 · 사진 없이 주문 가능하며, 담당자가 카카오톡으로 선물 쿠폰을 보내 드려요.
                       </p>
                     )}
                   </div>
 
                   <FieldLabel htmlFor="photoInput">
-                    아이 얼굴 사진 <span className="text-coral">최대 2장 · 정면·웃는 사진 2장 권장</span>
+                    아이 얼굴 사진 <span className="text-coral-dark">최대 2장 · 정면·웃는 사진 2장 권장</span>
                     {values.giftMode && (
                       <span className="ml-1.5 text-[12px] font-medium text-ink-muted">
                         선물 제작권은 나중에 제출해도 OK
@@ -1347,26 +1367,10 @@ export default function OrderForm() {
                     role="note"
                     aria-label="닮게 나오는 사진 팁"
                     data-testid="order-photo-guide"
-                    className="flex items-start gap-3 rounded-2xl border border-coral/20 border-l-4 border-l-coral bg-coral/[0.05] py-3 pl-4 pr-4"
+                    className="rounded-2xl border border-coral/20 border-l-4 border-l-coral bg-coral/[0.05] px-3.5 py-2.5 text-[13px] font-medium leading-relaxed text-ink-soft"
                   >
-                    <span
-                      aria-hidden="true"
-                      className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-coral shadow-soft ring-1 ring-coral/15"
-                    >
-                      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3l1-1.7h6.4l1 1.7h1.3A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z" />
-                        <circle cx="12" cy="12.5" r="3.2" />
-                      </svg>
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-[11.5px] font-extrabold uppercase tracking-[0.16em] text-coral-dark">
-                        닮게 나오는 사진 팁
-                      </p>
-                      <p className="mt-1 text-[13.5px] font-semibold leading-relaxed text-ink-soft sm:text-[14px]">
-                        모자·선글라스·간식이나 손으로 얼굴을 가리지 않은{" "}
-                        <strong className="font-extrabold text-ink">정면·웃는 사진</strong> 2장을 올려 주세요.
-                      </p>
-                    </div>
+                    <strong className="font-extrabold text-ink">닮게 나오는 사진 팁</strong> · 모자·선글라스·간식이나 손으로 얼굴을 가리지 않은{" "}
+                    <strong className="font-extrabold text-ink">정면·웃는 사진</strong> 2장을 올려 주세요.
                   </div>
 
                   {photoPreviews.length > 0 && (
@@ -1425,22 +1429,22 @@ export default function OrderForm() {
                         setDragActive(false);
                         addPhotoFiles(event.dataTransfer.files);
                       }}
-                      className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-5 text-center transition ${
-                        photoPreviews.length > 0 ? "mt-3 py-6" : "mt-3 py-10"
+                      className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 text-center transition ${
+                        photoPreviews.length > 0 ? "mt-2.5 py-3.5" : "mt-2.5 py-5"
                       } ${
                         dragActive
                           ? "border-coral bg-coral/[0.06]"
                           : "border-ink/15 bg-stone/40 hover:border-coral/60 hover:bg-coral/[0.03]"
                       }`}
                     >
-                      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-coral shadow-soft">
-                        <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-coral-dark shadow-soft">
+                        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                           <path d="M12 16V5" />
                           <path d="M7.5 9.5L12 5l4.5 4.5" />
                           <path d="M5 19h14" />
                         </svg>
                       </span>
-                      <span className="mt-3 text-sm font-bold text-ink">
+                      <span className="mt-2 text-[14px] font-bold text-ink">
                         {photoPreviews.length === 0
                           ? "사진을 여기로 끌어다 놓거나 눌러서 올리기"
                           : `사진 더 추가하기 (${photoPreviews.length}/${MAX_CHILD_PHOTOS})`}
@@ -1463,20 +1467,18 @@ export default function OrderForm() {
                     }}
                   />
 
-                  <ul className="mt-3 grid gap-1.5 text-[13px] leading-relaxed text-ink-muted sm:grid-cols-2">
-                    <li>· 가장 선명한 정면·웃는 사진 2장을 올리면 실물과 훨씬 더 닮아요.</li>
-                    <li>· 여러 명이 나온 사진보다 아이 혼자 나온 사진을 권해요.</li>
-                    <li>· 원본 사진은 제작 완료 후 자동 삭제돼요.</li>
-                    <li>· AI 학습에는 사용하지 않아요.</li>
+                  <ul className="mt-2 grid gap-1 text-[13px] leading-relaxed text-ink-muted sm:grid-cols-2">
+                    <li>· 선명한 정면·웃는 사진 2장을 올리면 실물과 훨씬 더 닮아요. (혼자 나온 사진 권장)</li>
+                    <li>· 원본 사진은 제작 완료 후 자동 삭제 · AI 학습 미사용</li>
                   </ul>
 
                   {photoPreviews.length > 0 && (
-                    <label className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-2xl bg-stone/60 px-4 py-3 text-[14px] leading-relaxed text-ink-soft">
+                    <label className="mt-3 flex cursor-pointer items-start gap-2.5 rounded-2xl bg-stone/60 px-3.5 py-2.5 text-[13.5px] leading-relaxed text-ink-soft">
                       <input
                         type="checkbox"
                         checked={photoConsent}
                         onChange={(event) => setPhotoConsent(event.target.checked)}
-                        className="mt-0.5 h-4 w-4 accent-[#E05A47]"
+                        className="mt-0.5 h-4 w-4 accent-[#BE4130]"
                       />
                       <span>
                         아이 사진은 주인공 캐릭터 제작 목적으로만 사용하며, 제작 완료 후 원본이 자동 삭제되는 것에 동의해요.
@@ -1484,15 +1486,22 @@ export default function OrderForm() {
                     </label>
                   )}
 
-                  {/* 아이 실제 목소리 녹음 (선택) */}
-                  <div className="mt-6 rounded-2xl border border-coral/20 bg-white/80 p-4 sm:p-5">
-                    <p className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-coral-dark">
-                      선택 · 오디오
-                    </p>
-                    <h3 className="mt-1 text-[19px] font-black tracking-[-0.02em] text-ink">
-                      🎤 우리 아이 실제 목소리 넣기 (선택)
-                    </h3>
-                    <p className="mt-2 rounded-xl bg-coral/[0.05] px-3.5 py-3 text-[13.5px] leading-relaxed text-ink-soft">
+                  {/* 아이 실제 목소리 녹음 (선택) — 기본 접힘 */}
+                  <details
+                    className="mt-4 rounded-2xl border border-coral/20 bg-white/80"
+                    data-testid="order-voice-details"
+                  >
+                    <summary className="flex min-h-[48px] cursor-pointer items-center justify-between gap-2 px-4 py-3 sm:px-5">
+                      <span className="text-[15px] font-bold tracking-[-0.02em] text-ink">
+                        🎤 우리 아이 실제 목소리 넣기{" "}
+                        <span className="text-[13px] font-semibold text-ink-muted">선택</span>
+                      </span>
+                      <span className="shrink-0 text-[12.5px] font-extrabold text-coral-dark">
+                        펼쳐 보기
+                      </span>
+                    </summary>
+                    <div className="px-4 pb-4 sm:px-5 sm:pb-5">
+                    <p className="rounded-xl bg-coral/[0.05] px-3.5 py-3 text-[13.5px] leading-relaxed text-ink-soft">
                       {"아이폰 음성메모(.m4a)나 짧은 녹음(10~30초)을 올리시면 결정적인 대사에 실제 우리 아이 목소리가 나와요! 추천 대사: '엄마 아빠 사랑해요! 내가 해냈어!'"}
                     </p>
 
@@ -1528,7 +1537,7 @@ export default function OrderForm() {
                         htmlFor="childVoiceInput"
                         className="mt-3 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-ink/15 bg-stone/40 px-5 py-6 text-center transition hover:border-coral/60 hover:bg-coral/[0.03]"
                       >
-                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-coral shadow-soft">
+                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-coral-dark shadow-soft">
                           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                             <rect x="9" y="3" width="6" height="11" rx="3" />
                             <path d="M5 11a7 7 0 0 0 14 0" />
@@ -1566,24 +1575,24 @@ export default function OrderForm() {
                       </p>
                     )}
 
-                    <p className="mt-2.5 text-[12px] leading-relaxed text-ink-muted">
+                    <p className="mt-2.5 text-[13px] leading-relaxed text-ink-muted">
                       · 선택 항목이에요. 올리지 않아도 주문과 제작에는 아무 영향이 없어요.
-                      <br />
-                      · 조용한 곳에서 아이가 또박또박 말한 10~30초 녹음을 권해요.
+                      조용한 곳에서 아이가 또박또박 말한 10~30초 녹음을 권해요.
                     </p>
-                  </div>
+                    </div>
+                  </details>
                 </div>
               </div>
             )}
 
             {/* ================= STEP 2 ================= */}
             {step === 2 && (
-              <div className="space-y-8">
+              <div className="space-y-5">
                 <div>
-                  <p className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-coral-dark">
+                  <p className="text-[13px] font-extrabold uppercase tracking-[0.1em] text-coral-dark">
                     Step 2 · 성격 · 취향 · 단짝 캐릭터
                   </p>
-                  <h2 className="mt-1 text-[26px] font-black tracking-[-0.03em] text-ink">
+                  <h2 className="mt-1 font-serif text-[22px] font-bold tracking-[-0.02em] text-ink sm:text-[26px]">
                     아이는 어떤 아이인가요?
                   </h2>
                 </div>
@@ -1591,7 +1600,7 @@ export default function OrderForm() {
                 {/* personality */}
                 <div>
                   <FieldLabel>
-                    아이의 성격 <span className="text-coral">최대 3개</span>
+                    아이의 성격 <span className="text-coral-dark">최대 3개</span>
                   </FieldLabel>
                   <div className="flex flex-wrap gap-2">
                     {PERSONALITY_OPTIONS.map((option) => (
@@ -1612,7 +1621,7 @@ export default function OrderForm() {
                 {/* interests */}
                 <div>
                   <FieldLabel>
-                    좋아하는 동물 · 소재 <span className="text-coral">1개 이상</span>
+                    좋아하는 동물 · 소재 <span className="text-coral-dark">1개 이상</span>
                   </FieldLabel>
                   <div className="flex flex-wrap gap-2">
                     {INTEREST_OPTIONS.map((option) => (
@@ -1641,9 +1650,9 @@ export default function OrderForm() {
                 {/* companion */}
                 <div>
                   <FieldLabel>
-                    함께하는 단짝 캐릭터 <span className="text-coral">필수</span>
+                    함께하는 단짝 캐릭터 <span className="text-coral-dark">필수</span>
                   </FieldLabel>
-                  <div className="grid gap-3 sm:grid-cols-3">
+                  <div className="grid gap-2 sm:grid-cols-3">
                     {COMPANION_TYPES.map((type) => {
                       const active = values.companionType === type.id;
                       return (
@@ -1652,14 +1661,14 @@ export default function OrderForm() {
                           type="button"
                           aria-pressed={active}
                           onClick={() => update("companionType", type.id)}
-                          className={`rounded-2xl border p-4 text-left transition ${
+                          className={`rounded-xl border p-3 text-left transition ${
                             active
                               ? "border-ink bg-ink text-ivory shadow-soft"
                               : "border-ink/[0.12] bg-white text-ink hover:border-ink/35"
                           }`}
                         >
-                          <p className="text-[15px] font-bold">{type.label}</p>
-                          <p className={`mt-1 text-[13px] leading-relaxed ${active ? "text-white/65" : "text-ink-muted"}`}>
+                          <p className="text-[14px] font-bold">{type.label}</p>
+                          <p className={`mt-0.5 text-[12.5px] leading-snug ${active ? "text-white/70" : "text-ink-muted"}`}>
                             {type.desc}
                           </p>
                         </button>
@@ -1667,7 +1676,7 @@ export default function OrderForm() {
                     })}
                   </div>
 
-                  <div className="mt-4">
+                  <div className="mt-3">
                     <FieldLabel htmlFor="companionName" optional>
                       단짝 이름 직접 짓기 (최대 16자)
                     </FieldLabel>
@@ -1694,20 +1703,26 @@ export default function OrderForm() {
                   </div>
                 </div>
 
-                {/* supporting cast (최대 3명) */}
-                <div>
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <FieldLabel>
-                      함께 등장할 조연 추가 <span className="text-coral">최대 3명</span>
-                    </FieldLabel>
-                    <span
-                      className="mb-2 text-[13px] font-semibold tabular-nums text-ink-muted"
-                      aria-live="polite"
-                    >
-                      {values.supportCast.length} / {SUPPORT_CAST_MAX}명
+                {/* supporting cast (최대 3명) — 기본 접힘 */}
+                <details
+                  className="rounded-2xl border border-ink/10 bg-stone/40"
+                  data-testid="order-cast-details"
+                >
+                  <summary className="flex min-h-[48px] cursor-pointer items-center justify-between gap-2 px-3.5 py-2.5">
+                    <span className="text-[14.5px] font-extrabold text-ink">
+                      함께 등장할 조연 추가{" "}
+                      <span className="text-[13px] font-semibold text-ink-muted">
+                        선택 · 최대 {SUPPORT_CAST_MAX}명
+                      </span>
                     </span>
-                  </div>
-                  <p className="mb-3 text-[13.5px] leading-relaxed text-ink-muted">
+                    <span className="shrink-0 text-[12.5px] font-extrabold text-coral-dark" aria-live="polite">
+                      {values.supportCast.length > 0
+                        ? `${values.supportCast.length}명 · 펼쳐 보기`
+                        : "펼쳐 보기"}
+                    </span>
+                  </summary>
+                  <div className="px-3.5 pb-3.5 sm:px-4 sm:pb-4">
+                  <p className="mb-3 text-[13px] leading-relaxed text-ink-muted">
                     가족·형제·반려동물·친구도 동화 영화에 함께 등장해요. 빠른 선택을 누르거나 관계와 이름을 직접 적어 주세요.
                   </p>
                   <div className="flex flex-wrap gap-2" role="group" aria-label="조연 빠른 선택">
@@ -1833,7 +1848,7 @@ export default function OrderForm() {
                               >
                                 <span
                                   aria-hidden="true"
-                                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-coral/10 text-coral"
+                                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-coral/10 text-coral-dark"
                                 >
                                   📷
                                 </span>
@@ -1884,9 +1899,24 @@ export default function OrderForm() {
                         }`
                       : "조연을 추가하면 미리보기 출연진과 주문 요약에 함께 표시돼요. 실제 얼굴 사진은 선택이에요."}
                   </p>
-                </div>
+                  </div>
+                </details>
 
-                {/* habit */}
+                {/* 선택 항목: 습관·꿈·부모 편지 — 기본 접힘 */}
+                <details
+                  className="rounded-2xl border border-ink/10 bg-stone/40"
+                  data-testid="order-optional-details"
+                >
+                  <summary className="flex min-h-[48px] cursor-pointer items-center justify-between gap-2 px-3.5 py-2.5">
+                    <span className="text-[14.5px] font-extrabold text-ink">
+                      습관 · 꿈 · 부모의 한마디 편지{" "}
+                      <span className="text-[13px] font-semibold text-ink-muted">선택</span>
+                    </span>
+                    <span className="shrink-0 text-[12.5px] font-extrabold text-coral-dark">
+                      더 채우기
+                    </span>
+                  </summary>
+                  <div className="space-y-5 px-3.5 pb-3.5 sm:px-4 sm:pb-4">
                 <div>
                   <FieldLabel optional>
                     요즘 가장 응원하고 싶은 습관
@@ -1966,12 +1996,14 @@ export default function OrderForm() {
                     </p>
                   </div>
                 </div>
+                  </div>
+                </details>
 
                 {/* style & voice */}
-                <div className="grid gap-5">
+                <div className="grid gap-4">
                   <div>
                     <FieldLabel>화풍</FieldLabel>
-                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                       {ART_STYLES.map((style) => {
                         const active = values.artStyle === style.id;
                         return (
@@ -1980,9 +2012,9 @@ export default function OrderForm() {
                             type="button"
                             aria-pressed={active}
                             onClick={() => update("artStyle", style.id)}
-                            className={`overflow-hidden rounded-2xl border text-left transition ${
+                            className={`overflow-hidden rounded-xl border-2 text-left transition ${
                               active
-                                ? "border-coral bg-coral/[0.06]"
+                                ? "border-coral-dark bg-coral/[0.06] ring-2 ring-coral/25"
                                 : "border-ink/[0.12] bg-white hover:border-ink/35"
                             }`}
                           >
@@ -1992,12 +2024,12 @@ export default function OrderForm() {
                                 src={style.sampleImage}
                                 alt={style.sampleAlt ?? `${style.label} 화풍 예시`}
                                 loading="lazy"
-                                className="aspect-[4/3] w-full object-cover"
+                                className="aspect-[16/10] w-full object-cover"
                               />
                             )}
-                            <span className="block p-4">
-                              <span className="block text-[15px] font-bold text-ink">{style.label}</span>
-                              <span className="mt-1 block text-[13px] leading-relaxed text-ink-muted">{style.desc}</span>
+                            <span className="block p-2.5">
+                              <span className="block text-[14px] font-bold text-ink">{style.label}</span>
+                              <span className="mt-0.5 block line-clamp-2 text-[12.5px] leading-snug text-ink-muted">{style.desc}</span>
                             </span>
                           </button>
                         );
@@ -2026,17 +2058,20 @@ export default function OrderForm() {
 
             {/* ================= STEP 3 ================= */}
             {step === 3 && (
-              <div className="space-y-8">
+              <div className="space-y-5">
                 <div>
-                  <p className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-coral-dark">
+                  <p className="text-[13px] font-extrabold uppercase tracking-[0.1em] text-coral-dark">
                     Step 3 · 패키지 &amp; 굿즈
                   </p>
-                  <h2 className="mt-1 text-[26px] font-black tracking-[-0.03em] text-ink">
+                  <h2 className="mt-1 font-serif text-[22px] font-bold tracking-[-0.02em] text-ink sm:text-[26px]">
                     마음에 드는 구성으로 골라 주세요
                   </h2>
+                  <p className="mt-1 text-[12.5px] leading-relaxed text-ink-muted">
+                    모든 구성 공통 · {QUALITY_STANDARD_SUMMARY}
+                  </p>
                 </div>
 
-                <div className="grid gap-3">
+                <div className="grid gap-2.5">
                   {PACKAGES.map((pkg) => {
                     const active = values.packageId === pkg.id;
                     const style = ORDER_PACKAGE_STYLE[pkg.id] ?? ORDER_PACKAGE_STYLE.mini_movie;
@@ -2047,28 +2082,25 @@ export default function OrderForm() {
                         type="button"
                         aria-pressed={active}
                         onClick={() => update("packageId", pkg.id)}
-                        className={`rounded-[24px] border-2 p-4 text-left transition duration-200 active:scale-[0.99] sm:p-5 ${
+                        className={`rounded-2xl border-2 p-3.5 text-left transition duration-200 active:scale-[0.99] sm:p-4 ${
                           active ? style.active : `${style.idle} text-ink shadow-soft`
                         }`}
                       >
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div>
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className={`text-[20px] font-extrabold tracking-[-0.02em] ${dark ? "text-white" : "text-ink"}`}>
+                              <span className={`text-[18px] font-extrabold tracking-[-0.02em] ${dark ? "text-white" : "text-ink"}`}>
                                 {pkg.name}
                               </span>
-                              {pkg.recommended && (
-                                <span className="rounded-full bg-coral px-2.5 py-1 text-[11.5px] font-extrabold text-white shadow-soft">
-                                  🔥 {pkg.badgeLabel ?? "추천 · 인기"}
-                                </span>
-                              )}
-                              {pkg.recommended && (
-                                <span className="rounded-full bg-amber-soft px-2.5 py-1 text-[11.5px] font-black text-ink shadow-soft">
-                                  BEST
+                              {pkg.recommended && pkg.badgeLabel && (
+                                <span className={`rounded-full px-2.5 py-1 text-[12px] font-extrabold shadow-soft ${
+                                  dark ? "bg-amber-soft text-ink" : "bg-coral-dark text-white"
+                                }`}>
+                                  {pkg.badgeLabel}
                                 </span>
                               )}
                             </div>
-                            <p className={`mt-1 text-[14px] font-semibold ${dark ? "text-white/80" : style.accent}`}>
+                            <p className={`mt-0.5 text-[13.5px] font-semibold ${dark ? "text-white/80" : style.accent}`}>
                               {pkg.tagline}
                             </p>
                           </div>
@@ -2079,7 +2111,7 @@ export default function OrderForm() {
                                   {formatWon(pkg.originalPrice)}
                                 </p>
                               )}
-                              <p className={`text-[30px] font-black leading-none tracking-[-0.04em] ${dark ? "text-white" : "text-ink"}`}>
+                              <p className={`text-[26px] font-black leading-none tracking-[-0.04em] ${dark ? "text-white" : "text-ink"}`}>
                                 {formatWon(pkg.price)}
                               </p>
                               {pkg.discountLabel && (
@@ -2092,7 +2124,7 @@ export default function OrderForm() {
                               aria-hidden="true"
                               className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[15px] font-black shadow-soft ${
                                 active
-                                  ? "bg-coral text-white"
+                                  ? "bg-coral-dark text-white"
                                   : "border-2 border-ink/15 bg-white text-transparent"
                               }`}
                             >
@@ -2100,10 +2132,15 @@ export default function OrderForm() {
                             </span>
                           </div>
                         </div>
-                        <ul className={`mt-3 space-y-1 text-[14px] leading-relaxed ${dark ? "text-white/85" : "text-ink-soft"}`}>
-                          {pkg.includes.map((item) => (
-                            <li key={item}>· {item}</li>
-                          ))}
+                        <ul className={`mt-2 space-y-0.5 text-[13.5px] leading-relaxed ${dark ? "text-white/85" : "text-ink-soft"}`}>
+                          {pkg.includes
+                            .filter(
+                              (item) =>
+                                !(QUALITY_STANDARD as readonly string[]).includes(item)
+                            )
+                            .map((item) => (
+                              <li key={item}>· {item}</li>
+                            ))}
                         </ul>
                       </button>
                     );
@@ -2133,10 +2170,24 @@ export default function OrderForm() {
                   </div>
                 )}
 
-                {/* extra goods */}
-                <div>
-                  <FieldLabel optional>추가 굿즈 더하기</FieldLabel>
-                  <div className="grid gap-2.5">
+                {/* extra goods — 컴팩트 2열 · 기본 접힘 */}
+                <details
+                  className="rounded-2xl border border-ink/10 bg-stone/40"
+                  data-testid="order-goods-details"
+                >
+                  <summary className="flex min-h-[48px] cursor-pointer items-center justify-between gap-2 px-3.5 py-2.5">
+                    <span className="text-[14.5px] font-extrabold text-ink">
+                      추가 굿즈 더하기{" "}
+                      <span className="text-[13px] font-semibold text-ink-muted">선택</span>
+                    </span>
+                    <span className="shrink-0 text-[12.5px] font-extrabold text-coral-dark">
+                      {values.extraGoods.length > 0
+                        ? `${values.extraGoods.length}개 선택 · 펼쳐 보기`
+                        : "펼쳐 보기"}
+                    </span>
+                  </summary>
+                  <div className="px-3.5 pb-3.5 sm:px-4 sm:pb-4">
+                  <div className="grid gap-2 sm:grid-cols-2">
                     {GOODS.map((goods) => {
                       const active = values.extraGoods.includes(goods.id);
                       const included = includedGoods.includes(goods.id);
@@ -2146,104 +2197,107 @@ export default function OrderForm() {
                           type="button"
                           aria-pressed={active}
                           onClick={() => toggleListValue("extraGoods", goods.id)}
-                          className={`flex items-center justify-between gap-3 rounded-2xl border-2 px-3 py-2.5 text-left transition duration-150 active:scale-[0.99] ${
+                          className={`flex min-h-[52px] items-center justify-between gap-2 rounded-xl border-2 px-2.5 py-2 text-left transition duration-150 active:scale-[0.99] ${
                             active
-                              ? "border-coral bg-coral/[0.07] ring-2 ring-coral/25"
-                              : "border-ink/[0.1] bg-white hover:-translate-y-0.5 hover:border-coral/40"
+                              ? "border-coral-dark bg-coral/[0.07] ring-2 ring-coral/25"
+                              : "border-ink/[0.1] bg-white hover:border-coral/40"
                           }`}
                         >
-                          <span className="flex items-center gap-3">
+                          <span className="flex min-w-0 items-center gap-2">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                               src={goods.image}
                               alt={goods.alt}
                               loading="lazy"
-                              className="h-14 w-14 shrink-0 rounded-xl object-cover ring-1 ring-black/10"
+                              className="h-11 w-11 shrink-0 rounded-lg object-cover ring-1 ring-black/10"
                             />
                             <span
-                              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-[13px] font-black ${
+                              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 text-[11px] font-black ${
                                 active
-                                  ? "border-coral bg-coral text-white"
+                                  ? "border-coral-dark bg-coral-dark text-white"
                                   : "border-ink/20 bg-white text-transparent"
                               }`}
                               aria-hidden="true"
                             >
                               ✓
                             </span>
-                            <span>
-                              <span className="block text-[15px] font-extrabold text-ink">
+                            <span className="min-w-0">
+                              <span className="block text-[13.5px] font-extrabold leading-snug text-ink">
                                 {goods.name}
                                 {included && (
-                                  <span className="ml-2 rounded-full bg-stone px-2.5 py-0.5 text-[12px] font-bold text-ink-soft">
-                                    패키지 기본 포함
+                                  <span className="ml-1.5 rounded-full bg-stone px-2 py-0.5 text-[11.5px] font-bold text-ink-soft">
+                                    기본 포함
                                   </span>
                                 )}
                               </span>
-                              <span className="mt-0.5 block text-[13px] text-ink-soft">
+                              <span className="block text-[12.5px] text-ink-soft">
                                 {included ? "1개 더 추가" : "선택 옵션"}
                               </span>
                             </span>
                           </span>
-                          <span className="shrink-0 text-right text-[15px] font-extrabold text-ink">
+                          <span className="shrink-0 text-right text-[13.5px] font-extrabold text-ink">
                             +{formatWon(goods.price)}
                           </span>
                         </button>
                       );
                     })}
                   </div>
-                </div>
-
-                {/* test mode + coupon */}
-                <div className="rounded-2xl border border-coral/25 bg-coral/[0.05] p-4 sm:p-5">
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <p className="text-sm font-bold text-ink">지인 테스트 체험으로 신청</p>
-                      <p className="mt-1 text-[13.5px] leading-relaxed text-ink-soft">
-                        담당자가 카카오톡으로 체험가와 무통장 입금 계좌를 안내드려요.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={values.testMode}
-                      aria-label="지인 테스트 체험으로 신청"
-                      onClick={() => update("testMode", !values.testMode)}
-                      className={`relative mt-0.5 inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
-                        values.testMode ? "bg-coral" : "bg-ink/15"
-                      }`}
-                    >
-                      <span
-                        className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
-                          values.testMode ? "translate-x-6" : "translate-x-1"
-                        }`}
-                      />
-                    </button>
                   </div>
+                </details>
 
-                  {values.testMode && (
-                    <div className="mt-4">
-                      <FieldLabel htmlFor="couponCode" optional>
-                        지인 테스트 코드 / 쿠폰
-                      </FieldLabel>
-                      <input
-                        id="couponCode"
-                        type="text"
-                        maxLength={30}
-                        value={values.couponCode}
-                        onChange={(event) => update("couponCode", event.target.value)}
-                        placeholder="전달받은 코드가 있으면 적어 주세요 (예: FRIEND01)"
-                        className="input-field uppercase placeholder:normal-case"
-                      />
+                {/* test mode + coupon — ?test=1 URL 파라미터가 있을 때만 노출 */}
+                {isTestUrl && (
+                  <div className="rounded-2xl border border-coral/25 bg-coral/[0.05] p-3.5 sm:p-4">
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <p className="text-[14px] font-bold text-ink">지인 테스트 체험으로 신청</p>
+                        <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">
+                          담당자가 카카오톡으로 체험가와 무통장 입금 계좌를 안내드려요.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={values.testMode}
+                        aria-label="지인 테스트 체험으로 신청"
+                        onClick={() => update("testMode", !values.testMode)}
+                        className={`relative mt-0.5 inline-flex h-11 w-14 shrink-0 items-center rounded-full transition-colors ${
+                          values.testMode ? "bg-coral-dark" : "bg-ink/15"
+                        }`}
+                      >
+                        <span
+                          className={`ml-1 inline-block h-7 w-7 transform rounded-full bg-white shadow transition-transform ${
+                            values.testMode ? "translate-x-6" : "translate-x-0"
+                          }`}
+                        />
+                      </button>
                     </div>
-                  )}
-                </div>
+
+                    {values.testMode && (
+                      <div className="mt-3">
+                        <FieldLabel htmlFor="couponCode" optional>
+                          지인 테스트 코드 / 쿠폰
+                        </FieldLabel>
+                        <input
+                          id="couponCode"
+                          type="text"
+                          maxLength={30}
+                          value={values.couponCode}
+                          onChange={(event) => update("couponCode", event.target.value)}
+                          placeholder="전달받은 코드가 있으면 적어 주세요 (예: FRIEND01)"
+                          className="input-field uppercase placeholder:normal-case"
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* summary */}
-                <div className="rounded-2xl bg-stone/70 p-4 sm:p-5">
-                  <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-ink-muted">
+                <div className="rounded-2xl bg-stone/70 p-3.5 sm:p-4">
+                  <p className="text-[12.5px] font-bold uppercase tracking-[0.1em] text-ink-muted">
                     주문 요약
                   </p>
-                  <dl className="mt-3 space-y-2 text-[14.5px]">
+                  <dl className="mt-2.5 space-y-1.5 text-[14px]">
                     <div className="flex justify-between gap-3">
                       <dt className="text-ink-soft">장르 · 프리셋</dt>
                       <dd className="text-right font-semibold text-ink">
@@ -2288,12 +2342,13 @@ export default function OrderForm() {
                     )}
                     <div className="flex items-end justify-between gap-3 border-t border-ink/10 pt-2.5">
                       <dt className="text-sm font-bold text-ink">합계</dt>
-                      <dd className="text-[26px] font-black tracking-[-0.03em] text-ink">{formatWon(total)}</dd>
+                      <dd className="text-[24px] font-black tracking-[-0.03em] text-ink">{formatWon(total)}</dd>
                     </div>
                   </dl>
-                  <p className="mt-2 text-[12.5px] leading-relaxed text-ink-muted">
-                    실제 결제는 주문 확인 후 카카오톡으로 안내되는 무통장 입금으로 진행돼요.
-                    {values.testMode && " 지인 테스트 체험가는 담당자 안내 시 적용돼요."}
+                  <p className="mt-2 text-[13px] leading-relaxed text-ink-muted">
+                    실제 결제는 주문 접수 후 카카오톡/문자로 안내되는 무통장 입금으로 진행돼요. 주소
+                    입력은 굿즈 실물이 포함될 때만 필요해요.
+                    {isTestUrl && values.testMode && " 지인 테스트 체험가는 담당자 안내 시 적용돼요."}
                   </p>
                 </div>
               </div>
@@ -2301,17 +2356,17 @@ export default function OrderForm() {
 
             {/* ================= STEP 4 ================= */}
             {step === 4 && (
-              <div className="space-y-7">
+              <div className="space-y-5">
                 <div>
-                  <p className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-coral-dark">
-                    Step 4 · 주문자 정보 &amp; 배송지
+                  <p className="text-[13px] font-extrabold uppercase tracking-[0.1em] text-coral-dark">
+                    Step 4 · 주문자 정보{needsShipping ? " & 배송지" : ""}
                   </p>
-                  <h2 className="mt-1 text-[26px] font-black tracking-[-0.03em] text-ink">
-                    어디로 보내 드릴까요?
+                  <h2 className="mt-1 font-serif text-[22px] font-bold tracking-[-0.02em] text-ink sm:text-[26px]">
+                    {needsShipping ? "어디로 보내 드릴까요?" : "연락받으실 정보를 알려 주세요"}
                   </h2>
                 </div>
 
-                <div className="grid gap-5 sm:grid-cols-2">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4">
                   <div>
                     <FieldLabel htmlFor="customerName">주문자 성함</FieldLabel>
                     <input
@@ -2369,57 +2424,74 @@ export default function OrderForm() {
                     />
                   </div>
 
-                  <div className="sm:col-span-2">
-                    <FieldLabel htmlFor="postcode" optional>
-                      우편번호
-                    </FieldLabel>
-                    <input
-                      id="postcode"
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={10}
-                      value={values.postcode}
-                      onChange={(event) => update("postcode", event.target.value)}
-                      placeholder="예: 06236"
-                      className="input-field sm:max-w-[200px]"
-                    />
-                  </div>
+                  {needsShipping ? (
+                    <>
+                      <div className="col-span-2">
+                        <FieldLabel htmlFor="postcode" optional>
+                          우편번호
+                        </FieldLabel>
+                        <input
+                          id="postcode"
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={10}
+                          value={values.postcode}
+                          onChange={(event) => update("postcode", event.target.value)}
+                          placeholder="예: 06236"
+                          className="input-field sm:max-w-[200px]"
+                        />
+                      </div>
 
-                  <div className="sm:col-span-2">
-                    <FieldLabel htmlFor="address">배송지 주소</FieldLabel>
-                    <input
-                      id="address"
-                      type="text"
-                      maxLength={200}
-                      value={values.address}
-                      onChange={(event) => update("address", event.target.value)}
-                      placeholder="도로명 주소와 상세 주소를 함께 적어 주세요"
-                      className="input-field"
-                    />
-                  </div>
+                      <div className="col-span-2">
+                        <FieldLabel htmlFor="address">배송지 주소</FieldLabel>
+                        <input
+                          id="address"
+                          type="text"
+                          maxLength={200}
+                          value={values.address}
+                          onChange={(event) => update("address", event.target.value)}
+                          placeholder="도로명 주소와 상세 주소를 함께 적어 주세요"
+                          className="input-field"
+                        />
+                        <p className="field-hint">
+                          함께 담은 굿즈를 받아 보실 주소예요. 굿즈가 없는 영상 상품은 주소 입력이
+                          필요 없어요.
+                        </p>
+                      </div>
 
-                  <div className="sm:col-span-2">
-                    <FieldLabel htmlFor="deliveryMemo" optional>
-                      배송 메모
-                    </FieldLabel>
-                    <input
-                      id="deliveryMemo"
-                      type="text"
-                      maxLength={200}
-                      value={values.deliveryMemo}
-                      onChange={(event) => update("deliveryMemo", event.target.value)}
-                      placeholder="예: 부재 시 문 앞에 놓아 주세요"
-                      className="input-field"
-                    />
-                  </div>
+                      <div className="col-span-2">
+                        <FieldLabel htmlFor="deliveryMemo" optional>
+                          배송 메모
+                        </FieldLabel>
+                        <input
+                          id="deliveryMemo"
+                          type="text"
+                          maxLength={200}
+                          value={values.deliveryMemo}
+                          onChange={(event) => update("deliveryMemo", event.target.value)}
+                          placeholder="예: 부재 시 문 앞에 놓아 주세요"
+                          className="input-field"
+                        />
+                      </div>
+                    </>
+                  ) : (
+                    <div
+                      data-testid="order-no-shipping-note"
+                      className="col-span-2 rounded-2xl border border-ink/10 bg-stone/50 px-3.5 py-3 text-[13.5px] leading-relaxed text-ink-soft"
+                    >
+                      🎬 디지털 상품(동화 영상)만 담았어요 · 배송지 주소 입력 없이 접수돼요.
+                      {values.giftMode && " 선물 제작권도 카카오톡으로 쿠폰을 보내 드려 주소가 필요 없어요."}
+                      {" "}굿즈 실물을 추가하시면 배송지 주소를 받아요.
+                    </div>
+                  )}
                 </div>
 
                 {/* recap */}
-                <div className="rounded-2xl bg-stone/70 p-4 text-[14px] sm:p-5">
-                  <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-ink-muted">
+                <div className="rounded-2xl bg-stone/70 p-3.5 text-[13.5px] sm:p-4">
+                  <p className="text-[12.5px] font-bold uppercase tracking-[0.1em] text-ink-muted">
                     최종 확인
                   </p>
-                  <dl className="mt-3 grid gap-2 sm:grid-cols-2">
+                  <dl className="mt-2.5 grid gap-1.5 sm:grid-cols-2">
                     <div className="flex justify-between gap-3 sm:block">
                       <dt className="text-ink-muted">아이</dt>
                       <dd className="font-semibold text-ink">
@@ -2467,8 +2539,8 @@ export default function OrderForm() {
                       <dd className="text-[19px] font-extrabold tracking-tight text-ink">{formatWon(total)}</dd>
                     </div>
                   </dl>
-                  {values.testMode && (
-                    <p className="mt-3 rounded-xl bg-amber-soft/25 px-3 py-2 text-[13px] font-semibold text-ink-soft">
+                  {isTestUrl && values.testMode && (
+                    <p className="mt-2.5 rounded-xl bg-amber-soft/25 px-3 py-2 text-[13px] font-semibold text-ink-soft">
                       ✓ 지인 테스트 체험으로 신청돼요. 체험가·입금 안내는 카카오톡으로 발송돼요.
                     </p>
                   )}
@@ -2480,21 +2552,23 @@ export default function OrderForm() {
                 </div>
 
                 {/* consent */}
-                <div className="space-y-2.5">
-                  <label className="flex cursor-pointer items-start gap-2.5 rounded-2xl border border-ink/10 bg-white px-4 py-3 text-[14px] leading-relaxed text-ink-soft">
+                <div className="space-y-2">
+                  <label className="flex cursor-pointer items-start gap-2.5 rounded-2xl border border-ink/10 bg-white px-3.5 py-3 text-[13.5px] leading-relaxed text-ink-soft">
                     <input
                       type="checkbox"
                       checked={values.consent}
                       onChange={(event) => update("consent", event.target.checked)}
-                      className="mt-0.5 h-4 w-4 accent-[#E05A47]"
+                      className="mt-0.5 h-4 w-4 accent-[#BE4130]"
                     />
                     <span>
                       <strong className="font-semibold text-ink">[필수]</strong> 주문 접수·영상 제작·굿즈 발주·배송을 위해
-                      아이 정보, 아이·조연 사진, 주문자 연락처·배송지를 수집·이용하는 것에 동의해요. 원본 사진은 제작 완료 후 자동 삭제돼요.
+                      아이 정보, 아이·조연 사진, 주문자 연락처{needsShipping ? "·배송지" : ""}를 수집·이용하는 것에 동의해요. 원본 사진은 제작 완료 후 자동 삭제돼요.
                     </span>
                   </label>
                   <p className="text-[13px] leading-relaxed text-ink-muted">
-                    주문 접수 후 담당자가 카카오톡(또는 연락처)으로 무통장 입금 금액과 계좌, 제작 일정을 안내드려요.
+                    주문 접수 직후 화면에 <strong className="font-semibold text-ink-soft">결제 예정 금액과 주문번호</strong>가
+                    표시되고, 담당자가 카카오톡/문자로 입금 계좌를 안내드려요. 입금이 확인된 뒤 제작을
+                    시작해요.
                   </p>
                 </div>
               </div>
@@ -2514,17 +2588,22 @@ export default function OrderForm() {
               </div>
             )}
 
-            {/* nav buttons */}
-            <div className="mt-8 flex items-center justify-between gap-3">
+            {/* nav buttons (데스크톱) */}
+            <div className="mt-6 hidden items-center justify-between gap-3 md:flex">
               {step > 1 ? (
-                <button type="button" onClick={goPrev} className="btn-ghost" disabled={submitting}>
+                <button
+                  type="button"
+                  onClick={goPrev}
+                  className="btn-ghost min-h-[48px] shrink-0 whitespace-nowrap"
+                  disabled={submitting}
+                >
                   <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M14.5 5.5L8 12l6.5 6.5" />
                   </svg>
                   이전
                 </button>
               ) : (
-                <Link href="/" className="btn-ghost">
+                <Link href="/" className="btn-ghost min-h-[48px] shrink-0 whitespace-nowrap">
                   랜딩으로
                 </Link>
               )}
@@ -2541,19 +2620,60 @@ export default function OrderForm() {
                   type="button"
                   onClick={handleSubmit}
                   disabled={submitting}
-                  className="btn-coral !px-8 !py-4 !text-[16px]"
+                  data-testid="order-submit"
+                  className="btn-coral min-h-[48px] whitespace-nowrap !px-8 !py-4 !text-[16px]"
                 >
-                  {submitting ? "주문 접수 중..." : "주문 신청하고 주문번호 받기 →"}
+                  {submitting ? "주문 접수 중..." : "주문 신청하기 →"}
                 </button>
               )}
             </div>
           </div>
 
           <p className="mt-5 text-center text-[13px] leading-relaxed text-ink-muted">
-            주문 내용은 안전하게 서버에 저장돼요 · 문의는 주문 접수 후 카카오톡으로 안내드려요
+            주문 내용은 안전하게 서버에 저장돼요 · 문의는 주문 접수 후 카카오톡/문자로 안내드려요 ·
+            포스터 확인 전·제작 시작 전 100% 취소·환불
           </p>
         </div>
       </main>
+
+      {/* 모바일 하단 고정 CTA */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-ivory/95 px-3 pb-[calc(env(safe-area-inset-bottom)+10px)] pt-2.5 backdrop-blur md:hidden">
+        <div className="mx-auto flex max-w-md items-center gap-2">
+          {step > 1 ? (
+            <button
+              type="button"
+              onClick={goPrev}
+              disabled={submitting}
+              className="btn-ghost min-h-[48px] shrink-0 whitespace-nowrap !px-4"
+            >
+              이전
+            </button>
+          ) : (
+            <Link href="/" className="btn-ghost min-h-[48px] shrink-0 whitespace-nowrap !px-4">
+              랜딩으로
+            </Link>
+          )}
+          {step < 4 ? (
+            <button
+              type="button"
+              onClick={goNext}
+              className="btn-coral min-h-[48px] flex-1 whitespace-nowrap !px-4 !text-[15px]"
+            >
+              다음 단계 · {step}/4
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleSubmit}
+              disabled={submitting}
+              data-testid="order-submit-mobile"
+              className="btn-coral min-h-[48px] flex-1 whitespace-nowrap !px-4 !text-[15px]"
+            >
+              {submitting ? "주문 접수 중..." : "주문 신청하기 →"}
+            </button>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
@@ -2562,7 +2682,7 @@ function OrderTopBar() {
   return (
     <header className="border-b border-ink/[0.06] bg-ivory/90 backdrop-blur-xl">
       <div className="container-page flex h-16 items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2.5">
+        <Link href="/" className="flex min-h-[44px] items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-ink">
             <svg viewBox="0 0 64 64" className="h-6 w-6" aria-hidden="true">
               <path
@@ -2572,7 +2692,7 @@ function OrderTopBar() {
               <circle cx="44" cy="19" r="2.8" fill="#E05A47" />
             </svg>
           </span>
-          <span className="text-[19px] font-extrabold tracking-tight tracking-tight text-ink">꿈결공방</span>
+          <span className="font-serif text-[19px] font-bold tracking-[-0.02em] text-ink">꿈결공방</span>
         </Link>
         <span className="hidden text-[13px] font-medium text-ink-muted sm:block">
           0원 무료 캐릭터 체험 · 원본 사진 제작 후 자동 삭제

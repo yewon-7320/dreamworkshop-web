@@ -219,7 +219,7 @@ export default function AdPreviewClient() {
         <header className="text-center">
           <p className="inline-flex items-center gap-2 rounded-full border border-amber-200/30 bg-amber-200/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-amber-200">
             <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />
-            Test Preview · 테스트용
+Ad Preview · 광고 시안
           </p>
           <h1 className="mt-4 text-balance text-[28px] font-extrabold leading-[1.2] tracking-[-0.03em] sm:text-[40px]">
             인스타그램 광고 시안{" "}
@@ -327,7 +327,7 @@ export default function AdPreviewClient() {
           className="mt-14 w-full border-t border-white/10 pt-6 text-center"
         >
           <p className="text-[13px] leading-relaxed text-white/55">
-            테스트용 시안 미리보기 · CTA 버튼을 누르면 무료체험 페이지로
+광고 시안 미리보기 · CTA 버튼을 누르면 무료체험 페이지로
             이동합니다
           </p>
           <p className="mt-2 text-[12px] text-white/35">

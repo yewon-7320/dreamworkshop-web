@@ -46,7 +46,7 @@ const TIERS: Tier[] = [
     name: "풀 장편 영화",
     tagline: "3분 30초 극장판",
     price: 19900,
-    note: "가장 많이 고르는 구성",
+    note: "가장 많이 담는 기본 극장판",
     features: [
       "올모션 3분 30초 극장판",
       "고화질 캐릭터 시트",
@@ -77,28 +77,32 @@ const TIERS: Tier[] = [
 export default function Pricing() {
   return (
     <div>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <p className="no-scrollbar -mt-1 mb-2 flex items-center gap-1.5 text-[13px] font-semibold text-ink-muted md:hidden">
+        옆으로 넘겨 전체 구성을 비교해 보세요
+        <span aria-hidden="true">→</span>
+      </p>
+      <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
         {TIERS.map((tier) => (
           <div
             key={tier.id}
             data-testid={`pricing-${tier.id}`}
-            className={`flex flex-col rounded-2xl border bg-white p-6 ${
+            className={`flex w-[248px] shrink-0 snap-start flex-col rounded-2xl border bg-white p-4 sm:w-auto sm:p-5 md:col-span-1 ${
               tier.emphasized ? "border-ink/60" : "border-ink/[0.1]"
             }`}
           >
-            <p className="text-[13px] font-medium text-ink-muted">
+            <p className="text-[13.5px] font-medium text-ink-muted">
               {tier.note ?? tier.tagline}
             </p>
             <h3 className="mt-1 text-[19px] font-bold tracking-[-0.02em] text-ink">
               {tier.name}
             </h3>
             {tier.note && (
-              <p className="mt-0.5 text-[13px] font-medium text-ink-muted">
+              <p className="mt-0.5 text-[13.5px] font-medium text-ink-muted">
                 {tier.tagline}
               </p>
             )}
 
-            <div className="mt-4 flex items-baseline gap-2">
+            <div className="mt-3 flex items-baseline gap-2">
               <span className="font-serif text-[32px] font-bold leading-none tracking-[-0.02em] text-ink">
                 {formatWon(tier.price)}
               </span>
@@ -109,7 +113,7 @@ export default function Pricing() {
               )}
             </div>
 
-            <ul className="mt-5 flex-1 space-y-2 text-[14px] leading-relaxed text-ink-soft">
+            <ul className="mt-4 flex-1 space-y-1.5 text-[14.5px] leading-relaxed text-ink-soft">
               {tier.features.map((feature) => (
                 <li key={feature} className="flex gap-2">
                   <span
@@ -124,7 +128,7 @@ export default function Pricing() {
             <Link
               href={tier.href}
               data-testid={`pricing-cta-${tier.id}`}
-              className={`mt-6 inline-flex w-full items-center justify-center rounded-full px-5 py-3 text-[14px] font-semibold transition ${
+              className={`mt-5 inline-flex min-h-[44px] w-full items-center justify-center rounded-full px-5 py-3 text-[14.5px] font-semibold transition ${
                 tier.emphasized
                   ? "bg-ink text-ivory hover:bg-ink-soft"
                   : "border border-ink/20 bg-white text-ink hover:border-ink/50"
@@ -136,7 +140,7 @@ export default function Pricing() {
         ))}
       </div>
 
-      <div className="mt-8 space-y-1.5 text-center text-[13px] leading-relaxed text-ink-muted">
+      <div className="mt-8 space-y-1.5 text-center text-[13.5px] leading-relaxed text-ink-muted">
         <p>
           모든 유료 상품은{" "}
           <strong className="font-semibold text-ink-soft">
@@ -149,8 +153,8 @@ export default function Pricing() {
           16,000원).
         </p>
         <p>
-          결제는 주문 확인 후 카카오톡으로 안내되는 무통장 입금으로 진행돼요. 추가 굿즈는
-          주문서에서 자유롭게 더할 수 있어요.
+          결제는 주문 접수 후 카카오톡/문자로 안내되는 무통장 입금으로 진행돼요. 포스터 확인 전·제작
+          시작 전에는 100% 취소·환불돼요. 추가 굿즈는 주문서에서 자유롭게 더할 수 있어요.
         </p>
       </div>
     </div>

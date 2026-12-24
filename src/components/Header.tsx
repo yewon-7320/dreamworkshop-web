@@ -20,7 +20,7 @@ export default function Header() {
       <div className="container-page flex h-16 items-center justify-between gap-3">
         <Link
           href="/"
-          className="flex items-center gap-2.5"
+          className="flex min-h-[44px] items-center gap-2.5"
           onClick={() => setOpen(false)}
           aria-label="꿈결공방 홈"
         >
@@ -38,7 +38,7 @@ export default function Header() {
             <span className="font-serif text-[19px] font-bold tracking-[-0.02em] text-ink">
               꿈결공방
             </span>
-            <span className="mt-1 hidden text-[10px] font-medium tracking-[0.04em] text-ink-muted sm:block">
+            <span className="mt-1 hidden text-[11px] font-medium tracking-[0.04em] text-ink-muted sm:block">
               우리 아이가 주인공인 동화 영화
             </span>
           </span>
@@ -49,29 +49,29 @@ export default function Header() {
             <a
               key={item.href}
               href={item.href}
-              className="text-[14px] font-medium text-ink-soft transition hover:text-ink"
+              className="inline-flex min-h-[44px] items-center text-[14px] font-medium text-ink-soft transition hover:text-ink"
             >
               {item.label}
             </a>
           ))}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <Link
             href="/order"
-            className="hidden text-[13.5px] font-medium text-ink-soft transition hover:text-ink md:inline"
+            className="hidden min-h-[44px] items-center px-1 text-[14px] font-medium text-ink-soft transition hover:text-ink md:inline-flex"
           >
             주문하기
           </Link>
           <Link
             href="/preview"
-            className="hidden rounded-full bg-ink px-4 py-2 text-[13px] font-semibold text-ivory transition hover:bg-ink-soft sm:inline-flex"
+            className="hidden min-h-[44px] items-center rounded-full bg-ink px-4 py-2 text-[13.5px] font-semibold text-ivory transition hover:bg-ink-soft sm:inline-flex"
           >
             무료로 미리보기
           </Link>
           <button
             type="button"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-ink/15 bg-white/70 text-ink lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink/15 bg-white/70 text-ink lg:hidden"
             aria-label={open ? "메뉴 닫기" : "메뉴 열기"}
             aria-expanded={open}
             onClick={() => setOpen((prev) => !prev)}
@@ -110,7 +110,7 @@ export default function Header() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className="border-b border-ink/[0.06] py-3 text-[15px] font-medium text-ink-soft last:border-b-0"
+                className="flex min-h-[48px] items-center border-b border-ink/[0.06] py-3 text-[15px] font-medium text-ink-soft last:border-b-0"
               >
                 {item.label}
               </a>

@@ -131,12 +131,12 @@ function composeByPreset(
     // ---------- 🦖 재밌는 교육·훈육 ----------
     case "mom-dragon":
       return {
-        title: "엄마가 용이 됐어요",
+        title: "꼬마 용의 화해 편지",
         narration: [
-          `엄마가 용이 됐어요! 화가 난 엄마가 커다란 용으로 변했어요.`,
-          `${attachJosa(name, JOSA.eunNeun)} 엄마의 마음을 안아 주며 다정하게 화해해요.`,
+          `${attachJosa(name, JOSA.waGwa)} 꼬마 용 친구가 장난감을 두고 토라졌어요.`,
+          `${attachJosa(name, JOSA.eunNeun)} 마음을 담은 화해 편지를 쓰고, 둘은 다시 환하게 웃어요.`,
         ],
-        dialogue: `"엄마, ${attachJosa(name, JOSA.aYa)} 미안해요. 정말 사랑해요."`,
+        dialogue: `"꼬마 용아, ${attachJosa(name, JOSA.aYa)} 미안해. 우리 다시 친구 하자!"`,
       };
     case "tooth-germ":
       return {
